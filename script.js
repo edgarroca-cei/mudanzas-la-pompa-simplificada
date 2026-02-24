@@ -305,16 +305,22 @@ const state = {
 // ===========================
 
 function createDimModal() {
-    const existing = document.getElementById('dim-modal');
-    if (existing) return existing;
+    let modal = document.getElementById('dim-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'dim-modal';
+        modal.className = 'dim-modal-overlay';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeDimModal();
+        });
+    }
 
-    const modal = document.createElement('div');
-    modal.id = 'dim-modal';
-    modal.className = 'dim-modal-overlay';
+    // Aseguramos estructura cada vez (Fresh structure)
     modal.innerHTML = `
         <div class="dim-modal-box">
             <div class="dim-modal-header">
-                <h4 id="dim-modal-title">¿De qué tamaño es?</h4>
+                <h4 id="dim-modal-title"></h4>
                 <button class="dim-modal-close" onclick="closeDimModal()">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
@@ -322,10 +328,6 @@ function createDimModal() {
             <div id="dim-modal-body"></div>
         </div>
     `;
-    document.body.appendChild(modal);
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeDimModal();
-    });
     return modal;
 }
 
@@ -336,48 +338,58 @@ function closeDimModal() {
 
 function openAddDimModal(itemId, itemName) {
     const modal = createDimModal();
-    const options = DIMENSION_OPTIONS[itemId] || [];
+    let options = DIMENSION_OPTIONS[itemId] || [];
     
-    document.getElementById('dim-modal-title').textContent = `¿De qué tamaño es tu ${itemName}?`;
-    const body = document.getElementById('dim-modal-body');
+    // Si no tiene opciones específicas de tamaño, mostrar "Estándar"
+    if (options.length === 0) {
+        options = [{ label: 'Tamaño estándar', multiplier: 1 }];
+    }
+    
+    // Usamos el modal retornado para buscar sus elementos internos de forma segura
+    const titleEl = modal.querySelector('#dim-modal-title');
+    const bodyEl = modal.querySelector('#dim-modal-body');
 
-    body.innerHTML = `
-        <div class="dim-modal-section">
-            <span class="dim-label">Opciones frecuentes:</span>
-            <div class="dim-options-list">
-                ${options.map(opt =>
-                    `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
-                        <div class="dim-option-content">
-                            <span class="dim-option-title">${opt.label}</span>
-                        </div>
-                        <span class="dim-option-arrow">→</span>
-                    </button>`
-                ).join('')}
+    if (titleEl) titleEl.textContent = `¿De qué tamaño es tu ${itemName}?`;
+    if (bodyEl) {
+        bodyEl.innerHTML = `
+            <div class="dim-modal-section">
+                <span class="dim-label">Opciones frecuentes:</span>
+                <div class="dim-options-list">
+                    ${options.map(opt =>
+                        `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
+                            <div class="dim-option-content">
+                                <span class="dim-option-title">${opt.label}</span>
+                            </div>
+                            <span class="dim-option-arrow">→</span>
+                        </button>`
+                    ).join('')}
+                </div>
             </div>
-        </div>
-        <div class="dim-modal-divider"><span>o</span></div>
-        <div class="dim-modal-section">
-            <span class="dim-label">Medidas personalizadas (cm):</span>
-            <div class="dim-custom-grid">
-                <input type="number" id="dim-w" class="dim-measure-input" placeholder="Ancho" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
-                <input type="number" id="dim-h" class="dim-measure-input" placeholder="Alto" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
-                <input type="number" id="dim-d" class="dim-measure-input" placeholder="Fondo" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
+            <div class="dim-modal-divider"><span>o</span></div>
+            <div class="dim-modal-section">
+                <span class="dim-label">Medidas personalizadas (cm):</span>
+                <div class="dim-custom-grid">
+                    <input type="number" id="dim-w" class="dim-measure-input" placeholder="Ancho" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
+                    <input type="number" id="dim-h" class="dim-measure-input" placeholder="Alto" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
+                    <input type="number" id="dim-d" class="dim-measure-input" placeholder="Fondo" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
+                </div>
+                <button class="dim-custom-add-btn-v3" onclick="addCustomDim('${itemId}')">Añadir medidas</button>
             </div>
-            <button class="dim-custom-add-btn-v3" onclick="addCustomDim('${itemId}')">Añadir medidas</button>
-        </div>
-    `;
+        `;
+    }
 
     modal.classList.add('active');
     setTimeout(() => {
-        const inp = document.getElementById('dim-w');
+        const inp = modal.querySelector('#dim-w');
         if (inp) inp.focus(); 
-    }, 100);
+    }, 150);
 }
 
 function addCustomDim(itemId) {
-    const w = document.getElementById('dim-w')?.value;
-    const h = document.getElementById('dim-h')?.value;
-    const d = document.getElementById('dim-d')?.value;
+    const modal = document.getElementById('dim-modal');
+    const w = modal?.querySelector('#dim-w')?.value;
+    const h = modal?.querySelector('#dim-h')?.value;
+    const d = modal?.querySelector('#dim-d')?.value;
 
     if (!w || !h || !d) {
         alert("Por favor rellena todas las medidas.");
@@ -391,23 +403,26 @@ function addCustomDim(itemId) {
 
 function openRemoveDimModal(itemId, itemName) {
     const modal = createDimModal();
-    document.getElementById('dim-modal-title').textContent = `¿Cuál ${itemName} quieres quitar?`;
+    const titleEl = modal.querySelector('#dim-modal-title');
+    const bodyEl = modal.querySelector('#dim-modal-body');
+
+    if (titleEl) titleEl.textContent = `¿Cuál ${itemName} quieres quitar?`;
 
     const dims = state.itemDimensions[itemId] || [];
-    const body = document.getElementById('dim-modal-body');
-
-    body.innerHTML = `
-        <div class="dim-options-list">
-            ${dims.map((dim, i) =>
-                `<button class="dim-option-btn-v2 dim-remove-btn" onclick="removeItemWithDim('${itemId}', ${i}); closeDimModal();">
-                    <div class="dim-option-content">
-                        <span class="dim-option-title">${dim.label}</span>
-                    </div>
-                    <span class="dim-remove-icon">−</span>
-                </button>`
-            ).join('')}
-        </div>
-    `;
+    if (bodyEl) {
+        bodyEl.innerHTML = `
+            <div class="dim-options-list">
+                ${dims.map((dim, i) =>
+                    `<button class="dim-option-btn-v2 dim-remove-btn" onclick="removeItemWithDim('${itemId}', ${i}); closeDimModal();">
+                        <div class="dim-option-content">
+                            <span class="dim-option-title">${dim.label}</span>
+                        </div>
+                        <span class="dim-remove-icon">−</span>
+                    </button>`
+                ).join('')}
+            </div>
+        `;
+    }
 
     modal.classList.add('active');
 }
@@ -954,12 +969,10 @@ function createFurnitureItemElement(item) {
     itemDiv.className = 'inv-item';
     itemDiv.id = `item-${item.id}`;
 
-    let detailHtml = '';
-    if (item.has_dimensions) {
-        // Show a div where selected sizes will be listed dynamically
-        detailHtml = `<div id="dim-display-${item.id}" class="dim-display"></div>`;
-    } else if (item.dim_text) {
-        detailHtml = `<span class="inv-dim">${item.dim_text}</span>`;
+    // Now all items show a div where selected sizes will be listed dynamically
+    let detailHtml = `<div id="dim-display-${item.id}" class="dim-display"></div>`;
+    if (item.dim_text && !item.has_dimensions) {
+        // detailHtml += `<span class="inv-dim">${item.dim_text}</span>`;
     }
 
     itemDiv.innerHTML = `
@@ -974,8 +987,8 @@ function createFurnitureItemElement(item) {
         </div>
     `;
 
-    // Restore dim display from state (if user navigates back)
-    if (item.has_dimensions && state.itemDimensions[item.id]?.length > 0) {
+    // Restore dim display from state
+    if (state.itemDimensions[item.id]?.length > 0) {
         setTimeout(() => updateDimDisplay(item.id), 0);
     }
 
@@ -995,29 +1008,25 @@ function switchTab(tabId, event) {
 // ===========================
 
 function updateInv(itemId, change) {
-    if (hasDimensions(itemId)) {
-        // Items with dimension selection
-        if (change > 0) {
-            const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
-            openAddDimModal(itemId, item ? item.name : itemId);
-        } else {
-            const dims = state.itemDimensions[itemId] || [];
-            if (dims.length > 1) {
-                const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
-                openRemoveDimModal(itemId, item ? item.name : itemId);
-            } else if (dims.length === 1) {
-                removeItemWithDim(itemId, 0);
-            }
-            // If 0, do nothing
-        }
+    if (change > 0) {
+        // Now all items show the dimension selection modal
+        const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
+        openAddDimModal(itemId, item ? item.name : itemId);
     } else {
-        // Standard items without dimensions
-        if (state.inventory[itemId] === undefined) state.inventory[itemId] = 0;
-        if (state.inventory[itemId] + change >= 0) {
-            state.inventory[itemId] += change;
-            const qtyEl = document.getElementById(`qty-${itemId}`);
-            if (qtyEl) qtyEl.innerText = state.inventory[itemId];
-            recalculate();
+        const dims = state.itemDimensions[itemId] || [];
+        if (dims.length > 1) {
+            const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
+            openRemoveDimModal(itemId, item ? item.name : itemId);
+        } else if (dims.length === 1) {
+            removeItemWithDim(itemId, 0);
+        } else {
+            // No dims but qty > 0? Shouldn't happen now, but just in case
+            if (state.inventory[itemId] > 0) {
+                state.inventory[itemId] = 0;
+                const qtyEl = document.getElementById(`qty-${itemId}`);
+                if (qtyEl) qtyEl.innerText = 0;
+                recalculate();
+            }
         }
     }
 }
@@ -1030,13 +1039,14 @@ function recalculate() {
         if (!qty || qty <= 0) continue;
         const baseItemPrice = ITEM_RATES[id] || 0;
 
-        if (hasDimensions(id) && state.itemDimensions[id] && state.itemDimensions[id].length > 0) {
-            // Sum each individual item using its own multiplier
+        if (state.itemDimensions[id] && state.itemDimensions[id].length > 0) {
+            // Sum each individual item using its own multiplier (now for all items)
             state.itemDimensions[id].forEach(dim => {
                 itemsPrice += baseItemPrice * dim.multiplier;
             });
-            totalItemsCount += qty;
+            totalItemsCount += state.itemDimensions[id].length;
         } else {
+            // Fallback for any legacy item or just in case
             itemsPrice += qty * baseItemPrice;
             totalItemsCount += qty;
         }
@@ -1050,7 +1060,10 @@ function recalculate() {
     renderSidebarInventory();
 
     const finalPrice = state.totalBase * state.dateMultiplier;
-    document.getElementById('sum-price').innerText = `${Math.round(finalPrice)} €`;
+    const priceEl = document.getElementById('sum-price');
+    if (priceEl) {
+        priceEl.innerText = `${Math.round(finalPrice)} €`;
+    }
 }
 
 function renderSidebarInventory() {
@@ -1080,7 +1093,7 @@ function renderSidebarInventory() {
         const itemsHtml = sectionItems.map(item => {
             const qty = state.inventory[item.id] || 0;
 
-            if (hasDimensions(item.id) && state.itemDimensions[item.id]?.length > 0) {
+            if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
                 // Render each dimension entry individually
                 return state.itemDimensions[item.id].map((dim, dimIdx) => `
                     <div class="mini-item">
@@ -1277,11 +1290,10 @@ function sendQuoteRequest() {
         }
     }
 
-    const price = document.getElementById('sum-price').innerText;
     const companyPhone = "34600000000";
     const intro = `Hola. Me gustaría pedir un presupuesto para mi mudanza. Estos son los detalles que he preparado:`;
     let textInfo = `${intro}\n\n`;
-    textInfo += `*Origen:* ${state.origin}\n*Destino:* ${state.dest}\n*Tipo:* ${state.propType}\n*Fecha:* ${state.date}\n*Presupuesto:* ${price}\n\n`;
+    textInfo += `*Origen:* ${state.origin}\n*Destino:* ${state.dest}\n*Tipo:* ${state.propType}\n*Fecha:* ${state.date}\n\n`;
     textInfo += `*Inventario:*\n${invText}\n`;
     textInfo += `Quedo a la espera de confirmación. ¡Gracias!`;
 

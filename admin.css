@@ -2,10 +2,10 @@
     --bg-color: #f2efe9;
     --sidebar-bg: #2c2418;
     --sidebar-text: #e5e2da;
-    --text-primary: #2c2418;
+    --text-primary: #AC966A;
     --text-secondary: #8c8275;
     --accent: #AC966A;
-    --accent-hover: #9B8760;
+    --accent-hover: #8F7A54;
     --success: #8A7550;
     --border-color: #d1cfc9;
     --font-family: 'Outfit', sans-serif;
@@ -21,7 +21,7 @@
 
 body {
     background-color: var(--bg-color);
-    color: var(--text-primary);
+    color: #2c2418;
     font-family: var(--font-family);
     -webkit-font-smoothing: antialiased;
 }
@@ -294,7 +294,7 @@ body {
 }
 
 .btn-action:hover {
-    background: #2a5229;
+    background: var(--accent-hover);
     transform: translateY(-2px);
 }
 
@@ -390,7 +390,7 @@ body {
 }
 
 .btn-save:hover {
-    background: #2a5229;
+    background: var(--accent-hover);
     transform: translateY(-2px);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
