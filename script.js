@@ -1,0 +1,1273 @@
+// Default Furniture Configuration (will be synced with localStorage)
+const DEFAULT_FURNITURE_CONFIG = {
+    sections: [
+        {
+            id: 'dormitorio',
+            name: 'Dormitorio',
+            icon: 'bed',
+            items: [
+                { id: 'bed_double', name: 'Cama Doble / Matrimonio', price: 40, has_dimensions: true },
+                { id: 'bed_single', name: 'Cama Individual', price: 25 },
+                { id: 'closet', name: 'Armario', price: 50, has_dimensions: true },
+                { id: 'nightstand', name: 'Mesita de Noche', price: 10, dim_text: 'Aprox. 50x40x50 cm' },
+                { id: 'dresser', name: 'Cómoda / Sinfonier', price: 30 },
+                { id: 'mirror_large', name: 'Espejo de Cuerpo Entero', price: 15 }
+            ]
+        },
+        {
+            id: 'salon',
+            name: 'Salón',
+            icon: 'couch',
+            items: [
+                { id: 'sofa_large', name: 'Sofá', price: 60, has_dimensions: true },
+                { id: 'armchair', name: 'Sillón / Butaca', price: 25 },
+                { id: 'tv_stand', name: 'Mueble TV', price: 25, dim_text: 'Hasta 200cm ancho' },
+                { id: 'tv', name: 'Televisión', price: 20, dim_text: 'Embalaje especial incluido' },
+                { id: 'coffee_table', name: 'Mesa de Centro', price: 15 },
+                { id: 'bookshelf', name: 'Estantería', price: 30 },
+                { id: 'sideboard', name: 'Aparador / Vitrina', price: 45 }
+            ]
+        },
+        {
+            id: 'comedor',
+            name: 'Comedor',
+            icon: 'table',
+            items: [
+                { id: 'dining_table', name: 'Mesa de Comedor', price: 35 },
+                { id: 'dining_chair', name: 'Silla de Comedor', price: 8 },
+                { id: 'side_table', name: 'Mesa Auxiliar', price: 12 }
+            ]
+        },
+        {
+            id: 'cocina',
+            name: 'Cocina',
+            icon: 'utensils',
+            items: [
+                { id: 'fridge', name: 'Frigorífico Combi / Nevera', price: 45, dim_text: 'Debe estar descongelada 24h antes' },
+                { id: 'washer', name: 'Lavadora / Secadora', price: 40, dim_text: 'Debe estar desconectada del agua' },
+                { id: 'dishwasher', name: 'Lavavajillas', price: 35 },
+                { id: 'microwave', name: 'Microondas', price: 8 },
+                { id: 'kitchen_table', name: 'Mesa de Cocina', price: 20 }
+            ]
+        },
+        {
+            id: 'baños',
+            name: 'Baños',
+            icon: 'bath',
+            items: [
+                { id: 'bathroom_cabinet', name: 'Mueble de Baño', price: 20 },
+                { id: 'mirror_bathroom', name: 'Espejo de Baño', price: 10 }
+            ]
+        },
+        {
+            id: 'despacho',
+            name: 'Despacho',
+            icon: 'briefcase',
+            items: [
+                { id: 'desk', name: 'Escritorio / Mesa de Despacho', price: 30 },
+                { id: 'office_chair', name: 'Silla de Oficina', price: 15 },
+                { id: 'filing_cabinet', name: 'Archivador', price: 20 }
+            ]
+        },
+        {
+            id: 'jardin',
+            name: 'Jardín',
+            icon: 'sun',
+            items: [
+                { id: 'garden_table', name: 'Mesa de Jardín', price: 25 },
+                { id: 'garden_chair', name: 'Silla de Jardín', price: 10 },
+                { id: 'barbecue', name: 'Barbacoa', price: 20 },
+                { id: 'bicycle', name: 'Bicicleta', price: 15 }
+            ]
+        },
+        {
+            id: 'cajas',
+            name: 'Cajas',
+            icon: 'boxes',
+            items: [
+                { id: 'box_l', name: 'Caja Grande', price: 8, dim_text: '50x50x50 cm aprox' },
+                { id: 'box_m', name: 'Caja Mediana', price: 5, dim_text: '40x30x30 cm aprox' }
+            ]
+        }
+    ]
+};
+
+// Predefined dimension options for items with has_dimensions: true
+const DIMENSION_OPTIONS = {
+    'bed_double': [
+        { label: 'Estándar (135/150 cm)', multiplier: 1 },
+        { label: 'King Size (180 cm+)', multiplier: 1.2 },
+        { label: 'Canapé Abatible Pesado', multiplier: 1.5 }
+    ],
+    'closet': [
+        { label: 'Pequeño (hasta 2 puertas)', multiplier: 1 },
+        { label: 'Mediano (3 puertas)', multiplier: 1.5 },
+        { label: 'Grande (4+ puertas / Desmontaje)', multiplier: 2 }
+    ],
+    'sofa_large': [
+        { label: '2-3 Plazas Estándar', multiplier: 1 },
+        { label: 'Chaise Longue (2 piezas)', multiplier: 1.3 },
+        { label: 'Sofá en U / Gran formato', multiplier: 1.5 }
+    ]
+};
+
+function hasDimensions(itemId) {
+    return Object.prototype.hasOwnProperty.call(DIMENSION_OPTIONS, itemId);
+}
+
+let furnitureConfig = JSON.parse(JSON.stringify(DEFAULT_FURNITURE_CONFIG));
+let ITEM_RATES = {};
+let BASE_FEE = 150;
+
+function loadAdminData() {
+    const savedPrices = localStorage.getItem('pompa_prices');
+    if (savedPrices) {
+        const p = JSON.parse(savedPrices);
+        if (p.base_fee) BASE_FEE = p.base_fee;
+    }
+
+    const savedConfig = localStorage.getItem('pompa_furniture_config');
+    if (savedConfig) {
+        furnitureConfig = JSON.parse(savedConfig);
+    } else {
+        syncOldPricesToConfig();
+    }
+
+    updateItemRates();
+}
+
+function syncOldPricesToConfig() {
+    const savedPrices = localStorage.getItem('pompa_prices');
+    if (!savedPrices) return;
+    const p = JSON.parse(savedPrices);
+
+    furnitureConfig.sections.forEach(sec => {
+        sec.items.forEach(item => {
+            const priceKey = `price_${item.id}`;
+            if (p[priceKey]) item.price = p[priceKey];
+        });
+    });
+}
+
+function updateItemRates() {
+    ITEM_RATES = {};
+    furnitureConfig.sections.forEach(sec => {
+        sec.items.forEach(item => {
+            ITEM_RATES[item.id] = item.price;
+        });
+    });
+}
+
+loadAdminData();
+
+const SECTION_ICONS = {
+    bed: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg>`,
+    couch: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"></path><rect width="16" height="8" x="4" y="9" rx="2"></rect><path d="M2 9v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9"></path></svg>`,
+    sofa: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"></path><rect width="16" height="8" x="4" y="9" rx="2"></rect><path d="M2 9v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9"></path></svg>`,
+    utensils: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
+    fridge: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="20" x="6" y="2" rx="2"></rect><path d="M6 10h12"></path><path d="M9 14v2"></path><path d="M9 6v2"></path></svg>`,
+    box: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+    boxes: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+    lamp: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"></path><path d="M12 18v4"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M17.66 17.66l1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M6.34 17.66l-1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path></svg>`,
+    tv: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="3" rx="2"></rect><path d="M12 18v4"></path><path d="M8 21h8"></path></svg>`,
+    table: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12V4h16v8M4 12h16M4 12l-2 8M20 12l2 8"></path></svg>`,
+    bath: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11V5h18v6c0 3.3-2.7 6-6 6H9c-3.3 0-6-2.7-6-6zM3 11h18M5 11v6M19 11v6"></path></svg>`,
+    briefcase: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
+    sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+};
+
+const UI_ICONS = {
+    mapPin: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
+    package: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`
+};
+
+let map = null;
+let routingControl = null;
+let markerA = null;
+let markerB = null;
+
+function createLetterMarkerIcon(letter) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 100 105">
+        <path d="M50,15 C30.67,15 15,30.67 15,50 C15,75 50,105 50,105 C50,105 85,75 85,50 C85,30.67 69.33,15 50,15 Z" fill="#2c2418"/>
+        <text x="50" y="58" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" letter-spacing="1" fill="#ffffff" text-anchor="middle">${letter}</text>
+    </svg>`;
+    return L.divIcon({
+        html: svg,
+        className: 'custom-map-marker',
+        iconSize: [36, 46],
+        iconAnchor: [18, 46],
+        popupAnchor: [0, -46]
+    });
+}
+
+let originTimeout = null;
+let destTimeout = null;
+
+function setupAutocomplete(inputId, dropdownId, timeoutVar) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    let wrapper = document.createElement('div');
+    wrapper.className = 'autocomplete-wrapper';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    let dropdown = document.createElement('div');
+    dropdown.className = 'autocomplete-dropdown';
+    dropdown.id = dropdownId;
+    wrapper.appendChild(dropdown);
+
+    input.addEventListener('input', function () {
+        clearTimeout(timeoutVar);
+        const query = this.value;
+        if (query.length < 3) {
+            dropdown.style.display = 'none';
+            return;
+        }
+        timeoutVar = setTimeout(() => {
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=es`)
+                .then(res => res.json())
+                .then(data => {
+                    dropdown.innerHTML = '';
+                    if (data.length > 0) {
+                        dropdown.style.display = 'block';
+                        data.slice(0, 5).forEach(item => {
+                            let div = document.createElement('div');
+                            div.className = 'autocomplete-item';
+                            div.innerText = item.display_name;
+                            div.onclick = () => {
+                                input.value = item.display_name;
+                                dropdown.style.display = 'none';
+                            };
+                            dropdown.appendChild(div);
+                        });
+                    } else {
+                        dropdown.style.display = 'none';
+                    }
+                }).catch(e => console.error(e));
+        }, 500);
+    });
+
+    document.addEventListener('click', (e) => {
+        if (e.target !== input && e.target !== dropdown) {
+            dropdown.style.display = 'none';
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupAutocomplete('route-origin', 'dropdown-origin', originTimeout);
+    setupAutocomplete('route-dest', 'dropdown-dest', destTimeout);
+
+    const propWrapper = document.querySelector('.property-dropdown-wrapper');
+    const propTrigger = document.getElementById('prop-dropdown-trigger');
+    const propTriggerLabel = document.getElementById('prop-trigger-label');
+    const propTriggerIcon = document.getElementById('prop-trigger-icon');
+
+    propTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        propWrapper.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.prop-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.prop-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            propTriggerLabel.textContent = card.dataset.label;
+            propTriggerIcon.innerHTML = card.querySelector('.prop-icon').innerHTML;
+            propWrapper.classList.remove('open');
+        });
+    });
+
+    document.addEventListener('click', () => {
+        propWrapper.classList.remove('open');
+    });
+});
+
+const state = {
+    origin: 'La Vall d\'Uixó',
+    dest: '',
+    propType: 'Piso',
+    inventory: {},
+    itemDimensions: {}, // { itemId: [{label, multiplier}] }
+    date: null,
+    totalBase: BASE_FEE,
+    dateMultiplier: 1,
+    calMonth: new Date().getMonth(),
+    calYear: new Date().getFullYear(),
+    inventorySearch: ''
+};
+
+// ===========================
+// DIMENSION MODAL LOGIC
+// ===========================
+
+function createDimModal() {
+    const existing = document.getElementById('dim-modal');
+    if (existing) return existing;
+
+    const modal = document.createElement('div');
+    modal.id = 'dim-modal';
+    modal.className = 'dim-modal-overlay';
+    modal.innerHTML = `
+        <div class="dim-modal-box">
+            <div class="dim-modal-header">
+                <h4 id="dim-modal-title">Selecciona el tamaño</h4>
+                <button class="dim-modal-close" onclick="closeDimModal()">×</button>
+            </div>
+            <div id="dim-modal-body"></div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeDimModal();
+    });
+    return modal;
+}
+
+function closeDimModal() {
+    const modal = document.getElementById('dim-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+function openAddDimModal(itemId, itemName) {
+    const modal = createDimModal();
+    document.getElementById('dim-modal-title').textContent = `¿Qué tamaño es tu ${itemName}?`;
+
+    const options = DIMENSION_OPTIONS[itemId] || [];
+    const body = document.getElementById('dim-modal-body');
+
+    body.innerHTML = `
+        <div class="dim-options-list">
+            ${options.map(opt =>
+                `<button class="dim-option-btn" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
+                    ${opt.label}
+                </button>`
+            ).join('')}
+        </div>
+        <div class="dim-custom-row">
+            <span class="dim-custom-label">Personalizado:</span>
+            <input type="text" id="dim-custom-input" class="dim-custom-input" placeholder="Ej. 160 cm, canapé…"
+                onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
+            <button class="dim-custom-add-btn" onclick="addCustomDim('${itemId}')">Añadir</button>
+        </div>
+    `;
+
+    modal.classList.add('active');
+    setTimeout(() => {
+        const inp = document.getElementById('dim-custom-input');
+        // Don't auto-focus to avoid scroll issues on mobile
+    }, 100);
+}
+
+function addCustomDim(itemId) {
+    const input = document.getElementById('dim-custom-input');
+    const label = input ? input.value.trim() : '';
+    if (!label) return;
+    addItemWithDim(itemId, label, 1);
+    closeDimModal();
+}
+
+function openRemoveDimModal(itemId, itemName) {
+    const modal = createDimModal();
+    document.getElementById('dim-modal-title').textContent = `¿Cuál ${itemName} quieres quitar?`;
+
+    const dims = state.itemDimensions[itemId] || [];
+    const body = document.getElementById('dim-modal-body');
+
+    body.innerHTML = `
+        <div class="dim-options-list">
+            ${dims.map((dim, i) =>
+                `<button class="dim-option-btn dim-remove-btn" onclick="removeItemWithDim('${itemId}', ${i}); closeDimModal();">
+                    <span>${dim.label}</span>
+                    <span class="dim-remove-icon">−</span>
+                </button>`
+            ).join('')}
+        </div>
+    `;
+
+    modal.classList.add('active');
+}
+
+function addItemWithDim(itemId, dimLabel, dimMultiplier) {
+    if (!state.itemDimensions[itemId]) state.itemDimensions[itemId] = [];
+    state.itemDimensions[itemId].push({ label: dimLabel, multiplier: dimMultiplier });
+    state.inventory[itemId] = state.itemDimensions[itemId].length;
+
+    const qtyEl = document.getElementById(`qty-${itemId}`);
+    if (qtyEl) qtyEl.innerText = state.inventory[itemId];
+
+    updateDimDisplay(itemId);
+    recalculate();
+}
+
+function removeItemWithDim(itemId, index) {
+    if (!state.itemDimensions[itemId]) return;
+    state.itemDimensions[itemId].splice(index, 1);
+    state.inventory[itemId] = state.itemDimensions[itemId].length;
+
+    const qtyEl = document.getElementById(`qty-${itemId}`);
+    if (qtyEl) qtyEl.innerText = state.inventory[itemId];
+
+    updateDimDisplay(itemId);
+    recalculate();
+}
+
+function updateDimDisplay(itemId) {
+    const displayEl = document.getElementById(`dim-display-${itemId}`);
+    if (!displayEl) return;
+
+    const dims = state.itemDimensions[itemId] || [];
+    if (dims.length === 0) {
+        displayEl.innerHTML = '';
+        return;
+    }
+
+    // Group by label to show "2x King Size" if same added twice
+    const grouped = {};
+    dims.forEach(d => {
+        grouped[d.label] = (grouped[d.label] || 0) + 1;
+    });
+
+    displayEl.innerHTML = Object.entries(grouped)
+        .map(([label, count]) => `<span class="inv-dim-tag">${count > 1 ? count + '× ' : ''}${label}</span>`)
+        .join('');
+}
+
+// ===========================
+// WIZARD FLOW
+// ===========================
+
+function openWizard() {
+    const quoteWidget = document.querySelector('.quote-widget');
+    const wizardOverlay = document.getElementById('wizard-overlay');
+    const wizardContainer = wizardOverlay.querySelector('.wizard-container');
+
+    if (!quoteWidget || !wizardOverlay) return;
+
+    const o = document.getElementById('route-origin')?.value || 'La Vall d\'Uixó';
+    const d = document.getElementById('route-dest')?.value || 'Pendiente';
+    const activeCard = document.querySelector('.prop-card.active');
+    const p = activeCard ? activeCard.dataset.label : 'Piso';
+
+    state.origin = o;
+    state.dest = d || 'Pendiente';
+    state.propType = p;
+
+    document.getElementById('lbl-prop-type').innerText = state.propType;
+    const originLbl = document.getElementById('sum-origin-lbl');
+    if (originLbl) originLbl.innerText = state.origin.substring(0, 15);
+    const destLbl = document.getElementById('sum-dest-lbl');
+    if (destLbl) destLbl.innerText = state.dest.substring(0, 15);
+    document.getElementById('sum-type').innerText = state.propType;
+    const typeDest = document.getElementById('sum-type-dest');
+    if (typeDest) typeDest.innerText = state.propType;
+
+    const accTraj = document.querySelector('[onclick="toggleSumAccordion(\'acc-trajectory\')"] .acc-title');
+    if (accTraj) accTraj.innerHTML = `${UI_ICONS.mapPin} Ubicación del Trayecto`;
+    const accInv = document.querySelector('[onclick="toggleSumAccordion(\'acc-inventory\')"] .acc-title');
+    if (accInv) accInv.innerHTML = `${UI_ICONS.package} Inventario (<span id="sum-items-count">0</span>)`;
+
+    renderFurnitureTabs();
+    renderSidebarInventory();
+
+    const widgetChildren = [
+        quoteWidget.querySelector('.widget-header'),
+        quoteWidget.querySelector('.widget-grid')
+    ];
+
+    widgetChildren.forEach((child, i) => {
+        if (child) {
+            setTimeout(() => {
+                child.classList.add('animate-fade-up-out');
+            }, i * 60);
+        }
+    });
+
+    setTimeout(() => {
+        wizardContainer.classList.remove('visible', 'closing');
+        applyStaggerDelays(wizardContainer);
+        wizardOverlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                wizardOverlay.classList.add('active');
+                wizardContainer.classList.add('visible');
+
+                setTimeout(() => {
+                    if (typeof initMap === 'function') initMap();
+                }, 500);
+            });
+        });
+    }, 250);
+}
+
+function applyStaggerDelays(container) {
+    const groups = [
+        { els: container.querySelectorAll('.wizard-header > *'), baseDelay: 50 },
+        { els: container.querySelectorAll('.prog-step'), baseDelay: 150 },
+        { els: container.querySelectorAll('.step-content.active > *'), baseDelay: 250 },
+        { els: container.querySelectorAll('.wizard-sidebar > *'), baseDelay: 200 }
+    ];
+
+    groups.forEach(group => {
+        group.els.forEach((el, i) => {
+            el.classList.add('wiz-stagger');
+            el.style.setProperty('--stagger-delay', `${group.baseDelay + i * 50}ms`);
+            el.style.setProperty('--stagger-delay-out', `${i * 25}ms`);
+        });
+    });
+}
+
+function cleanupStaggerClasses(container) {
+    container.querySelectorAll('.wiz-stagger').forEach(el => {
+        el.classList.remove('wiz-stagger');
+        el.style.removeProperty('--stagger-delay');
+        el.style.removeProperty('--stagger-delay-out');
+    });
+}
+
+function closeWizard() {
+    const wizardOverlay = document.getElementById('wizard-overlay');
+    const wizardContainer = wizardOverlay.querySelector('.wizard-container');
+    const quoteWidget = document.querySelector('.quote-widget');
+
+    if (!wizardContainer || !wizardOverlay) return;
+
+    wizardContainer.classList.add('closing');
+    wizardContainer.classList.remove('visible');
+
+    setTimeout(() => {
+        wizardOverlay.classList.remove('active');
+    }, 100);
+
+    setTimeout(() => {
+        wizardOverlay.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        wizardContainer.classList.remove('closing');
+        cleanupStaggerClasses(wizardContainer);
+
+        if (quoteWidget) {
+            const heroChildren = [
+                quoteWidget.querySelector('.widget-header'),
+                quoteWidget.querySelector('.widget-grid')
+            ];
+
+            heroChildren.forEach(child => {
+                if (child) {
+                    child.classList.remove('animate-fade-up-out', 'animate-fade-up-in');
+                    child.style.opacity = '0';
+                }
+            });
+
+            requestAnimationFrame(() => {
+                heroChildren.forEach((child, i) => {
+                    if (child) {
+                        setTimeout(() => {
+                            child.style.opacity = '';
+                            child.classList.add('animate-fade-up-in');
+                        }, i * 100);
+                    }
+                });
+            });
+        }
+    }, 400);
+}
+
+function toggleSumAccordion(id) {
+    const content = document.getElementById(id);
+    const header = content.previousElementSibling;
+    const isActive = content.classList.contains('active');
+
+    if (isActive) {
+        content.classList.remove('active');
+        header.classList.remove('active');
+    } else {
+        content.classList.add('active');
+        header.classList.add('active');
+    }
+}
+
+function toggleRoomSummary(headerEl) {
+    const list = headerEl.nextElementSibling;
+    headerEl.classList.toggle('active');
+    list.classList.toggle('active');
+}
+
+function goToWizardStep(stepNum) {
+    if (stepNum === 2) {
+        openWizard();
+    } else if (stepNum === 3) {
+        generateCalendar();
+    }
+
+    const currentStep = document.querySelector('.step-content.active');
+
+    if (currentStep && stepNum !== 2) {
+        currentStep.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        currentStep.style.opacity = '0';
+        currentStep.style.transform = 'translateY(-8px)';
+
+        setTimeout(() => {
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('active', 'step-entering');
+                el.style.opacity = '';
+                el.style.transform = '';
+                el.style.transition = '';
+            });
+            showNewStep(stepNum);
+        }, 200);
+    } else {
+        document.querySelectorAll('.step-content').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('active', 'step-entering');
+            el.style.opacity = '';
+            el.style.transform = '';
+            el.style.transition = '';
+        });
+        showNewStep(stepNum);
+    }
+}
+
+function showNewStep(stepNum) {
+    const target = document.getElementById(`step-${stepNum}`);
+    if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('active', 'step-entering');
+
+        const children = target.children;
+        for (let i = 0; i < children.length; i++) {
+            children[i].style.setProperty('--child-delay', `${i * 60}ms`);
+        }
+
+        setTimeout(() => {
+            target.classList.remove('step-entering');
+            for (let i = 0; i < children.length; i++) {
+                children[i].style.removeProperty('--child-delay');
+            }
+        }, children.length * 60 + 500);
+    }
+
+    document.querySelectorAll('.prog-step').forEach((el, index) => {
+        el.classList.remove('active', 'completed');
+        if (index + 1 < stepNum) el.classList.add('completed');
+        else if (index + 1 === stepNum) el.classList.add('active');
+    });
+
+    document.querySelectorAll('.prog-line').forEach((el, index) => {
+        el.classList.remove('completed');
+        if (index + 1 < stepNum) el.classList.add('completed');
+    });
+
+    const title = document.getElementById('wiz-title');
+    const sub = document.getElementById('wiz-subtitle');
+
+    title.style.transition = 'opacity 0.2s ease';
+    sub.style.transition = 'opacity 0.2s ease';
+    title.style.opacity = '0';
+    sub.style.opacity = '0';
+
+    setTimeout(() => {
+        if (stepNum === 2) {
+            title.innerText = '¿Qué estás trasladando?';
+            sub.innerHTML = `Añade los muebles y bultos de tu <span id="lbl-prop-type">${state.propType}</span>.`;
+        } else if (stepNum === 3) {
+            title.innerText = 'Selecciona una fecha';
+            sub.innerText = 'Revisa la disponibilidad. Los días marcados tienen descuentos o pocas plazas.';
+        } else if (stepNum === 4) {
+            title.innerText = 'Resumen Final';
+            sub.innerText = 'Déjanos tus datos para enviarte el presupuesto formal.';
+        }
+        title.style.opacity = '1';
+        sub.style.opacity = '1';
+    }, 200);
+}
+
+// ===========================
+// MAP
+// ===========================
+
+function initMap() {
+    if (!map) {
+        map = L.map('map', { zoomControl: false, attributionControl: false }).setView([39.8228, -0.2225], 8);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    } else {
+        setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    if (state.origin && state.dest && state.dest !== 'Pendiente') {
+        geocodeAndDrawRoute(state.origin, state.dest);
+    } else if (state.origin) {
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(state.origin)}&limit=1`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.length > 0) {
+                    map.setView([data[0].lat, data[0].lon], 9);
+                }
+            }).catch(e => console.error(e));
+    }
+}
+
+function geocodeAndDrawRoute(originStr, destStr) {
+    const statsPill = document.getElementById('map-stats');
+    if (statsPill) {
+        statsPill.innerText = "Calculando ruta...";
+        statsPill.classList.remove('hidden');
+    }
+
+    Promise.all([
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(originStr)}&limit=1`).then(r => r.json()),
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(destStr)}&limit=1`).then(r => r.json())
+    ]).then(([originData, destData]) => {
+        if (originData.length > 0 && destData.length > 0) {
+            const originLatLng = L.latLng(originData[0].lat, originData[0].lon);
+            const destLatLng = L.latLng(destData[0].lat, destData[0].lon);
+
+            if (!routingControl) {
+                routingControl = L.Routing.control({
+                    waypoints: [],
+                    routeWhileDragging: false,
+                    show: false,
+                    addWaypoints: false,
+                    createMarker: function () { return null; },
+                    fitSelectedRoutes: true,
+                    lineOptions: {
+                        styles: [{ color: '#2c2418', opacity: 0.85, weight: 7 }]
+                    }
+                }).addTo(map);
+
+                routingControl.on('routesfound', function (e) {
+                    const statsPill = document.getElementById('map-stats');
+                    if (!statsPill) return;
+                    const routes = e.routes;
+                    if (routes && routes.length > 0) {
+                        const summary = routes[0].summary;
+                        const km = (summary.totalDistance / 1000).toFixed(1);
+                        const totalSeconds = summary.totalTime;
+                        const hours = Math.floor(totalSeconds / 3600);
+                        const minutes = Math.floor((totalSeconds % 3600) / 60);
+                        let timeStr = "";
+                        if (hours > 0) timeStr += `${hours}h `;
+                        timeStr += `${minutes}min`;
+                        statsPill.innerText = `${km} km • ${timeStr}`;
+                        statsPill.classList.remove('hidden');
+                    }
+                });
+
+                setTimeout(() => {
+                    const routingContainer = document.querySelector('.leaflet-routing-container');
+                    if (routingContainer) routingContainer.style.display = 'none';
+                }, 100);
+            }
+
+            if (markerA) { map.removeLayer(markerA); markerA = null; }
+            if (markerB) { map.removeLayer(markerB); markerB = null; }
+
+            markerA = L.marker(originLatLng, { icon: createLetterMarkerIcon('A') }).addTo(map);
+            markerB = L.marker(destLatLng, { icon: createLetterMarkerIcon('B') }).addTo(map);
+
+            routingControl.setWaypoints([originLatLng, destLatLng]);
+        } else {
+            if (statsPill) statsPill.classList.add('hidden');
+        }
+    }).catch(err => {
+        console.error("Geocoding error", err);
+        if (statsPill) statsPill.classList.add('hidden');
+    });
+}
+
+// ===========================
+// INVENTORY CONTROLS
+// ===========================
+
+function renderInventoryControls() {
+    const step2 = document.getElementById('step-2');
+    if (!step2) return;
+
+    let controlsContainer = document.getElementById('inv-controls-container');
+    const currentSectionId = state.currentSectionId || furnitureConfig.sections[0].id;
+    const isSearching = (state.inventorySearch && state.inventorySearch.length > 0);
+    const sectionName = furnitureConfig.sections.find(s => s.id === currentSectionId)?.name || '';
+
+    const roomsHtml = furnitureConfig.sections.map(section => `
+        <button class="room-sq-btn ${state.currentSectionId === section.id ? 'active' : ''}"
+                onclick="switchRoom('${section.id}')"
+                data-id="${section.id}">
+            <span class="room-sq-icon">${SECTION_ICONS[section.icon] || UI_ICONS.package}</span>
+            <span class="room-sq-name">${section.name}</span>
+        </button>
+    `).join('');
+
+    const currentInput = document.getElementById('inv-search-input');
+    const isInputFocused = (document.activeElement === currentInput);
+
+    if (!controlsContainer) {
+        controlsContainer = document.createElement('div');
+        controlsContainer.className = 'inv-controls-container';
+        controlsContainer.id = 'inv-controls-container';
+        step2.insertBefore(controlsContainer, step2.firstChild);
+    }
+
+    if (controlsContainer.innerHTML.trim() === '') {
+        controlsContainer.innerHTML = `
+            <div class="inv-controls-row">
+                <div class="room-grid" id="room-grid-container">
+                    ${roomsHtml}
+                </div>
+                <div class="inv-search-bar">
+                    <span class="search-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input type="text" id="inv-search-input"
+                           placeholder="Buscar mueble..."
+                           value="${state.inventorySearch || ''}"
+                           oninput="handleSearch(this.value)">
+                    <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" onclick="clearInvSearch()">×</button>
+                </div>
+            </div>
+            <div class="current-room-label" id="current-room-lbl">
+                Estamos en: <strong>${sectionName}</strong>
+            </div>
+        `;
+    } else {
+        const btnContainer = document.getElementById('room-grid-container');
+        if (btnContainer) btnContainer.innerHTML = roomsHtml;
+
+        const lbl = document.getElementById('current-room-lbl');
+        if (lbl) {
+            lbl.innerHTML = isSearching
+                ? `Resultados para: <strong>"${state.inventorySearch}"</strong>`
+                : `Estamos en: <strong>${sectionName}</strong>`;
+        }
+
+        const clearBtn = document.getElementById('search-clear-btn');
+        if (clearBtn) {
+            if (state.inventorySearch) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+        }
+
+        if (currentInput && !isInputFocused && currentInput.value !== state.inventorySearch) {
+            currentInput.value = state.inventorySearch || '';
+        }
+    }
+}
+
+function handleSearch(value) {
+    state.inventorySearch = value.toLowerCase();
+    renderFurnitureTabs(false);
+}
+
+function switchRoom(sectionId) {
+    state.currentSectionId = sectionId;
+    state.inventorySearch = '';
+    const input = document.getElementById('inv-search-input');
+    if (input) input.value = '';
+    renderFurnitureTabs(true);
+}
+
+function clearInvSearch() {
+    state.inventorySearch = '';
+    const input = document.getElementById('inv-search-input');
+    if (input) {
+        input.value = '';
+        input.focus();
+    }
+    renderFurnitureTabs(true);
+}
+
+// ===========================
+// FURNITURE RENDERING
+// ===========================
+
+function renderFurnitureTabs(updateControls = true) {
+    if (updateControls) renderInventoryControls();
+
+    const tabsHeader = document.querySelector('.tabs-header');
+    const mainArea = document.querySelector('.wizard-main');
+
+    if (tabsHeader) tabsHeader.style.display = 'none';
+
+    const isSearching = (state.inventorySearch && state.inventorySearch.length > 0);
+    const currentSectionId = state.currentSectionId || furnitureConfig.sections[0].id;
+
+    document.querySelectorAll('.tab-content').forEach(el => el.remove());
+
+    const content = document.createElement('div');
+    content.className = `tab-content active ${isSearching ? 'search-results-active' : ''}`;
+    content.id = 'inventory-active-content';
+
+    let foundItems = false;
+    if (isSearching) {
+        furnitureConfig.sections.forEach(section => {
+            section.items.forEach(item => {
+                if (item.name.toLowerCase().includes(state.inventorySearch)) {
+                    foundItems = true;
+                    content.appendChild(createFurnitureItemElement(item));
+                }
+            });
+        });
+        if (!foundItems) {
+            content.innerHTML = `<p class="no-results">No se encontraron muebles que coincidan con "${state.inventorySearch}".</p>`;
+        }
+    } else {
+        const section = furnitureConfig.sections.find(s => s.id === currentSectionId) || furnitureConfig.sections[0];
+        section.items.forEach(item => {
+            content.appendChild(createFurnitureItemElement(item));
+        });
+    }
+
+    const footerActions = document.querySelector('.wizard-footer-actions');
+    if (footerActions) {
+        footerActions.parentNode.insertBefore(content, footerActions);
+    } else {
+        mainArea.appendChild(content);
+    }
+}
+
+function createFurnitureItemElement(item) {
+    const itemDiv = document.createElement('div');
+    itemDiv.className = 'inv-item';
+    itemDiv.id = `item-${item.id}`;
+
+    let detailHtml = '';
+    if (item.has_dimensions) {
+        // Show a div where selected sizes will be listed dynamically
+        detailHtml = `<div id="dim-display-${item.id}" class="dim-display"></div>`;
+    } else if (item.dim_text) {
+        detailHtml = `<span class="inv-dim">${item.dim_text}</span>`;
+    }
+
+    itemDiv.innerHTML = `
+        <div class="inv-info">
+            <span class="inv-name">${item.name}</span>
+            ${detailHtml}
+        </div>
+        <div class="counter">
+            <button class="cnt-btn" onclick="updateInv('${item.id}', -1)">−</button>
+            <span id="qty-${item.id}" class="qty">${state.inventory[item.id] || 0}</span>
+            <button class="cnt-btn" onclick="updateInv('${item.id}', 1)">+</button>
+        </div>
+    `;
+
+    // Restore dim display from state (if user navigates back)
+    if (item.has_dimensions && state.itemDimensions[item.id]?.length > 0) {
+        setTimeout(() => updateDimDisplay(item.id), 0);
+    }
+
+    return itemDiv;
+}
+
+function switchTab(tabId, event) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+    const targetBtn = event.currentTarget || event.target;
+    targetBtn.classList.add('active');
+    document.getElementById(`tab-${tabId}`).classList.add('active');
+}
+
+// ===========================
+// INVENTORY LOGIC
+// ===========================
+
+function updateInv(itemId, change) {
+    if (hasDimensions(itemId)) {
+        // Items with dimension selection
+        if (change > 0) {
+            const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
+            openAddDimModal(itemId, item ? item.name : itemId);
+        } else {
+            const dims = state.itemDimensions[itemId] || [];
+            if (dims.length > 1) {
+                const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
+                openRemoveDimModal(itemId, item ? item.name : itemId);
+            } else if (dims.length === 1) {
+                removeItemWithDim(itemId, 0);
+            }
+            // If 0, do nothing
+        }
+    } else {
+        // Standard items without dimensions
+        if (state.inventory[itemId] === undefined) state.inventory[itemId] = 0;
+        if (state.inventory[itemId] + change >= 0) {
+            state.inventory[itemId] += change;
+            const qtyEl = document.getElementById(`qty-${itemId}`);
+            if (qtyEl) qtyEl.innerText = state.inventory[itemId];
+            recalculate();
+        }
+    }
+}
+
+function recalculate() {
+    let itemsPrice = 0;
+    let totalItemsCount = 0;
+
+    for (const [id, qty] of Object.entries(state.inventory)) {
+        if (!qty || qty <= 0) continue;
+        const baseItemPrice = ITEM_RATES[id] || 0;
+
+        if (hasDimensions(id) && state.itemDimensions[id] && state.itemDimensions[id].length > 0) {
+            // Sum each individual item using its own multiplier
+            state.itemDimensions[id].forEach(dim => {
+                itemsPrice += baseItemPrice * dim.multiplier;
+            });
+            totalItemsCount += qty;
+        } else {
+            itemsPrice += qty * baseItemPrice;
+            totalItemsCount += qty;
+        }
+    }
+
+    state.totalBase = BASE_FEE + itemsPrice;
+
+    const countEl = document.getElementById('sum-items-count');
+    if (countEl) countEl.innerText = totalItemsCount;
+
+    renderSidebarInventory();
+
+    const finalPrice = state.totalBase * state.dateMultiplier;
+    document.getElementById('sum-price').innerText = `${Math.round(finalPrice)} €`;
+}
+
+function renderSidebarInventory() {
+    const listContainer = document.getElementById('sidebar-inventory-list');
+    if (!listContainer) return;
+
+    const openRoomNames = Array.from(document.querySelectorAll('.room-summary-header.active'))
+        .map(el => {
+            const titleEl = el.querySelector('.room-inner-title > span:first-child');
+            return titleEl ? titleEl.innerText : '';
+        });
+
+    listContainer.innerHTML = '';
+    let hasItems = false;
+
+    furnitureConfig.sections.forEach(section => {
+        const sectionItems = section.items.filter(item => (state.inventory[item.id] || 0) > 0);
+        if (sectionItems.length === 0) return;
+
+        hasItems = true;
+        const sectionTotal = sectionItems.reduce((acc, item) => acc + (state.inventory[item.id] || 0), 0);
+        const isRoomActive = openRoomNames.includes(section.name);
+
+        const block = document.createElement('div');
+        block.className = 'sidebar-room-block';
+
+        const itemsHtml = sectionItems.map(item => {
+            const qty = state.inventory[item.id] || 0;
+
+            if (hasDimensions(item.id) && state.itemDimensions[item.id]?.length > 0) {
+                // Render each dimension entry individually
+                return state.itemDimensions[item.id].map((dim, dimIdx) => `
+                    <div class="mini-item">
+                        <div class="mini-item-info">
+                            <span>${item.name}</span>
+                            <span class="mini-dim-label">${dim.label}</span>
+                        </div>
+                        <div class="mini-actions">
+                            <button class="btn-mini-trash" onclick="removeItemWithDim('${item.id}', ${dimIdx})" title="Eliminar">
+                                ${UI_ICONS.trash}
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                return `
+                    <div class="mini-item">
+                        <div class="mini-item-info">
+                            <span>${item.name}</span>
+                        </div>
+                        <div class="mini-actions">
+                            <div class="mini-counter-box">
+                                <button class="mini-cnt-btn" onclick="updateInv('${item.id}', -1)">-</button>
+                                <span class="mini-val">${qty}</span>
+                                <button class="mini-cnt-btn" onclick="updateInv('${item.id}', 1)">+</button>
+                            </div>
+                            <button class="btn-mini-trash" onclick="updateInv('${item.id}', -${qty})" title="Eliminar todo">
+                                ${UI_ICONS.trash}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }).join('');
+
+        block.innerHTML = `
+            <div class="room-summary-header ${isRoomActive ? 'active' : ''}" onclick="toggleRoomSummary(this)">
+                <div class="room-inner-title">
+                    <span>${section.name}</span>
+                    <span class="room-count-pill">${sectionTotal}</span>
+                </div>
+            </div>
+            <div class="room-items-mini ${isRoomActive ? 'active' : ''}">
+                ${itemsHtml}
+            </div>
+        `;
+        listContainer.appendChild(block);
+    });
+
+    if (!hasItems) {
+        listContainer.innerHTML = '<p class="empty-inv">No hay artículos añadidos</p>';
+    }
+}
+
+// ===========================
+// CALENDAR
+// ===========================
+
+const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+function generateCalendar() {
+    const grid = document.getElementById('cal-grid');
+    const headerTitle = document.querySelector('.cal-header h3');
+    grid.innerHTML = '';
+
+    if (headerTitle) {
+        headerTitle.innerText = `${monthNames[state.calMonth]} ${state.calYear}`;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const firstDayIndex = new Date(state.calYear, state.calMonth, 1).getDay();
+    let firstDayAdjusted = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+    const totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDayAdjusted; i++) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'cal-day empty';
+        grid.appendChild(emptyDiv);
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+        const div = document.createElement('div');
+        div.className = 'cal-day';
+
+        const loopDate = new Date(state.calYear, state.calMonth, day);
+        const dayOfWeek = loopDate.getDay();
+
+        if (loopDate < today) {
+            div.classList.add('disabled');
+            div.innerHTML = `<span class="c-date">${day}</span>`;
+            grid.appendChild(div);
+            continue;
+        }
+
+        let isCheap = (dayOfWeek > 0 && dayOfWeek < 6);
+        let priceMod = isCheap ? 0.9 : 1.0;
+
+        if (isCheap) div.classList.add('cheap');
+
+        let targetDateStr = `${day} de ${monthNames[state.calMonth]}, ${state.calYear}`;
+        if (state.date === targetDateStr) {
+            div.classList.add('active');
+        }
+
+        const markupPrice = Math.round(state.totalBase * priceMod);
+
+        div.innerHTML = `
+            <span class="c-date">${day}</span>
+            ${isCheap ? '<span class="c-lbl">Promo</span>' : ''}
+            <span class="c-price">Desde ${markupPrice}€</span>
+        `;
+
+        div.onclick = () => selectDate(div, day, priceMod, targetDateStr);
+        grid.appendChild(div);
+    }
+}
+
+function changeMonth(direction) {
+    state.calMonth += direction;
+    if (state.calMonth > 11) {
+        state.calMonth = 0;
+        state.calYear++;
+    } else if (state.calMonth < 0) {
+        state.calMonth = 11;
+        state.calYear--;
+    }
+
+    const currentDate = new Date();
+    if (state.calYear < currentDate.getFullYear() ||
+        (state.calYear === currentDate.getFullYear() && state.calMonth < currentDate.getMonth())) {
+        state.calMonth = currentDate.getMonth();
+        state.calYear = currentDate.getFullYear();
+        return;
+    }
+
+    generateCalendar();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const navButtons = document.querySelectorAll('.cal-nav');
+    if (navButtons.length >= 2) {
+        navButtons[0].onclick = () => changeMonth(-1);
+        navButtons[1].onclick = () => changeMonth(1);
+    }
+});
+
+function selectDate(element, day, priceMod, fullDateString) {
+    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+    element.classList.add('active');
+
+    state.date = fullDateString;
+    state.dateMultiplier = priceMod;
+
+    document.getElementById('sum-date').innerText = state.date;
+    document.getElementById('btn-to-step4').disabled = false;
+
+    recalculate();
+}
+
+// ===========================
+// WHATSAPP SEND
+// ===========================
+
+function sendQuoteRequest() {
+    const name = document.getElementById('client-name').value;
+    const email = document.getElementById('client-email').value;
+    const phone = document.getElementById('client-phone').value;
+
+    if (!name || !phone) {
+        alert("Por favor, rellena tu nombre y Whatsapp para enviarte el presupuesto.");
+        return;
+    }
+
+    let invText = "";
+    for (const [id, qty] of Object.entries(state.inventory)) {
+        if (!qty || qty <= 0) continue;
+
+        // Find item name from config
+        let itemName = id.replace(/_/g, ' ');
+        furnitureConfig.sections.forEach(sec => {
+            sec.items.forEach(item => {
+                if (item.id === id) itemName = item.name;
+            });
+        });
+
+        if (hasDimensions(id) && state.itemDimensions[id]?.length > 0) {
+            state.itemDimensions[id].forEach(dim => {
+                invText += `- 1× ${itemName} (${dim.label})\n`;
+            });
+        } else {
+            invText += `- ${qty}× ${itemName}\n`;
+        }
+    }
+
+    const price = document.getElementById('sum-price').innerText;
+    const companyPhone = "34600000000";
+    const intro = `Hola. Me gustaría pedir un presupuesto para mi mudanza. Estos son los detalles que he preparado:`;
+    let textInfo = `${intro}\n\n`;
+    textInfo += `*Origen:* ${state.origin}\n*Destino:* ${state.dest}\n*Tipo:* ${state.propType}\n*Fecha:* ${state.date}\n*Presupuesto:* ${price}\n\n`;
+    textInfo += `*Inventario:*\n${invText}\n`;
+    textInfo += `Quedo a la espera de confirmación. ¡Gracias!`;
+
+    const waLink = `https://wa.me/${companyPhone}?text=${encodeURIComponent(textInfo)}`;
+    window.location.href = waLink;
+
+    setTimeout(() => {
+        closeWizard();
+    }, 1000);
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Mudanzas La Pompa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>LA POMPA</h2>
+                <span class="user-role">Panel Administrativo</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" onclick="switchView('bookings')">Próximas Mudanzas</button>
+                <button class="nav-btn" onclick="switchView('prices')">Gestión de Precios</button>
+                <button class="nav-btn" onclick="switchView('blog')">Entradas de Blog</button>
+                <a href="index.html" class="nav-link-out">Volver a la Web ↗</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Bookings View -->
+            <section id="view-bookings" class="admin-view active">
+                <header class="view-header">
+                    <h1>Calendario de Mudanzas</h1>
+                    <p>Revisa las solicitudes de presupuesto aceptadas y pendientes.</p>
+                </header>
+
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>8</h3>
+                        <p>Mudanzas este mes</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>1,250€</h3>
+                        <p>Ingreso estimado</p>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>3</h3>
+                        <p>Presupuestos por revisar</p>
+                    </div>
+                </div>
+
+                <div class="bookings-list">
+                    <h3>Próximos días</h3>
+                    <div class="b-card new">
+                        <div class="b-date"><strong>27 Feb</strong> 2026</div>
+                        <div class="b-info">
+                            <h4>Mudanza Casa 3 hab.</h4>
+                            <p>Origen: La Vall d'Uixó | Destino: Valencia</p>
+                            <span class="tag pending">Pendiente de Confirmar</span>
+                        </div>
+                        <div class="b-price">aprox. 450€</div>
+                        <button class="btn-action">Ver Detalles</button>
+                    </div>
+
+                    <div class="b-card">
+                        <div class="b-date"><strong>02 Mar</strong> 2026</div>
+                        <div class="b-info">
+                            <h4>Mudanza Piso 1 hab.</h4>
+                            <p>Origen: Castellón | Destino: Villarreal</p>
+                            <span class="tag confirmed">Confirmado</span>
+                        </div>
+                        <div class="b-price">210€</div>
+                        <button class="btn-action outline">Ver Detalles</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Furniture View -->
+            <section id="view-prices" class="admin-view hidden">
+                <header class="view-header">
+                    <h1>Gestión de Muebles</h1>
+                    <p>Modifica las secciones, ítems y precios. Los cambios se reflejarán instantáneamente en la web.
+                    </p>
+                </header>
+
+                <div class="alert-success hidden" id="save-alert">¡Configuración guardada y actualizada!</div>
+
+                <div class="furniture-editor-container">
+                    <div class="editor-controls">
+                        <div class="form-section">
+                            <h3>Ajustes Generales</h3>
+                            <div class="form-row">
+                                <label>Cuota Base Salida (€)</label>
+                                <input type="number" id="base_fee" value="150" onchange="markUnsaved()">
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="addSection()">+ Nueva Sección</button>
+                    </div>
+
+                    <div id="furniture-config-list">
+                        <!-- Rendered by admin.js -->
+                    </div>
+
+                    <div class="actions-sticky">
+                        <button class="btn-save" id="btn-save-furniture" onclick="saveFurnitureConfig()">Guardar
+                            Todo</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Blog View -->
+            <section id="view-blog" class="admin-view hidden">
+                <header class="view-header">
+                    <h1>Blog y Consejos</h1>
+                </header>
+                <p>En construcción... Aquí podrás escribir y subir nuevos artículos al blog para mejorar el
+                    posicionamiento SEO de la web.</p>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>
