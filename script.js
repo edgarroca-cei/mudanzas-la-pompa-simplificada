@@ -14,57 +14,42 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Dormitorio',
             icon: 'bed',
             items: [
-                { id: 'bed_double', name: 'Cama Doble / Matrimonio', price: 40, has_dimensions: true },
-                { id: 'bed_single', name: 'Cama Individual', price: 25 },
-                { id: 'closet', name: 'Armario', price: 50, has_dimensions: true },
-                { id: 'nightstand', name: 'Mesita de Noche', price: 10, dim_text: 'Aprox. 50x40x50 cm' },
-                { id: 'dresser', name: 'Cómoda / Sinfonier', price: 30 },
-                { id: 'mirror_large', name: 'Espejo de Cuerpo Entero', price: 15 }
+                { id: 'cama', name: 'Cama', price: 30, has_dimensions: true },
+                { id: 'armario', name: 'Armario', price: 45, has_dimensions: true },
+                { id: 'zapatero', name: 'Zapatero', price: 12 },
+                { id: 'mesita_noche', name: 'Mesita de noche', price: 10 },
+                { id: 'comoda', name: 'Cómoda / Sinfonier', price: 25 }
             ]
         },
         {
-            id: 'salon',
+            id: 'salon_comedor',
             name: 'Salón',
             icon: 'couch',
             items: [
-                { id: 'sofa_large', name: 'Sofá', price: 60, has_dimensions: true },
-                { id: 'armchair', name: 'Sillón / Butaca', price: 25 },
-                { id: 'tv_stand', name: 'Mueble TV', price: 25, dim_text: 'Hasta 200cm ancho' },
-                { id: 'tv', name: 'Televisión', price: 20, dim_text: 'Embalaje especial incluido' },
-                { id: 'coffee_table', name: 'Mesa de Centro', price: 15 },
-                { id: 'bookshelf', name: 'Estantería', price: 30 },
-                { id: 'sideboard', name: 'Aparador / Vitrina', price: 45 }
+                { id: 'sofa', name: 'Sofá', price: 45, has_dimensions: true },
+                { id: 'mesa_comedor', name: 'Mesa de comedor', price: 30, has_dimensions: true },
+                { id: 'mueble_comedor', name: 'Mueble de comedor', price: 35, has_dimensions: true },
+                { id: 'estanteria', name: 'Estantería / Librería', price: 25, has_dimensions: true },
+                { id: 'complementos_salon', name: 'Complementos', price: 15, has_dimensions: true }
             ]
         },
         {
-            id: 'comedor',
-            name: 'Comedor',
-            icon: 'table',
+            id: 'recibidor',
+            name: 'Recibidor',
+            icon: 'lamp',
             items: [
-                { id: 'dining_table', name: 'Mesa de Comedor', price: 35 },
-                { id: 'dining_chair', name: 'Silla de Comedor', price: 8 },
-                { id: 'side_table', name: 'Mesa Auxiliar', price: 12 }
+                { id: 'espejo', name: 'Espejo', price: 12, has_dimensions: true },
+                { id: 'mueble_entrada', name: 'Mueble de entrada', price: 30, has_dimensions: true }
             ]
         },
         {
-            id: 'cocina',
+            id: 'electrodomesticos',
             name: 'Cocina',
-            icon: 'utensils',
+            icon: 'fridge',
             items: [
-                { id: 'fridge', name: 'Frigorífico Combi / Nevera', price: 45, dim_text: 'Debe estar descongelada 24h antes' },
-                { id: 'washer', name: 'Lavadora / Secadora', price: 40, dim_text: 'Debe estar desconectada del agua' },
-                { id: 'dishwasher', name: 'Lavavajillas', price: 35 },
-                { id: 'microwave', name: 'Microondas', price: 8 },
-                { id: 'kitchen_table', name: 'Mesa de Cocina', price: 20 }
-            ]
-        },
-        {
-            id: 'baños',
-            name: 'Baños',
-            icon: 'bath',
-            items: [
-                { id: 'bathroom_cabinet', name: 'Mueble de Baño', price: 20 },
-                { id: 'mirror_bathroom', name: 'Espejo de Baño', price: 10 }
+                { id: 'frigorifico', name: 'Frigorífico', price: 40, has_dimensions: true },
+                { id: 'lavado', name: 'Lavado', price: 35, has_dimensions: true },
+                { id: 'otros_cocina', name: 'Otros', price: 10, has_dimensions: true }
             ]
         },
         {
@@ -72,29 +57,42 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Despacho',
             icon: 'briefcase',
             items: [
-                { id: 'desk', name: 'Escritorio / Mesa de Despacho', price: 30 },
-                { id: 'office_chair', name: 'Silla de Oficina', price: 15 },
-                { id: 'filing_cabinet', name: 'Archivador', price: 20 }
+                { id: 'escritorio', name: 'Escritorio', price: 25, has_dimensions: true },
+                { id: 'silla_oficina', name: 'Silla', price: 15, has_dimensions: true },
+                { id: 'television', name: 'Televisión', price: 18, has_dimensions: true }
             ]
         },
         {
-            id: 'jardin',
-            name: 'Jardín',
+            id: 'terraza_jardin',
+            name: 'Terraza',
             icon: 'sun',
             items: [
-                { id: 'garden_table', name: 'Mesa de Jardín', price: 25 },
-                { id: 'garden_chair', name: 'Silla de Jardín', price: 10 },
-                { id: 'barbecue', name: 'Barbacoa', price: 20 },
-                { id: 'bicycle', name: 'Bicicleta', price: 15 }
+                { id: 'conjunto_jardin', name: 'Conjunto de jardín', price: 50, has_dimensions: true },
+                { id: 'mesa_jardin', name: 'Mesa de jardín', price: 20, has_dimensions: true },
+                { id: 'sillas_exterior', name: 'Sillas de exterior', price: 8, has_dimensions: true },
+                { id: 'sombrilla', name: 'Sombrilla', price: 8 },
+                { id: 'maceta', name: 'Maceta / Jardinera', price: 10, has_dimensions: true }
             ]
         },
         {
-            id: 'cajas',
+            id: 'cajas_bultos',
             name: 'Cajas',
             icon: 'boxes',
             items: [
-                { id: 'box_l', name: 'Caja Grande', price: 8, dim_text: '50x50x50 cm aprox' },
-                { id: 'box_m', name: 'Caja Mediana', price: 5, dim_text: '40x30x30 cm aprox' }
+                { id: 'bolsas', name: 'Bolsas', price: 3, has_dimensions: true },
+                { id: 'equipaje', name: 'Equipaje', price: 8, has_dimensions: true },
+                { id: 'cajas', name: 'Cajas', price: 5, has_dimensions: true }
+            ]
+        },
+        {
+            id: 'varios',
+            name: 'Varios',
+            icon: 'box',
+            items: [
+                { id: 'infantil', name: 'Infantil', price: 20, has_dimensions: true },
+                { id: 'deporte_vehiculos', name: 'Deporte / Vehículos', price: 20, has_dimensions: true },
+                { id: 'iluminacion', name: 'Iluminación', price: 12, has_dimensions: true },
+                { id: 'especiales', name: 'Especiales', price: 80, has_dimensions: true }
             ]
         }
     ]
@@ -102,20 +100,132 @@ const DEFAULT_FURNITURE_CONFIG = {
 
 // Predefined dimension options for items with has_dimensions: true
 const DIMENSION_OPTIONS = {
-    'bed_double': [
-        { label: 'Estándar (135/150 cm)', multiplier: 1 },
-        { label: 'King Size (180 cm+)', multiplier: 1.2 },
-        { label: 'Canapé Abatible Pesado', multiplier: 1.5 }
+    // ── Dormitorio ──
+    'cama': [
+        { label: '90 cm', multiplier: 0.8 },
+        { label: 'Cama Nido', multiplier: 0.9 },
+        { label: 'Litera (requiere montaje)', multiplier: 1.3 },
+        { label: '135 cm', multiplier: 1.0 },
+        { label: '150 cm', multiplier: 1.1 },
+        { label: '180 cm', multiplier: 1.3 }
     ],
-    'closet': [
-        { label: 'Pequeño (hasta 2 puertas)', multiplier: 1 },
-        { label: 'Mediano (3 puertas)', multiplier: 1.5 },
-        { label: 'Grande (4+ puertas / Desmontaje)', multiplier: 2 }
+    'armario': [
+        { label: 'Individual (hasta 1m)', multiplier: 0.8 },
+        { label: 'Doble (más de 1m)', multiplier: 1.0 },
+        { label: 'Triple', multiplier: 1.4 },
+        { label: 'Esquinero (requiere montaje)', multiplier: 1.6 },
+        { label: 'Hecho a medida / L gigante (requiere montaje)', multiplier: 2.0 }
     ],
-    'sofa_large': [
-        { label: '2-3 Plazas Estándar', multiplier: 1 },
-        { label: 'Chaise Longue (2 piezas)', multiplier: 1.3 },
-        { label: 'Sofá en U / Gran formato', multiplier: 1.5 }
+    // ── Salón y Comedor ──
+    'sofa': [
+        { label: 'Sillón (1 plaza)', multiplier: 0.6 },
+        { label: '2 plazas estándar', multiplier: 1.0 },
+        { label: '3 plazas', multiplier: 1.3 },
+        { label: 'Chaise Longue (requiere montaje)', multiplier: 1.5 },
+        { label: '4 plazas', multiplier: 1.6 }
+    ],
+    'mesa_comedor': [
+        { label: '4 comensales', multiplier: 0.8 },
+        { label: '6 comensales', multiplier: 1.0 },
+        { label: '8 comensales', multiplier: 1.3 }
+    ],
+    'mueble_comedor': [
+        { label: 'Estándar', multiplier: 1.0 },
+        { label: 'Gigante (más de 3 metros, requiere montaje)', multiplier: 1.8 }
+    ],
+    'estanteria': [
+        { label: 'Fina o pequeña', multiplier: 0.7 },
+        { label: 'Grande (tipo Kallax 2×1.50m)', multiplier: 1.0 },
+        { label: 'Atornillada a la pared (requiere desmontaje)', multiplier: 1.3 }
+    ],
+    'complementos_salon': [
+        { label: 'Mesa de centro', multiplier: 1.0 },
+        { label: 'Alfombra grande', multiplier: 0.8 },
+        { label: 'Cuadro grande / Espejo delicado', multiplier: 1.2 }
+    ],
+    // ── Recibidor y Pasillo ──
+    'espejo': [
+        { label: 'Pequeño', multiplier: 0.6 },
+        { label: 'Mediano', multiplier: 1.0 },
+        { label: 'De pie (cuerpo entero)', multiplier: 1.3 }
+    ],
+    'mueble_entrada': [
+        { label: 'Estándar', multiplier: 1.0 },
+        { label: 'Antiguo/Clásico con espejo grande (1.50m–2m)', multiplier: 1.5 }
+    ],
+    // ── Electrodomésticos y Cocina ──
+    'frigorifico': [
+        { label: 'Estándar', multiplier: 1.0 },
+        { label: 'Americano (Doble puerta)', multiplier: 1.4 }
+    ],
+    'lavado': [
+        { label: 'Lavadora', multiplier: 1.0 },
+        { label: 'Secadora', multiplier: 1.0 },
+        { label: 'Lavavajillas', multiplier: 0.9 }
+    ],
+    'otros_cocina': [
+        { label: 'Microondas', multiplier: 1.0 },
+        { label: 'Horno portátil', multiplier: 1.2 }
+    ],
+    // ── Despacho y Entretenimiento ──
+    'escritorio': [
+        { label: 'Estándar', multiplier: 1.0 },
+        { label: 'Grande / Esquinero', multiplier: 1.4 }
+    ],
+    'silla_oficina': [
+        { label: 'Silla de oficina / Estudio', multiplier: 1.0 }
+    ],
+    'television': [
+        { label: 'Pequeña/Mediana', multiplier: 1.0 },
+        { label: 'Grande (Más de 50 pulgadas)', multiplier: 1.5 }
+    ],
+    // ── Terraza y Jardín ──
+    'conjunto_jardin': [
+        { label: 'Completo (Mesa + Sillones + Sillas)', multiplier: 1.0 }
+    ],
+    'mesa_jardin': [
+        { label: 'Suelta', multiplier: 1.0 }
+    ],
+    'sillas_exterior': [
+        { label: 'De jardín', multiplier: 1.0 },
+        { label: 'De playa', multiplier: 0.6 },
+        { label: 'Plegables', multiplier: 0.5 }
+    ],
+    'maceta': [
+        { label: 'Pequeña', multiplier: 0.5 },
+        { label: 'Mediana', multiplier: 1.0 },
+        { label: 'Gigante (⚠ Presupuesto especial)', multiplier: 3.0 }
+    ],
+    // ── Cajas y Bultos ──
+    'bolsas': [
+        { label: 'De vacío (para ropa)', multiplier: 0.8 },
+        { label: 'De plástico (supermercado)', multiplier: 1.0 },
+        { label: 'De rafia (grandes de cuadritos)', multiplier: 1.2 }
+    ],
+    'equipaje': [
+        { label: 'Maletas', multiplier: 1.0 },
+        { label: 'Mochilas', multiplier: 0.6 }
+    ],
+    'cajas': [
+        { label: 'De plástico', multiplier: 1.0 },
+        { label: 'Caja de cartón premium mudanza (+4€ embalaje)', multiplier: 1.8 }
+    ],
+    // ── Varios, Deporte e Infantil ──
+    'infantil': [
+        { label: 'Cuna', multiplier: 1.0 },
+        { label: 'Cambiador', multiplier: 0.8 }
+    ],
+    'deporte_vehiculos': [
+        { label: 'Bicicleta', multiplier: 1.0 },
+        { label: 'Patinete eléctrico', multiplier: 0.7 },
+        { label: 'Máquina de gimnasio (Cinta/Elíptica)', multiplier: 2.5 }
+    ],
+    'iluminacion': [
+        { label: 'Lámpara de pie', multiplier: 1.0 }
+    ],
+    'especiales': [
+        { label: 'Piano (⚠ Presupuesto especial)', multiplier: 3.0 },
+        { label: 'Caja fuerte', multiplier: 2.0 }
     ]
 };
 
@@ -123,11 +233,23 @@ function hasDimensions(itemId) {
     return Object.prototype.hasOwnProperty.call(DIMENSION_OPTIONS, itemId);
 }
 
+// Versión del catálogo → al cambiarla, se fuerza la recarga de los datos por defecto
+const CATALOG_VERSION = '2.2.0';
+
 let furnitureConfig = JSON.parse(JSON.stringify(DEFAULT_FURNITURE_CONFIG));
 let ITEM_RATES = {};
 let BASE_FEE = 150;
 
 function loadAdminData() {
+    // Si la versión del catálogo cambió, limpiamos los datos cacheados
+    const savedVersion = localStorage.getItem('pompa_catalog_version');
+    if (savedVersion !== CATALOG_VERSION) {
+        localStorage.removeItem('pompa_furniture_config');
+        localStorage.removeItem('pompa_muebles');
+        localStorage.removeItem('pompa_variantes');
+        localStorage.setItem('pompa_catalog_version', CATALOG_VERSION);
+    }
+
     const savedPrices = localStorage.getItem('pompa_prices');
     if (savedPrices) {
         const p = JSON.parse(savedPrices);
@@ -359,10 +481,12 @@ function openAddDimModal(itemId, itemName) {
 
     if (titleEl) titleEl.textContent = `¿De qué tamaño es tu ${itemName}?`;
     if (bodyEl) {
+        // if there are a lot of predefined options, let the list become horizontally scrollable
+        const listClass = options.length > 6 ? 'dim-options-list horizontal' : 'dim-options-list';
         bodyEl.innerHTML = `
             <div class="dim-modal-section">
                 <span class="dim-label">Opciones frecuentes:</span>
-                <div class="dim-options-list">
+                <div class="${listClass}">
                     ${options.map(opt =>
                         `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
                             <div class="dim-option-content">

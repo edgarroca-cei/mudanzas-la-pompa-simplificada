@@ -3105,6 +3105,8 @@ footer {
     padding: 32px 28px;
     width: 420px;
     max-width: 94vw;
+    max-height: 90vh;          /* prevent modal from growing too tall */
+    overflow-y: auto;         /* allow scrolling if content overflows vertically */
     box-shadow: 0 40px 100px rgba(172, 150, 106, 0.2);
     transform: translateY(20px) scale(0.98);
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s;
@@ -3173,9 +3175,28 @@ footer {
 }
 
 .dim-options-list {
+    /* use as many columns as fit, each at least 140px wide */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    max-height: 60vh;          /* cap height so list doesn't push modal too tall */
+    overflow-y: auto;         /* scroll when too many options */
+}
+
+/* when JS detects many items, switch to a horizontal row with overflow */
+.dim-options-list.horizontal {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* keep same spacing by applying gap via margin on children */
+}
+.dim-options-list.horizontal .dim-option-btn-v2 {
+    flex: 0 0 auto;
+    min-width: 140px;
+    margin-right: 12px;
+}
+.dim-options-list.horizontal .dim-option-btn-v2:last-child {
+    margin-right: 0;
 }
 
 .dim-option-btn-v2 {
@@ -3343,6 +3364,8 @@ footer {
         padding: 24px 20px;
         width: 100%;
         margin: 12px;
+        /* on small screens keep two columns to save space */
+    }
     }
     .dim-modal-header h4 {
         font-size: 1.4rem;

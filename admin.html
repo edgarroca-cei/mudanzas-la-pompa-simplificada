@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -21,6 +21,7 @@
             </div>
             <nav class="sidebar-nav">
                 <button class="nav-btn active" onclick="switchView('bookings')">Próximas Mudanzas</button>
+                <button class="nav-btn" onclick="switchView('inventory')">Inventario</button>
                 <button class="nav-btn" onclick="switchView('prices')">Gestión de Precios</button>
                 <button class="nav-btn" onclick="switchView('blog')">Entradas de Blog</button>
                 <a href="index.html" class="nav-link-out">Volver a la Web ↗</a>
@@ -110,6 +111,191 @@
                     </div>
                 </div>
             </section>
+
+                        <!-- Inventory View -->
+            <section id="view-inventory" class="admin-view hidden">
+                <header class="view-header">
+                    <div class="inv-header-row">
+                        <div>
+                            <h1>Inventario de Muebles</h1>
+                            <p>Gestiona el catálogo de muebles y sus variantes para la calculadora de presupuestos.</p>
+                        </div>
+                        <div class="inv-header-actions">
+                            <button class="btn-action outline" onclick="exportInventoryCSV()" title="Exportar a CSV">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Exportar CSV
+                            </button>
+                            <label class="btn-action outline" style="cursor:pointer" title="Importar desde CSV">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                Importar CSV
+                                <input type="file" id="csv-import-input" accept=".csv" onchange="importInventoryCSV(event)" hidden>
+                            </label>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Inventory Stats -->
+                <div class="dashboard-stats inv-stats">
+                    <div class="stat-card">
+                        <h3 id="inv-stat-total">0</h3>
+                        <p>Total muebles</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="inv-stat-variantes">0</h3>
+                        <p>Total variantes</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="inv-stat-active">0</h3>
+                        <p>Muebles activos</p>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3 id="inv-stat-crane">0</h3>
+                        <p>Variantes con grúa</p>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="inv-tabs">
+                    <button class="inv-tab active" onclick="switchInventoryTab('list')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Lista Rápida
+                    </button>
+                    <button class="inv-tab" onclick="switchInventoryTab('cards')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Fichas Visuales
+                    </button>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="inv-filters">
+                    <div class="inv-search-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="inv-search" placeholder="Buscar por nombre..." oninput="filterInventory()">
+                    </div>
+                    <select id="inv-filter-cat" onchange="filterInventory()">
+                        <option value="">Todas las categorías</option>
+                        <option value="Dormitorio">Dormitorio</option>
+                        <option value="Salón">Salón</option>
+                        <option value="Recibidor">Recibidor</option>
+                        <option value="Cocina">Cocina</option>
+                        <option value="Despacho">Despacho</option>
+                        <option value="Terraza">Terraza</option>
+                        <option value="Cajas">Cajas</option>
+                        <option value="Varios">Varios</option>
+                    </select>
+                    <select id="inv-filter-estado" onchange="filterInventory()">
+                        <option value="">Todos los estados</option>
+                        <option value="true">Activos</option>
+                        <option value="false">Inactivos</option>
+                    </select>
+                </div>
+
+                <!-- List View -->
+                <div id="inv-view-list" class="inv-view-panel">
+                    <div class="inv-table-wrap">
+                        <table class="inv-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-sort" onclick="sortInventory('nombre')">Mueble <span class="sort-arrow">↕</span></th>
+                                    <th class="th-sort" onclick="sortInventory('categoria')">Categoría <span class="sort-arrow">↕</span></th>
+                                    <th class="th-sort" onclick="sortInventory('variantes')">Variantes <span class="sort-arrow">↕</span></th>
+                                    <th>Med. Libre</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inv-table-body">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="inv-empty-msg hidden" id="inv-empty-list">No se encontraron muebles. Prueba a cambiar los filtros o añade uno nuevo.</p>
+                </div>
+
+                <!-- Cards View -->
+                <div id="inv-view-cards" class="inv-view-panel hidden">
+                    <div id="inv-cards-container">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <p class="inv-empty-msg hidden" id="inv-empty-cards">No se encontraron muebles.</p>
+                </div>
+
+                <!-- Floating Add Button -->
+                <button class="inv-fab" onclick="openInventoryModal()" title="Añadir nuevo mueble">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+            </section>
+
+            <!-- Inventory Modal (Slide-over) -->
+            <div id="inv-modal-overlay" class="inv-modal-overlay hidden" onclick="closeInventoryModal()">
+                <div class="inv-modal" onclick="event.stopPropagation()">
+                    <div class="inv-modal-header">
+                        <h2 id="inv-modal-title">Nuevo Mueble</h2>
+                        <button class="inv-modal-close" onclick="closeInventoryModal()">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                    <div class="inv-modal-body">
+                        <input type="hidden" id="inv-edit-id">
+
+                        <!-- Datos del mueble padre -->
+                        <div class="inv-form-group">
+                            <label for="inv-edit-nombre">Nombre del mueble</label>
+                            <input type="text" id="inv-edit-nombre" placeholder='Ej: Sofá, Armario, Cama...'>
+                        </div>
+                        <div class="inv-form-row-2">
+                            <div class="inv-form-group">
+                                <label for="inv-edit-categoria">Categoría</label>
+                                <select id="inv-edit-categoria">
+                                    <option value="Dormitorio">Dormitorio</option>
+                                    <option value="Salón">Salón</option>
+                                    <option value="Recibidor">Recibidor</option>
+                                    <option value="Cocina">Cocina</option>
+                                    <option value="Despacho">Despacho</option>
+                                    <option value="Terraza">Terraza</option>
+                                    <option value="Cajas">Cajas</option>
+                                    <option value="Varios">Varios</option>
+                                </select>
+                            </div>
+                            <div class="inv-form-group inv-form-estado-group">
+                                <label>Estado</label>
+                                <label class="inv-checkbox-label">
+                                    <input type="checkbox" id="inv-edit-estado" checked>
+                                    <span class="inv-check-box"></span>
+                                    <span>Activo</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Toggle medida libre -->
+                        <div class="inv-form-row-checks">
+                            <label class="inv-checkbox-label">
+                                <input type="checkbox" id="inv-edit-medida-libre">
+                                <span class="inv-check-box"></span>
+                                <span>Permite medida libre (el cliente podrá introducir Ancho × Alto × Profundo)</span>
+                            </label>
+                        </div>
+
+                        <!-- Sub-tabla de Variantes -->
+                        <div class="inv-variantes-section">
+                            <div class="inv-variantes-header">
+                                <h3>Variantes / Medidas predefinidas</h3>
+                                <button class="btn-action" onclick="addModalVariante()" type="button">+ Añadir variante</button>
+                            </div>
+                            <div id="inv-variantes-list">
+                                <!-- Rendered by JS -->
+                            </div>
+                            <p class="inv-variantes-hint">Cada variante es una opción de tamaño que el cliente podrá seleccionar en la calculadora de presupuestos.</p>
+                        </div>
+                    </div>
+                    <div class="inv-modal-footer">
+                        <button class="btn-action outline" onclick="closeInventoryModal()">Cancelar</button>
+                        <button class="btn-action" onclick="saveInventoryItem()">Guardar mueble</button>
+                    </div>
+                </div>
+            </div>
+
+
 
             <!-- Blog View -->
             <section id="view-blog" class="admin-view hidden">
