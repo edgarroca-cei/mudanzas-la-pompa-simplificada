@@ -469,12 +469,12 @@ function closeDimModal() {
 function openAddDimModal(itemId, itemName) {
     const modal = createDimModal();
     let options = DIMENSION_OPTIONS[itemId] || [];
-    
+
     // Si no tiene opciones específicas de tamaño, mostrar "Estándar"
     if (options.length === 0) {
         options = [{ label: 'Tamaño estándar', multiplier: 1 }];
     }
-    
+
     // Usamos el modal retornado para buscar sus elementos internos de forma segura
     const titleEl = modal.querySelector('#dim-modal-title');
     const bodyEl = modal.querySelector('#dim-modal-body');
@@ -482,19 +482,19 @@ function openAddDimModal(itemId, itemName) {
     if (titleEl) titleEl.textContent = `¿De qué tamaño es tu ${itemName}?`;
     if (bodyEl) {
         // if there are a lot of predefined options, let the list become horizontally scrollable
-        const listClass = options.length > 6 ? 'dim-options-list horizontal' : 'dim-options-list';
+        const listClass = 'dim-options-list';
         bodyEl.innerHTML = `
             <div class="dim-modal-section">
                 <span class="dim-label">Opciones frecuentes:</span>
                 <div class="${listClass}">
                     ${options.map(opt =>
-                        `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
+            `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
                             <div class="dim-option-content">
                                 <span class="dim-option-title">${opt.label}</span>
                             </div>
                             <span class="dim-option-arrow">→</span>
                         </button>`
-                    ).join('')}
+        ).join('')}
                 </div>
             </div>
             <div class="dim-modal-divider"><span>o</span></div>
@@ -513,7 +513,7 @@ function openAddDimModal(itemId, itemName) {
     modal.classList.add('active');
     setTimeout(() => {
         const inp = modal.querySelector('#dim-w');
-        if (inp) inp.focus(); 
+        if (inp) inp.focus();
     }, 150);
 }
 
@@ -545,13 +545,13 @@ function openRemoveDimModal(itemId, itemName) {
         bodyEl.innerHTML = `
             <div class="dim-options-list">
                 ${dims.map((dim, i) =>
-                    `<button class="dim-option-btn-v2 dim-remove-btn" onclick="removeItemWithDim('${itemId}', ${i}); closeDimModal();">
+            `<button class="dim-option-btn-v2 dim-remove-btn" onclick="removeItemWithDim('${itemId}', ${i}); closeDimModal();">
                         <div class="dim-option-content">
                             <span class="dim-option-title">${dim.label}</span>
                         </div>
                         <span class="dim-remove-icon">−</span>
                     </button>`
-                ).join('')}
+        ).join('')}
             </div>
         `;
     }
