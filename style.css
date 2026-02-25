@@ -427,7 +427,7 @@ header {
     min-height: 0;
     padding: 70px 108px 40px 108px;
     border-radius: var(--border-radius-lg);
-    overflow: hidden;
+    overflow: visible;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -506,6 +506,7 @@ html {
     font-size: 1.6rem;
     font-weight: 400;
     margin-bottom: 4px;
+    color: var(--text-primary);
 }
 
 .widget-step1 {
@@ -754,6 +755,7 @@ html {
 /* Property Type Dropdown with Icon Cards */
 .property-dropdown-wrapper {
     position: relative;
+    z-index: 30;
 }
 
 .property-dropdown-trigger {
@@ -819,8 +821,9 @@ html {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
-    width: max-content;
+    width: 100%;
     min-width: 100%;
+    max-width: 560px;
     background: white;
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-sm);
@@ -844,7 +847,7 @@ html {
 .property-dropdown-panel .property-cards {
     display: flex;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
 }
 
 .prop-card {
@@ -945,9 +948,9 @@ html {
 /* Sections (About, Services, Blog) */
 .about-grid {
     display: grid;
-    grid-template-columns: 1fr 1.2fr 1fr;
-    gap: 40px;
-    align-items: center;
+    grid-template-columns: 0.95fr 1.4fr 0.95fr;
+    gap: 56px;
+    align-items: start;
 }
 
 .about-img-1 {
@@ -970,14 +973,314 @@ html {
 }
 
 .about-content {
-    padding: 0 24px;
+    padding: 0 16px;
+    max-width: 700px;
 }
 
 .about-content p {
     font-family: var(--font-family);
     font-size: 1rem;
-    line-height: 1.75;
+    line-height: 1.85;
     color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+.about-content p:last-of-type {
+    margin-bottom: 0;
+}
+
+.specialized-services-section {
+    padding-top: 8px;
+}
+
+/* --- Services Accordion Layout --- */
+.services-accordion-layout {
+    display: grid;
+    grid-template-columns: 0.45fr 1fr;
+    gap: 72px;
+    align-items: start;
+    margin-top: 0;
+}
+
+.services-accordion-left h2 {
+    font-family: var(--font-serif);
+    font-size: 2.8rem;
+    font-weight: 400;
+    line-height: 1.15;
+    color: #1a1610;
+    margin-top: 12px;
+    margin-bottom: 20px;
+}
+
+.services-accordion-intro {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+}
+
+.services-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--text-primary);
+    color: white;
+    font-family: var(--font-family);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.services-cta-btn:hover {
+    background: var(--accent-hover);
+}
+
+.services-cta-btn span {
+    transition: transform 0.3s ease;
+    display: inline-block;
+}
+
+.services-cta-btn:hover span {
+    transform: translateX(4px);
+}
+
+/* Accordion Items */
+.srv-accordion {
+    border-top: 1px solid var(--border-color);
+}
+
+.srv-accordion-item {
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    position: relative;
+}
+
+.srv-accordion-item::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--text-primary);
+    transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.srv-accordion-item.active::after {
+    width: 100%;
+}
+
+.srv-acc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    gap: 16px;
+}
+
+.srv-acc-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.srv-acc-num {
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--border-color);
+    letter-spacing: 0.05em;
+    min-width: 24px;
+    transition: color 0.3s ease;
+}
+
+.srv-accordion-item.active .srv-acc-num {
+    color: var(--text-primary);
+}
+
+.srv-acc-header h3 {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: #1a1610;
+    line-height: 1.3;
+    margin: 0;
+    transition: color 0.3s ease;
+}
+
+.srv-accordion-item:hover .srv-acc-header h3 {
+    color: var(--text-primary);
+}
+
+.srv-accordion-item.active .srv-acc-header h3 {
+    color: var(--text-primary);
+}
+
+.srv-acc-icon-wrap {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease;
+}
+
+.srv-accordion-item.active .srv-acc-icon-wrap {
+    transform: rotate(45deg);
+    color: var(--text-primary);
+}
+
+/* Accordion Body */
+.srv-acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.srv-accordion-item.active .srv-acc-body {
+    grid-template-rows: 1fr;
+}
+
+.srv-acc-body > .srv-acc-body-inner {
+    overflow: hidden;
+}
+
+.srv-acc-body-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    padding: 0 0 0 44px;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.35s ease, transform 0.35s ease, padding 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.srv-accordion-item.active .srv-acc-body-inner {
+    padding: 0 0 28px 44px;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.srv-acc-content {
+    flex: 1;
+}
+
+.srv-acc-content p {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin: 0 0 16px 0;
+}
+
+.srv-acc-features {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.srv-acc-features li {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    padding: 5px 14px;
+    background: var(--accent-light);
+    letter-spacing: 0.01em;
+}
+
+.srv-acc-visual {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-light);
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
+
+/* ── How We Work ── */
+.how-we-work-section {
+    padding-top: 0;
+    padding-bottom: 24px;
+}
+
+.hww-header {
+    margin-bottom: 56px;
+}
+
+.hww-header h2 {
+    font-family: var(--font-serif);
+    font-size: 2.6rem;
+    font-weight: 400;
+    color: #1a1610;
+    margin-top: 8px;
+}
+
+.hww-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.hww-step {
+    display: flex;
+    gap: 48px;
+    align-items: stretch;
+}
+
+.hww-number-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 100px;
+}
+
+.hww-number {
+    font-family: var(--font-serif);
+    font-size: 5.5rem;
+    font-weight: 400;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--text-primary);
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+}
+
+.hww-line {
+    width: 1px;
+    flex: 1;
+    background: var(--border-color);
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+.hww-text-col {
+    padding: 16px 0 56px 0;
+    max-width: 520px;
+}
+
+.hww-text-col h3 {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #1a1610;
+    margin-bottom: 12px;
+    line-height: 1.3;
+}
+
+.hww-text-col p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--text-secondary);
+    margin: 0;
 }
 
 .why-choose-us {
@@ -3150,6 +3453,34 @@ footer {
         font-size: 3.5rem;
         line-height: 1.14;
     }
+
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .about-content {
+        max-width: none;
+        padding: 0;
+    }
+
+    .about-img-1,
+    .about-img-2 {
+        height: 320px;
+    }
+
+    .services-accordion-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .services-accordion-left h2 {
+        font-size: 2.2rem;
+    }
+
+    .hww-header h2 {
+        font-size: 2.2rem;
+    }
 }
 
 @media (max-width: 768px) {
@@ -3240,6 +3571,62 @@ footer {
 
     .extras-section {
         padding: 20px;
+    }
+
+    .about-img-1,
+    .about-img-2 {
+        height: 240px;
+    }
+
+    .services-accordion-layout {
+        gap: 28px;
+    }
+
+    .services-accordion-left h2 {
+        font-size: 1.9rem;
+    }
+
+    .srv-acc-body-inner {
+        padding-left: 0;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .srv-acc-features {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .srv-acc-visual {
+        display: none;
+    }
+
+    .srv-acc-header h3 {
+        font-size: 1.15rem;
+    }
+
+    .hww-header h2 {
+        font-size: 1.8rem;
+    }
+
+    .hww-number {
+        font-size: 4rem;
+    }
+
+    .hww-step {
+        gap: 28px;
+    }
+
+    .hww-number-col {
+        width: 70px;
+    }
+
+    .hww-text-col {
+        padding-bottom: 40px;
+    }
+
+    .hww-text-col h3 {
+        font-size: 1.2rem;
     }
 }
 

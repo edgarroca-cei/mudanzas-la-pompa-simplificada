@@ -1,3 +1,11 @@
+/* ── Services Accordion ── */
+function toggleServiceAccordion(el) {
+    const items = document.querySelectorAll('.srv-accordion-item');
+    const isActive = el.classList.contains('active');
+    items.forEach(item => item.classList.remove('active'));
+    if (!isActive) el.classList.add('active');
+}
+
 // Default Furniture Configuration (will be synced with localStorage)
 const DEFAULT_FURNITURE_CONFIG = {
     sections: [
