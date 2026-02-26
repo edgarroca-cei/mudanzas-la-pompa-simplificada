@@ -23,6 +23,7 @@
                 <button class="nav-btn active" onclick="switchView('bookings')">Próximas Mudanzas</button>
                 <button class="nav-btn" onclick="switchView('inventory')">Inventario</button>
                 <button class="nav-btn" onclick="switchView('prices')">Gestión de Precios</button>
+                <button class="nav-btn" onclick="switchView('availability')">Disponibilidad</button>
                 <button class="nav-btn" onclick="switchView('blog')">Entradas de Blog</button>
                 <a href="index.html" class="nav-link-out">Volver a la Web ↗</a>
             </nav>
@@ -112,7 +113,7 @@
                 </div>
             </section>
 
-                        <!-- Inventory View -->
+            <!-- Inventory View -->
             <section id="view-inventory" class="admin-view hidden">
                 <header class="view-header">
                     <div class="inv-header-row">
@@ -122,13 +123,24 @@
                         </div>
                         <div class="inv-header-actions">
                             <button class="btn-action outline" onclick="exportInventoryCSV()" title="Exportar a CSV">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
                                 Exportar CSV
                             </button>
                             <label class="btn-action outline" style="cursor:pointer" title="Importar desde CSV">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
                                 Importar CSV
-                                <input type="file" id="csv-import-input" accept=".csv" onchange="importInventoryCSV(event)" hidden>
+                                <input type="file" id="csv-import-input" accept=".csv"
+                                    onchange="importInventoryCSV(event)" hidden>
                             </label>
                         </div>
                     </div>
@@ -157,11 +169,25 @@
                 <!-- Tabs -->
                 <div class="inv-tabs">
                     <button class="inv-tab active" onclick="switchInventoryTab('list')">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6" />
+                            <line x1="8" y1="12" x2="21" y2="12" />
+                            <line x1="8" y1="18" x2="21" y2="18" />
+                            <line x1="3" y1="6" x2="3.01" y2="6" />
+                            <line x1="3" y1="12" x2="3.01" y2="12" />
+                            <line x1="3" y1="18" x2="3.01" y2="18" />
+                        </svg>
                         Lista Rápida
                     </button>
                     <button class="inv-tab" onclick="switchInventoryTab('cards')">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
                         Fichas Visuales
                     </button>
                 </div>
@@ -169,8 +195,13 @@
                 <!-- Filters Bar -->
                 <div class="inv-filters">
                     <div class="inv-search-wrap">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="text" id="inv-search" placeholder="Buscar por nombre..." oninput="filterInventory()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" id="inv-search" placeholder="Buscar por nombre..."
+                            oninput="filterInventory()">
                     </div>
                     <select id="inv-filter-cat" onchange="filterInventory()">
                         <option value="">Todas las categorías</option>
@@ -196,9 +227,12 @@
                         <table class="inv-table">
                             <thead>
                                 <tr>
-                                    <th class="th-sort" onclick="sortInventory('nombre')">Mueble <span class="sort-arrow">↕</span></th>
-                                    <th class="th-sort" onclick="sortInventory('categoria')">Categoría <span class="sort-arrow">↕</span></th>
-                                    <th class="th-sort" onclick="sortInventory('variantes')">Variantes <span class="sort-arrow">↕</span></th>
+                                    <th class="th-sort" onclick="sortInventory('nombre')">Mueble <span
+                                            class="sort-arrow">↕</span></th>
+                                    <th class="th-sort" onclick="sortInventory('categoria')">Categoría <span
+                                            class="sort-arrow">↕</span></th>
+                                    <th class="th-sort" onclick="sortInventory('variantes')">Variantes <span
+                                            class="sort-arrow">↕</span></th>
                                     <th>Med. Libre</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
@@ -209,7 +243,8 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="inv-empty-msg hidden" id="inv-empty-list">No se encontraron muebles. Prueba a cambiar los filtros o añade uno nuevo.</p>
+                    <p class="inv-empty-msg hidden" id="inv-empty-list">No se encontraron muebles. Prueba a cambiar los
+                        filtros o añade uno nuevo.</p>
                 </div>
 
                 <!-- Cards View -->
@@ -222,7 +257,11 @@
 
                 <!-- Floating Add Button -->
                 <button class="inv-fab" onclick="openInventoryModal()" title="Añadir nuevo mueble">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
                 </button>
             </section>
 
@@ -232,7 +271,11 @@
                     <div class="inv-modal-header">
                         <h2 id="inv-modal-title">Nuevo Mueble</h2>
                         <button class="inv-modal-close" onclick="closeInventoryModal()">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
                         </button>
                     </div>
                     <div class="inv-modal-body">
@@ -280,12 +323,14 @@
                         <div class="inv-variantes-section">
                             <div class="inv-variantes-header">
                                 <h3>Variantes / Medidas predefinidas</h3>
-                                <button class="btn-action" onclick="addModalVariante()" type="button">+ Añadir variante</button>
+                                <button class="btn-action" onclick="addModalVariante()" type="button">+ Añadir
+                                    variante</button>
                             </div>
                             <div id="inv-variantes-list">
                                 <!-- Rendered by JS -->
                             </div>
-                            <p class="inv-variantes-hint">Cada variante es una opción de tamaño que el cliente podrá seleccionar en la calculadora de presupuestos.</p>
+                            <p class="inv-variantes-hint">Cada variante es una opción de tamaño que el cliente podrá
+                                seleccionar en la calculadora de presupuestos.</p>
                         </div>
                     </div>
                     <div class="inv-modal-footer">
@@ -304,6 +349,51 @@
                 </header>
                 <p>En construcción... Aquí podrás escribir y subir nuevos artículos al blog para mejorar el
                     posicionamiento SEO de la web.</p>
+            </section>
+
+            <!-- Availability View -->
+            <section id="view-availability" class="admin-view hidden">
+                <header class="view-header">
+                    <h1>Disponibilidad y Fechas</h1>
+                    <p>Bloquea días completos para que no puedan ser seleccionados por los clientes.</p>
+                </header>
+
+                <div class="availability-settings">
+                    <div class="stat-card">
+                        <h3>Ajustes de Calendario</h3>
+                        <div class="form-row mt-4">
+                            <label>Suplemento Fin de Semana (%)</label>
+                            <input type="number" id="weekend_surcharge" value="15" onchange="saveCalendarSettings()">
+                        </div>
+                        <p class="tiny-text mt-2">Este porcentaje se aplicará automáticamente a mudanzas en Sábados y
+                            Domingos.</p>
+                    </div>
+                </div>
+
+                <div class="admin-cal-wrapper">
+                    <div class="admin-cal-header">
+                        <button class="btn-cal-nav" onclick="changeAdminMonth(-1)">&lt;</button>
+                        <h2 id="admin-cal-month">Marzo 2026</h2>
+                        <button class="btn-cal-nav" onclick="changeAdminMonth(1)">&gt;</button>
+                    </div>
+                    <div class="admin-cal-weekdays">
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mié</div>
+                        <div>Jue</div>
+                        <div>Vie</div>
+                        <div>Sáb</div>
+                        <div>Dom</div>
+                    </div>
+                    <div class="admin-cal-grid" id="admin-cal-grid">
+                        <!-- Generated by admin.js -->
+                    </div>
+                    <div class="admin-cal-legend">
+                        <div class="legend-item"><span class="legend-color available"></span> Disponible</div>
+                        <div class="legend-item"><span class="legend-color blocked"></span> Completo / Bloqueado</div>
+                        <div class="legend-item"><span class="legend-color today"></span> Hoy</div>
+                    </div>
+                </div>
             </section>
 
         </main>

@@ -427,7 +427,10 @@ const state = {
     dateMultiplier: 1,
     calMonth: new Date().getMonth(),
     calYear: new Date().getFullYear(),
-    inventorySearch: ''
+    inventorySearch: '',
+    openSidebarSections: new Set(), // Track which sections are expanded in the sidebar
+    aplica_suplemento_fin_de_semana: false,
+    weekendSurchargePercent: 15
 };
 
 // ===========================
@@ -759,10 +762,16 @@ function toggleSumAccordion(id) {
     }
 }
 
-function toggleRoomSummary(headerEl) {
+function toggleRoomSummary(headerEl, sectionId) {
     const list = headerEl.nextElementSibling;
-    headerEl.classList.toggle('active');
-    list.classList.toggle('active');
+    const isActive = headerEl.classList.toggle('active');
+    list.classList.toggle('active', isActive);
+
+    // Persist state in our set
+    if (sectionId) {
+        if (isActive) state.openSidebarSections.add(sectionId);
+        else state.openSidebarSections.delete(sectionId);
+    }
 }
 
 function goToWizardStep(stepNum) {
@@ -844,8 +853,8 @@ function showNewStep(stepNum) {
             title.innerText = '¿Qué estás trasladando?';
             sub.innerHTML = `Añade los muebles y bultos de tu <span id="lbl-prop-type">${state.propType}</span>.`;
         } else if (stepNum === 3) {
-            title.innerText = 'Selecciona una fecha';
-            sub.innerText = 'Revisa la disponibilidad. Los días marcados tienen descuentos o pocas plazas.';
+            title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
+            sub.innerText = 'Selecciona tu fecha preferida. No es una reserva cerrada, nos pondremos en contacto contigo para confirmar.';
         } else if (stepNum === 4) {
             title.innerText = 'Resumen Final';
             sub.innerText = 'Déjanos tus datos para enviarte el presupuesto formal.';
@@ -1202,11 +1211,7 @@ function renderSidebarInventory() {
     const listContainer = document.getElementById('sidebar-inventory-list');
     if (!listContainer) return;
 
-    const openRoomNames = Array.from(document.querySelectorAll('.room-summary-header.active'))
-        .map(el => {
-            const titleEl = el.querySelector('.room-inner-title > span:first-child');
-            return titleEl ? titleEl.innerText : '';
-        });
+    // We no longer read openRoomNames from DOM, we use state.openSidebarSections
 
     listContainer.innerHTML = '';
     let hasItems = false;
@@ -1217,10 +1222,11 @@ function renderSidebarInventory() {
 
         hasItems = true;
         const sectionTotal = sectionItems.reduce((acc, item) => acc + (state.inventory[item.id] || 0), 0);
-        const isRoomActive = openRoomNames.includes(section.name);
+        const isRoomActive = state.openSidebarSections.has(section.id);
 
         const block = document.createElement('div');
         block.className = 'sidebar-room-block';
+        block.setAttribute('data-section', section.id);
 
         const itemsHtml = sectionItems.map(item => {
             const qty = state.inventory[item.id] || 0;
@@ -1262,9 +1268,9 @@ function renderSidebarInventory() {
         }).join('');
 
         block.innerHTML = `
-            <div class="room-summary-header ${isRoomActive ? 'active' : ''}" onclick="toggleRoomSummary(this)">
+            <div class="room-summary-header ${isRoomActive ? 'active' : ''}" onclick="toggleRoomSummary(this, '${section.id}')">
                 <div class="room-inner-title">
-                    <span>${section.name}</span>
+                    <span>${SECTION_ICONS[section.icon] || ''} ${section.name}</span>
                     <span class="room-count-pill">${sectionTotal}</span>
                 </div>
             </div>
@@ -1276,7 +1282,12 @@ function renderSidebarInventory() {
     });
 
     if (!hasItems) {
-        listContainer.innerHTML = '<p class="empty-inv">No hay artículos añadidos</p>';
+        listContainer.innerHTML = `
+            <div class="empty-inv">
+                <p>Tu inventario está vacío</p>
+                <span class="tiny-text">Añade algunos muebles para obtener tu presupuesto</span>
+            </div>
+        `;
     }
 }
 
@@ -1302,6 +1313,13 @@ function generateCalendar() {
     let firstDayAdjusted = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
     const totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
 
+    // Load blocked dates and surcharge from "backend"
+    const blockedDates = JSON.parse(localStorage.getItem('pompa_blocked_dates') || '[]');
+    state.weekendSurchargePercent = parseFloat(localStorage.getItem('pompa_weekend_surcharge') || '15');
+
+    const securityLimit = new Date();
+    securityLimit.setHours(securityLimit.getHours() + 48);
+
     for (let i = 0; i < firstDayAdjusted; i++) {
         const emptyDiv = document.createElement('div');
         emptyDiv.className = 'cal-day empty';
@@ -1314,18 +1332,23 @@ function generateCalendar() {
 
         const loopDate = new Date(state.calYear, state.calMonth, day);
         const dayOfWeek = loopDate.getDay();
+        const dateStr = loopDate.toISOString().split('T')[0];
 
-        if (loopDate < today) {
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const isBlocked = blockedDates.includes(dateStr);
+        const isTooSoon = loopDate < securityLimit && loopDate.toDateString() !== today.toDateString(); // Actually we just disable if < today or < 48h
+
+        if (loopDate < today || loopDate < securityLimit || isBlocked) {
             div.classList.add('disabled');
-            div.innerHTML = `<span class="c-date">${day}</span>`;
+            if (isBlocked) div.classList.add('full');
+            div.innerHTML = `<span class="c-date">${day}</span>${isBlocked ? '<span class="c-lbl">Completo</span>' : ''}`;
             grid.appendChild(div);
             continue;
         }
 
-        let isCheap = (dayOfWeek > 0 && dayOfWeek < 6);
-        let priceMod = isCheap ? 0.9 : 1.0;
+        if (isWeekend) div.classList.add('weekend');
 
-        if (isCheap) div.classList.add('cheap');
+        let priceMod = isWeekend ? (1 + state.weekendSurchargePercent / 100) : 1.0;
 
         let targetDateStr = `${day} de ${monthNames[state.calMonth]}, ${state.calYear}`;
         if (state.date === targetDateStr) {
@@ -1336,13 +1359,22 @@ function generateCalendar() {
 
         div.innerHTML = `
             <span class="c-date">${day}</span>
-            ${isCheap ? '<span class="c-lbl">Promo</span>' : ''}
-            <span class="c-price">Desde ${markupPrice}€</span>
+            ${isWeekend ? '<span class="c-lbl">Sujeto a suplemento</span>' : ''}
         `;
 
-        div.onclick = () => selectDate(div, day, priceMod, targetDateStr);
+        div.onclick = () => selectDate(div, day, priceMod, targetDateStr, isWeekend);
         grid.appendChild(div);
     }
+
+    // Add surcharge warning below calendar if not already there
+    let warningEl = document.getElementById('cal-surcharge-warning');
+    if (!warningEl) {
+        warningEl = document.createElement('p');
+        warningEl.id = 'cal-surcharge-warning';
+        warningEl.className = 'cal-info-text';
+        grid.parentNode.appendChild(warningEl);
+    }
+    warningEl.innerHTML = `Mudanzas en fin de semana o festivos llevan un suplemento del <strong>${state.weekendSurchargePercent}%</strong> sobre la tarifa base. <br><small>Nos pondremos en contacto contigo para confirmar la disponibilidad exacta.</small>`;
 }
 
 function changeMonth(direction) {
@@ -1374,12 +1406,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function selectDate(element, day, priceMod, fullDateString) {
+function selectDate(element, day, priceMod, fullDateString, isWeekend) {
     document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
     element.classList.add('active');
 
     state.date = fullDateString;
     state.dateMultiplier = priceMod;
+    state.aplica_suplemento_fin_de_semana = isWeekend;
 
     document.getElementById('sum-date').innerText = state.date;
     document.getElementById('btn-to-step4').disabled = false;
