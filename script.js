@@ -430,7 +430,9 @@ const state = {
     inventorySearch: '',
     openSidebarSections: new Set(), // Track which sections are expanded in the sidebar
     aplica_suplemento_fin_de_semana: false,
-    weekendSurchargePercent: 15
+    weekendSurchargePercent: 15,
+    plan: null,
+    planVariant: 'pie_calle'
 };
 
 // ===========================
@@ -856,12 +858,49 @@ function showNewStep(stepNum) {
             title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
             sub.innerText = 'Selecciona tu fecha preferida. No es una reserva cerrada, nos pondremos en contacto contigo para confirmar.';
         } else if (stepNum === 4) {
+            title.innerText = 'Elige tu Nivel de Servicio';
+            sub.innerText = 'Selecciona el plan que mejor se adapte a tus necesidades para que podamos calcular el presupuesto.';
+        } else if (stepNum === 5) {
             title.innerText = 'Resumen Final';
             sub.innerText = 'Déjanos tus datos para enviarte el presupuesto formal.';
         }
         title.style.opacity = '1';
         sub.style.opacity = '1';
     }, 200);
+}
+
+// ===========================
+// PLAN SELECTION
+// ===========================
+
+function selectPlan(plan) {
+    state.plan = plan;
+
+    // Update visual state
+    document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('active'));
+    const selectedCard = document.getElementById(`plan-${plan}`);
+    if (selectedCard) {
+        selectedCard.classList.add('active');
+    }
+
+    // Auto-select pie_calle if esencial is clicked explicitly (not via variant)
+    if (plan === 'esencial') {
+        const checkedVariant = document.querySelector('input[name="esencial_variant"]:checked');
+        if (checkedVariant) {
+            state.planVariant = checkedVariant.value;
+        }
+    }
+
+    document.getElementById('btn-to-step5').disabled = false;
+}
+
+function selectPlanVariant(plan, variant) {
+    if (plan === 'esencial') {
+        state.planVariant = variant;
+        const radio = document.querySelector(`input[name="esencial_variant"][value="${variant}"]`);
+        if (radio) radio.checked = true;
+    }
+    selectPlan(plan);
 }
 
 // ===========================

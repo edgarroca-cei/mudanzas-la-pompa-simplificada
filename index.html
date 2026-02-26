@@ -35,11 +35,11 @@
 
     <header id="home" class="hero-section">
         <div class="hero-image-wrapper">
-            <img src="hero-bg.jpg"
-                alt="Imagen de cabecera Mudanzas La Pompa" class="hero-image">
+            <img src="hero-bg.jpg" alt="Imagen de cabecera Mudanzas La Pompa" class="hero-image">
             <div class="hero-overlay"></div>
             <div class="hero-content">
-                <h1 class="hero-title"><span class="hero-title-line">Tu nueva etapa</span><span class="hero-title-line">empieza aquí.</span></h1>
+                <h1 class="hero-title"><span class="hero-title-line">Tu nueva etapa</span><span
+                        class="hero-title-line">empieza aquí.</span></h1>
             </div>
 
             <!-- HERO WIDGET (STEP 1 OF BOOKING) -->
@@ -178,7 +178,8 @@
                 <div>
                     <h2 class="wizard-title" id="wiz-title">Cuéntanos, ¿qué vamos a mudar hoy?</h2>
                     <p class="wizard-subtitle" id="wiz-subtitle">Selecciona los muebles que quieres que cuidemos de tu
-                        <span id="lbl-prop-type">vivienda</span>.</p>
+                        <span id="lbl-prop-type">vivienda</span>.
+                    </p>
                 </div>
                 <button class="close-wiz" onclick="closeWizard()">×</button>
             </div>
@@ -201,6 +202,11 @@
                 <div class="prog-line"></div>
                 <div class="prog-step" id="prog-4">
                     <span class="prog-num">4</span>
+                    <span class="prog-label">Tu plan</span>
+                </div>
+                <div class="prog-line"></div>
+                <div class="prog-step" id="prog-5">
+                    <span class="prog-num">5</span>
                     <span class="prog-label">Tus datos</span>
                 </div>
             </div>
@@ -251,8 +257,56 @@
                         </div>
                     </div>
 
-                    <!-- STEP 4: CONTACT -->
+                    <!-- STEP 4: PLAN SELECTION -->
                     <div id="step-4" class="step-content hidden">
+                        <div class="plan-cards-container">
+                            <!-- Card 1: Esencial -->
+                            <div class="plan-card" id="plan-esencial" onclick="selectPlan('esencial')">
+                                <h3 class="plan-title">Plan Esencial</h3>
+                                <p class="plan-subtitle">Solo Transporte</p>
+                                <p class="plan-desc">Recogida y entrega del mobiliario. El cliente se encarga de
+                                    empaquetar, proteger, desmontar y volver a montar todo.</p>
+
+                                <div class="plan-options" onclick="event.stopPropagation()">
+                                    <label class="plan-radio" onclick="selectPlanVariant('esencial', 'pie_calle')">
+                                        <input type="radio" name="esencial_variant" value="pie_calle" checked>
+                                        <span class="radio-text">De Pie de calle a Pie de calle</span>
+                                    </label>
+                                    <label class="plan-radio" onclick="selectPlanVariant('esencial', 'domicilio')">
+                                        <input type="radio" name="esencial_variant" value="domicilio">
+                                        <span class="radio-text">De Domicilio a Domicilio</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Estándar -->
+                            <div class="plan-card" id="plan-estandar" onclick="selectPlan('estandar')">
+                                <div class="plan-badge">El más elegido</div>
+                                <h3 class="plan-title">Plan Estándar</h3>
+                                <p class="plan-subtitle">Mudanza Integral</p>
+                                <p class="plan-desc">Traslado completo con protección del mobiliario. Nuestro equipo se
+                                    encarga del montaje y desmontaje de tus muebles en origen y destino.</p>
+                            </div>
+
+                            <!-- Card 3: Premium -->
+                            <div class="plan-card" id="plan-premium" onclick="selectPlan('premium')">
+                                <h3 class="plan-title">Plan Premium</h3>
+                                <p class="plan-subtitle">Llaves en mano</p>
+                                <p class="plan-desc">Nos encargamos absolutamente de todo. Incluye embalaje completo de
+                                    enseres personales en cajas de alta calidad, protección integral, montaje,
+                                    desmontaje y transporte.</p>
+                            </div>
+                        </div>
+
+                        <div class="wizard-footer-actions mt-4 plan-footer-actions">
+                            <button class="btn btn-secondary" onclick="goToWizardStep(3)">← Atrás</button>
+                            <button class="btn btn-primary btn-large" id="btn-to-step5" disabled
+                                onclick="goToWizardStep(5)">Ver Presupuesto Estimado</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 5: CONTACT -->
+                    <div id="step-5" class="step-content hidden">
                         <div class="contact-form-wiz">
                             <label>Nombre Completo</label>
                             <input type="text" id="client-name" placeholder="Ej. María García" class="form-input">
@@ -268,7 +322,7 @@
                                 formal sin compromiso.</p>
 
                             <div class="wizard-footer-actions mt-4">
-                                <button class="btn btn-secondary" onclick="goToWizardStep(3)">← Atrás</button>
+                                <button class="btn btn-secondary" onclick="goToWizardStep(4)">← Atrás</button>
                                 <button class="btn btn-primary" onclick="sendQuoteRequest()">Pedir por WhatsApp</button>
                             </div>
                         </div>
@@ -378,7 +432,8 @@
             <div class="services-accordion-left">
                 <div class="section-center-tag" style="text-align:left">SERVICIOS ESPECIALIZADOS</div>
                 <h2>Trabajos que<br>realizamos</h2>
-                <p class="services-accordion-intro">Soluciones integrales de mudanza adaptadas a cada necesidad, con la calidad y el cuidado que nos caracterizan.</p>
+                <p class="services-accordion-intro">Soluciones integrales de mudanza adaptadas a cada necesidad, con la
+                    calidad y el cuidado que nos caracterizan.</p>
                 <a href="#contact" class="services-cta-btn">Pedir presupuesto <span>→</span></a>
             </div>
             <div class="services-accordion-right">
@@ -390,16 +445,19 @@
                                 <h3>Mudanzas Residenciales</h3>
                             </div>
                             <div class="srv-acc-icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
                             </div>
                         </div>
                         <div class="srv-acc-body">
                             <div class="srv-acc-body-inner">
                                 <div class="srv-acc-content">
-                                    <p>Traslados de hogar a medida en Castellón, Valencia y Alicante. Tratamos tus muebles y enseres personales con la máxima delicadeza, garantizando un cambio de vivienda ágil, seguro y sin interrupciones.</p>
+                                    <p>Traslados de hogar a medida en Castellón, Valencia y Alicante. Tratamos tus
+                                        muebles y enseres personales con la máxima delicadeza, garantizando un cambio de
+                                        vivienda ágil, seguro y sin interrupciones.</p>
                                     <ul class="srv-acc-features">
                                         <li>Embalaje incluido</li>
                                         <li>Seguro de transporte</li>
@@ -407,9 +465,10 @@
                                     </ul>
                                 </div>
                                 <div class="srv-acc-visual">
-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
-                                        <polyline points="9 22 9 12 15 12 15 22"/>
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                                        <polyline points="9 22 9 12 15 12 15 22" />
                                     </svg>
                                 </div>
                             </div>
@@ -422,16 +481,19 @@
                                 <h3>Traslados para Empresas</h3>
                             </div>
                             <div class="srv-acc-icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
                             </div>
                         </div>
                         <div class="srv-acc-body">
                             <div class="srv-acc-body-inner">
                                 <div class="srv-acc-content">
-                                    <p>Soluciones logísticas para oficinas y locales comerciales. Minimizamos el tiempo de inactividad de tu negocio con una planificación exhaustiva, horarios flexibles y un transporte de equipos altamente seguro.</p>
+                                    <p>Soluciones logísticas para oficinas y locales comerciales. Minimizamos el tiempo
+                                        de inactividad de tu negocio con una planificación exhaustiva, horarios
+                                        flexibles y un transporte de equipos altamente seguro.</p>
                                     <ul class="srv-acc-features">
                                         <li>Horarios flexibles</li>
                                         <li>Mínima interrupción</li>
@@ -439,9 +501,10 @@
                                     </ul>
                                 </div>
                                 <div class="srv-acc-visual">
-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-                                        <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                                        <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
                                     </svg>
                                 </div>
                             </div>
@@ -454,16 +517,19 @@
                                 <h3>Embalaje y Montaje Premium</h3>
                             </div>
                             <div class="srv-acc-icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
                             </div>
                         </div>
                         <div class="srv-acc-body">
                             <div class="srv-acc-body-inner">
                                 <div class="srv-acc-content">
-                                    <p>El arte de proteger lo que importa. Nuestro equipo experto utiliza materiales de alta calidad para asegurar la integridad absoluta de cada pieza, desde la más robusta hasta la más frágil.</p>
+                                    <p>El arte de proteger lo que importa. Nuestro equipo experto utiliza materiales de
+                                        alta calidad para asegurar la integridad absoluta de cada pieza, desde la más
+                                        robusta hasta la más frágil.</p>
                                     <ul class="srv-acc-features">
                                         <li>Materiales premium</li>
                                         <li>Objetos delicados</li>
@@ -471,10 +537,12 @@
                                     </ul>
                                 </div>
                                 <div class="srv-acc-visual">
-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
-                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path
+                                            d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                                        <line x1="12" y1="22.08" x2="12" y2="12" />
                                     </svg>
                                 </div>
                             </div>
@@ -487,16 +555,19 @@
                                 <h3>Traslados Nacionales e Internacionales</h3>
                             </div>
                             <div class="srv-acc-icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
                             </div>
                         </div>
                         <div class="srv-acc-body">
                             <div class="srv-acc-body-inner">
                                 <div class="srv-acc-content">
-                                    <p>Gestionamos mudanzas de largo recorrido con coordinación integral de rutas y tiempos. Te acompañamos en cada etapa para que tu traslado sea igual de seguro y eficiente.</p>
+                                    <p>Gestionamos mudanzas de largo recorrido con coordinación integral de rutas y
+                                        tiempos. Te acompañamos en cada etapa para que tu traslado sea igual de seguro y
+                                        eficiente.</p>
                                     <ul class="srv-acc-features">
                                         <li>Toda España</li>
                                         <li>Europa y más</li>
@@ -504,10 +575,12 @@
                                     </ul>
                                 </div>
                                 <div class="srv-acc-visual">
-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <line x1="2" y1="12" x2="22" y2="12"/>
-                                        <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="2" y1="12" x2="22" y2="12" />
+                                        <path
+                                            d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
                                     </svg>
                                 </div>
                             </div>
@@ -532,7 +605,8 @@
                 </div>
                 <div class="hww-text-col">
                     <h3>Valoración a medida</h3>
-                    <p>A través de nuestro sistema, evaluamos el volumen exacto de tus pertenencias para ofrecerte un presupuesto cerrado y sin sorpresas.</p>
+                    <p>A través de nuestro sistema, evaluamos el volumen exacto de tus pertenencias para ofrecerte un
+                        presupuesto cerrado y sin sorpresas.</p>
                 </div>
             </div>
             <div class="hww-step">
@@ -542,7 +616,8 @@
                 </div>
                 <div class="hww-text-col">
                     <h3>Embalaje y protección</h3>
-                    <p>Nuestro equipo acude a tu domicilio para empaquetar y proteger cada mueble, obra de arte o equipo informático con materiales de máxima seguridad.</p>
+                    <p>Nuestro equipo acude a tu domicilio para empaquetar y proteger cada mueble, obra de arte o equipo
+                        informático con materiales de máxima seguridad.</p>
                 </div>
             </div>
             <div class="hww-step">
@@ -551,7 +626,8 @@
                 </div>
                 <div class="hww-text-col">
                     <h3>Traslado y nuevo inicio</h3>
-                    <p>Ejecutamos el transporte y el montaje en tu nuevo destino. Tú solo tienes que abrir la puerta y empezar a disfrutar de tu nuevo espacio.</p>
+                    <p>Ejecutamos el transporte y el montaje en tu nuevo destino. Tú solo tienes que abrir la puerta y
+                        empezar a disfrutar de tu nuevo espacio.</p>
                 </div>
             </div>
         </div>
