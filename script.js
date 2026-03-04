@@ -6,6 +6,14 @@ function toggleServiceAccordion(el) {
     if (!isActive) el.classList.add('active');
 }
 
+/* ── FAQ Accordion ── */
+function toggleFaqAccordion(el) {
+    const items = document.querySelectorAll('.faq-acc-item');
+    const isActive = el.classList.contains('active');
+    items.forEach(item => item.classList.remove('active'));
+    if (!isActive) el.classList.add('active');
+}
+
 // Default Furniture Configuration (will be synced with localStorage)
 const DEFAULT_FURNITURE_CONFIG = {
     sections: [
@@ -14,8 +22,8 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Dormitorio',
             icon: 'bed',
             items: [
-                { id: 'cama', name: 'Cama', price: 30, has_dimensions: true },
-                { id: 'armario', name: 'Armario', price: 45, has_dimensions: true },
+                { id: 'cama', name: 'Cama', price: 30, has_dimensions: true, isVoluminous: true },
+                { id: 'armario', name: 'Armario', price: 45, has_dimensions: true, isVoluminous: true },
                 { id: 'zapatero', name: 'Zapatero', price: 12 },
                 { id: 'mesita_noche', name: 'Mesita de noche', price: 10 },
                 { id: 'comoda', name: 'Cómoda / Sinfonier', price: 25 }
@@ -26,10 +34,10 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Salón',
             icon: 'couch',
             items: [
-                { id: 'sofa', name: 'Sofá', price: 45, has_dimensions: true },
-                { id: 'mesa_comedor', name: 'Mesa de comedor', price: 30, has_dimensions: true },
-                { id: 'mueble_comedor', name: 'Mueble de comedor', price: 35, has_dimensions: true },
-                { id: 'estanteria', name: 'Estantería / Librería', price: 25, has_dimensions: true },
+                { id: 'sofa', name: 'Sofá', price: 45, has_dimensions: true, isVoluminous: true },
+                { id: 'mesa_comedor', name: 'Mesa de comedor', price: 30, has_dimensions: true, isVoluminous: true },
+                { id: 'mueble_comedor', name: 'Mueble de comedor', price: 35, has_dimensions: true, isVoluminous: true },
+                { id: 'estanteria', name: 'Estantería / Librería', price: 25, has_dimensions: true, isVoluminous: true },
                 { id: 'complementos_salon', name: 'Complementos', price: 15, has_dimensions: true }
             ]
         },
@@ -39,7 +47,7 @@ const DEFAULT_FURNITURE_CONFIG = {
             icon: 'lamp',
             items: [
                 { id: 'espejo', name: 'Espejo', price: 12, has_dimensions: true },
-                { id: 'mueble_entrada', name: 'Mueble de entrada', price: 30, has_dimensions: true }
+                { id: 'mueble_entrada', name: 'Mueble de entrada', price: 30, has_dimensions: true, isVoluminous: true }
             ]
         },
         {
@@ -47,8 +55,8 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Cocina',
             icon: 'fridge',
             items: [
-                { id: 'frigorifico', name: 'Frigorífico', price: 40, has_dimensions: true },
-                { id: 'lavado', name: 'Lavado', price: 35, has_dimensions: true },
+                { id: 'frigorifico', name: 'Frigorífico', price: 40, has_dimensions: true, isVoluminous: true },
+                { id: 'lavado', name: 'Lavado', price: 35, has_dimensions: true, isVoluminous: true },
                 { id: 'otros_cocina', name: 'Otros', price: 10, has_dimensions: true }
             ]
         },
@@ -57,7 +65,7 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Despacho',
             icon: 'briefcase',
             items: [
-                { id: 'escritorio', name: 'Escritorio', price: 25, has_dimensions: true },
+                { id: 'escritorio', name: 'Escritorio', price: 25, has_dimensions: true, isVoluminous: true },
                 { id: 'silla_oficina', name: 'Silla', price: 15, has_dimensions: true },
                 { id: 'television', name: 'Televisión', price: 18, has_dimensions: true }
             ]
@@ -67,7 +75,7 @@ const DEFAULT_FURNITURE_CONFIG = {
             name: 'Terraza',
             icon: 'sun',
             items: [
-                { id: 'conjunto_jardin', name: 'Conjunto de jardín', price: 50, has_dimensions: true },
+                { id: 'conjunto_jardin', name: 'Conjunto de jardín', price: 50, has_dimensions: true, isVoluminous: true },
                 { id: 'mesa_jardin', name: 'Mesa de jardín', price: 20, has_dimensions: true },
                 { id: 'sillas_exterior', name: 'Sillas de exterior', price: 8, has_dimensions: true },
                 { id: 'sombrilla', name: 'Sombrilla', price: 8 },
@@ -90,9 +98,9 @@ const DEFAULT_FURNITURE_CONFIG = {
             icon: 'box',
             items: [
                 { id: 'infantil', name: 'Infantil', price: 20, has_dimensions: true },
-                { id: 'deporte_vehiculos', name: 'Deporte / Vehículos', price: 20, has_dimensions: true },
+                { id: 'deporte_vehiculos', name: 'Deporte / Vehículos', price: 20, has_dimensions: true, isVoluminous: true },
                 { id: 'iluminacion', name: 'Iluminación', price: 12, has_dimensions: true },
-                { id: 'especiales', name: 'Especiales', price: 80, has_dimensions: true }
+                { id: 'especiales', name: 'Especiales / Pesados', price: 80, has_dimensions: true, isVoluminous: true }
             ]
         }
     ]
@@ -309,25 +317,34 @@ const SECTION_ICONS = {
 const UI_ICONS = {
     mapPin: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
     package: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
-    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`
+    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`,
+    arrowRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`
 };
 
 let map = null;
 let routingControl = null;
+let manualRouteLine = null;
 let markerA = null;
 let markerB = null;
 
-function createLetterMarkerIcon(letter) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 100 105">
-        <path d="M50,15 C30.67,15 15,30.67 15,50 C15,75 50,105 50,105 C50,105 85,75 85,50 C85,30.67 69.33,15 50,15 Z" fill="#2c2418"/>
-        <text x="50" y="58" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" letter-spacing="1" fill="#ffffff" text-anchor="middle">${letter}</text>
+function createLetterMarkerIcon(letter, isBig = false) {
+    const size = isBig ? [90, 100] : [50, 55];
+    const anchor = isBig ? [45, 95] : [25, 52];
+    const popupAnchor = isBig ? [0, -95] : [0, -50];
+    const fontSize = isBig ? 32 : 18;
+    const textY = isBig ? 50 : 50;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" style="width: 100%; height: 100%; overflow: visible;">
+        <path d="M50,15 C30,15 15,30 15,50 C15,75 50,105 50,105 C50,105 85,75 85,50 C85,30 70,15 50,15 Z" fill="var(--marker-color, #4b453a)"/>
+        <text x="50" y="${textY}" dominant-baseline="central" font-family="Inter, sans-serif" font-size="${fontSize}" font-weight="900" fill="#ffffff" text-anchor="middle">${letter}</text>
     </svg>`;
+
     return L.divIcon({
         html: svg,
         className: 'custom-map-marker',
-        iconSize: [36, 46],
-        iconAnchor: [18, 46],
-        popupAnchor: [0, -46]
+        iconSize: size,
+        iconAnchor: anchor,
+        popupAnchor: popupAnchor
     });
 }
 
@@ -390,38 +407,103 @@ document.addEventListener('DOMContentLoaded', () => {
     setupAutocomplete('route-origin', 'dropdown-origin', originTimeout);
     setupAutocomplete('route-dest', 'dropdown-dest', destTimeout);
 
-    const propWrapper = document.querySelector('.property-dropdown-wrapper');
-    const propTrigger = document.getElementById('prop-dropdown-trigger');
-    const propTriggerLabel = document.getElementById('prop-trigger-label');
-    const propTriggerIcon = document.getElementById('prop-trigger-icon');
-
-    propTrigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        propWrapper.classList.toggle('open');
+    // Clear validation errors on input
+    ['route-origin', 'route-dest'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) {
+            inp.addEventListener('input', () => {
+                inp.classList.remove('input-error', 'animate-shake');
+            });
+        }
     });
 
-    document.querySelectorAll('.prop-card').forEach(card => {
-        card.addEventListener('click', (e) => {
-            e.stopPropagation();
-            document.querySelectorAll('.prop-card').forEach(c => c.classList.remove('active'));
-            card.classList.add('active');
-            propTriggerLabel.textContent = card.dataset.label;
-            propTriggerIcon.innerHTML = card.querySelector('.prop-icon').innerHTML;
-            propWrapper.classList.remove('open');
-        });
-    });
-
-    document.addEventListener('click', () => {
-        propWrapper.classList.remove('open');
-    });
+    // Setup map autocomplete (si existe la función)
+    initProgressScroll();
 });
+
+// ===========================
+// PROGRESS LINE SCROLL
+// ===========================
+function initProgressScroll() {
+    const section = document.querySelector('.hww-progress-section');
+    const fill = document.getElementById('hww-track-fill');
+    const steps = [
+        document.getElementById('hww-step-1'),
+        document.getElementById('hww-step-2'),
+        document.getElementById('hww-step-3')
+    ];
+
+    if (!section || !fill || steps.includes(null)) return;
+
+    window.addEventListener('scroll', () => {
+        const isMobile = window.innerWidth <= 768;
+        const rect = section.getBoundingClientRect();
+
+        // La sección tiene height 300vh. Queremos animar mientas esté en pantalla.
+        // El progreso empieza cuando el tope de la sección llega al tope de la ventana (rect.top <= 0)
+        // Y termina cuando falta por scrollear la altura de la sección menos el viewport.
+
+        let scrollTop = window.scrollY;
+        let sectionTop = section.offsetTop;
+        let sectionHeight = section.scrollHeight;
+        let viewportHeight = window.innerHeight;
+
+        // Distancia recorrida dentro de la sección
+        let distance = scrollTop - sectionTop;
+        // Distancia total disponible para el scroll sticky (altura total menos lo que ocupa una pantalla)
+        let totalScrollable = sectionHeight - viewportHeight;
+
+        let progress = distance / totalScrollable;
+        progress = Math.max(0, Math.min(1, progress));
+
+        let fillProgress = progress;
+
+        if (isMobile) {
+            fill.style.transform = `scaleY(${fillProgress})`;
+        } else {
+            fill.style.transform = `scaleX(${fillProgress})`;
+        }
+
+        // Ajustamos los umbrales para que se sientan bien con el scroll sticky
+        // 0.05 -> Aparece el 1, 0.4 -> Aparece el 2, 0.75 -> Aparece el 3
+        if (fillProgress < 0.05) {
+            updateStepActive(steps, -1);
+        } else if (fillProgress >= 0.05 && fillProgress < 0.4) {
+            updateStepActive(steps, 0);
+        } else if (fillProgress >= 0.4 && fillProgress < 0.75) {
+            updateStepActive(steps, 1);
+        } else {
+            updateStepActive(steps, 2);
+        }
+    }, { passive: true });
+
+    window.dispatchEvent(new Event('scroll'));
+}
+
+function updateStepActive(steps, activeIndex) {
+    steps.forEach((step, index) => {
+        if (index <= activeIndex) {
+            step.classList.add('active');
+        } else {
+            step.classList.remove('active');
+        }
+    });
+}
 
 const state = {
     origin: 'La Vall d\'Uixó',
-    dest: '',
-    propType: 'Piso',
+    dest: 'Valencia',
     inventory: {},
     itemDimensions: {}, // { itemId: [{label, multiplier}] }
+    accesses: {
+        originPropType: 'Piso',
+        originFloor: 0,
+        originElevator: true,
+        destPropType: 'Piso',
+        destFloor: 0,
+        destElevator: true,
+        stairItems: {} // itemId_dimIdx -> count
+    },
     date: null,
     totalBase: BASE_FEE,
     dateMultiplier: 1,
@@ -622,27 +704,11 @@ function openWizard() {
 
     const o = document.getElementById('route-origin')?.value || 'La Vall d\'Uixó';
     const d = document.getElementById('route-dest')?.value || 'Pendiente';
-    const activeCard = document.querySelector('.prop-card.active');
-    const p = activeCard ? activeCard.dataset.label : 'Piso';
 
     state.origin = o;
     state.dest = d || 'Pendiente';
-    state.propType = p;
 
-    document.getElementById('lbl-prop-type').innerText = state.propType;
-    const originLbl = document.getElementById('sum-origin-lbl');
-    if (originLbl) originLbl.innerText = state.origin.substring(0, 15);
-    const destLbl = document.getElementById('sum-dest-lbl');
-    if (destLbl) destLbl.innerText = state.dest.substring(0, 15);
-    document.getElementById('sum-type').innerText = state.propType;
-    const typeDest = document.getElementById('sum-type-dest');
-    if (typeDest) typeDest.innerText = state.propType;
-
-    const accTraj = document.querySelector('[onclick="toggleSumAccordion(\'acc-trajectory\')"] .acc-title');
-    if (accTraj) accTraj.innerHTML = `${UI_ICONS.mapPin} Ubicación del Trayecto`;
-    const accInv = document.querySelector('[onclick="toggleSumAccordion(\'acc-inventory\')"] .acc-title');
-    if (accInv) accInv.innerHTML = `${UI_ICONS.package} Inventario (<span id="sum-items-count">0</span>)`;
-
+    renderRouteSummary();
     renderFurnitureTabs();
     renderSidebarInventory();
 
@@ -663,6 +729,10 @@ function openWizard() {
         wizardContainer.classList.remove('visible', 'closing');
         applyStaggerDelays(wizardContainer);
         wizardOverlay.style.display = 'flex';
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        if (scrollbarWidth > 0) {
+            document.body.style.paddingRight = `${scrollbarWidth}px`;
+        }
         document.body.style.overflow = 'hidden';
 
         requestAnimationFrame(() => {
@@ -671,8 +741,18 @@ function openWizard() {
                 wizardContainer.classList.add('visible');
 
                 setTimeout(() => {
-                    if (typeof initMap === 'function') initMap();
-                }, 500);
+                    const debugSkipToInventory = true; // Temporary debug flag
+
+                    if (!debugSkipToInventory && typeof initMap === 'function') {
+                        isOnboarding = true; // Set flag BEFORE initMap triggers geocode
+                        initMap();
+                        startMapOnboarding();
+                    }
+
+                    if (debugSkipToInventory) {
+                        goToWizardStep(3); // DEBUG: jump to inventory step
+                    }
+                }, 400); // Slightly faster
             });
         });
     }, 250);
@@ -719,7 +799,8 @@ function closeWizard() {
 
     setTimeout(() => {
         wizardOverlay.style.display = 'none';
-        document.body.style.overflow = 'auto';
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
         wizardContainer.classList.remove('closing');
         cleanupStaggerClasses(wizardContainer);
 
@@ -777,15 +858,50 @@ function toggleRoomSummary(headerEl, sectionId) {
 }
 
 function goToWizardStep(stepNum) {
-    if (stepNum === 2) {
+    const overlay = document.getElementById('wizard-overlay');
+    const isOpening = (stepNum === 2 && overlay.style.display !== 'flex');
+
+    if (isOpening) {
+        const originInp = document.getElementById('route-origin');
+        const destInp = document.getElementById('route-dest');
+        const originVal = originInp?.value.trim();
+        const destVal = destInp?.value.trim();
+        let hasError = false;
+
+        if (!originVal) {
+            originInp?.classList.add('input-error', 'animate-shake');
+            hasError = true;
+        }
+        if (!destVal) {
+            destInp?.classList.add('input-error', 'animate-shake');
+            hasError = true;
+        }
+
+        if (hasError) {
+            // Scroll to widget if validation fails
+            const widget = document.querySelector('.quote-widget');
+            if (widget) {
+                widget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // Remove shake animation after it finishes so it can be re-triggered
+            setTimeout(() => {
+                originInp?.classList.remove('animate-shake');
+                destInp?.classList.remove('animate-shake');
+            }, 500);
+            return;
+        }
+
         openWizard();
-    } else if (stepNum === 3) {
+    }
+
+    if (stepNum === 4) {
         generateCalendar();
     }
 
     const currentStep = document.querySelector('.step-content.active');
 
-    if (currentStep && stepNum !== 2) {
+    if (currentStep && !isOpening) {
         currentStep.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
         currentStep.style.opacity = '0';
         currentStep.style.transform = 'translateY(-8px)';
@@ -852,22 +968,324 @@ function showNewStep(stepNum) {
 
     setTimeout(() => {
         if (stepNum === 2) {
-            title.innerText = '¿Qué estás trasladando?';
-            sub.innerHTML = `Añade los muebles y bultos de tu <span id="lbl-prop-type">${state.propType}</span>.`;
+            title.innerText = 'Logística y Accesos';
+            sub.innerText = 'Dinos cómo son los accesos para poder cargar y descargar tus cosas con seguridad.';
+            renderAccesosStep();
         } else if (stepNum === 3) {
+            title.innerText = '¿Qué estás trasladando?';
+            sub.innerHTML = `Añade los muebles y bultos de tu mudanza.`;
+            // Asegurarnos de volver a la vista principal si volvemos atrás desde el paso 4
+            document.getElementById('step-3-main').classList.remove('hidden');
+            document.getElementById('step-3-stairs').classList.add('hidden');
+        } else if (stepNum === 4) {
             title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
             sub.innerText = 'Selecciona tu fecha preferida. No es una reserva cerrada, nos pondremos en contacto contigo para confirmar.';
-        } else if (stepNum === 4) {
+        } else if (stepNum === 5) {
             title.innerText = 'Elige tu Nivel de Servicio';
             sub.innerText = 'Selecciona el plan que mejor se adapte a tus necesidades para que podamos calcular el presupuesto.';
-        } else if (stepNum === 5) {
-            title.innerText = 'Resumen Final';
-            sub.innerText = 'Déjanos tus datos para enviarte el presupuesto formal.';
+        } else if (stepNum === 6) {
+            title.innerText = '¡Ya casi está!';
+            sub.innerText = 'Revisa tu presupuesto estimado y déjanos tus datos.';
+            renderStep6Summary();
         }
         title.style.opacity = '1';
         sub.style.opacity = '1';
     }, 200);
 }
+
+// ===========================
+// ACCESOS LOGIC (STEP 3)
+// ===========================
+
+function renderAccesosStep() {
+    const container = document.getElementById('access-container');
+    if (!container) return;
+
+    let itemsForStairsHtml = '';
+
+    // Check if we show voluminous only or all
+    const showAll = state.accessShowAllItems;
+
+    container.innerHTML = `
+        <div class="access-cards-flex">
+            <div class="access-card">
+                <h4>Origen</h4>
+                <div class="input-group mt-2 mb-3">
+                    <label>Tipo de inmueble</label>
+                    <select onchange="state.accesses.originPropType = this.value; renderRouteSummary(); recalculate();">
+                        <option value="Piso/Apartamento" ${state.accesses.originPropType === 'Piso/Apartamento' ? 'selected' : ''}>Piso / Apartamento</option>
+                        <option value="Casa/Chalet" ${state.accesses.originPropType === 'Casa/Chalet' ? 'selected' : ''}>Casa / Chalet / Adosado</option>
+                        <option value="Oficina/Local" ${state.accesses.originPropType === 'Oficina/Local' ? 'selected' : ''}>Oficina / Local Comercial</option>
+                        <option value="Trastero/Guardamuebles" ${state.accesses.originPropType === 'Trastero/Guardamuebles' ? 'selected' : ''}>Trastero / Guardamuebles</option>
+                    </select>
+                </div>
+                <div class="input-group mt-2">
+                    <label>¿En qué planta estás?</label>
+                    <select onchange="state.accesses.originFloor = parseInt(this.value); renderRouteSummary(); recalculate();">
+                        <option value="0" ${state.accesses.originFloor === 0 ? 'selected' : ''}>Bajo / Planta Calle</option>
+                        <option value="1" ${state.accesses.originFloor === 1 ? 'selected' : ''}>1ª Planta</option>
+                        <option value="2" ${state.accesses.originFloor === 2 ? 'selected' : ''}>2ª Planta</option>
+                        <option value="3" ${state.accesses.originFloor === 3 ? 'selected' : ''}>3ª Planta</option>
+                        <option value="4" ${state.accesses.originFloor === 4 ? 'selected' : ''}>4ª Planta</option>
+                        <option value="5" ${state.accesses.originFloor === 5 ? 'selected' : ''}>5ª Planta o más</option>
+                    </select>
+                </div>
+                <div class="input-group mt-2">
+                    <label>¿Hay ascensor?</label>
+                    <div class="toggle-group">
+                        <button class="toggle-btn ${state.accesses.originElevator ? 'active' : ''}" onclick="setElevator('origin', true)">Sí</button>
+                        <button class="toggle-btn ${!state.accesses.originElevator ? 'active' : ''}" onclick="setElevator('origin', false)">No</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="access-card">
+                <h4>Destino</h4>
+                <div class="input-group mt-2 mb-3">
+                    <label>Tipo de inmueble</label>
+                    <select onchange="state.accesses.destPropType = this.value; renderRouteSummary(); recalculate();">
+                        <option value="Piso/Apartamento" ${state.accesses.destPropType === 'Piso/Apartamento' ? 'selected' : ''}>Piso / Apartamento</option>
+                        <option value="Casa/Chalet" ${state.accesses.destPropType === 'Casa/Chalet' ? 'selected' : ''}>Casa / Chalet / Adosado</option>
+                        <option value="Oficina/Local" ${state.accesses.destPropType === 'Oficina/Local' ? 'selected' : ''}>Oficina / Local Comercial</option>
+                        <option value="Trastero/Guardamuebles" ${state.accesses.destPropType === 'Trastero/Guardamuebles' ? 'selected' : ''}>Trastero / Guardamuebles</option>
+                    </select>
+                </div>
+                <div class="input-group mt-2">
+                    <label>¿A qué planta vas?</label>
+                    <select onchange="state.accesses.destFloor = parseInt(this.value); renderRouteSummary(); recalculate();">
+                        <option value="0" ${state.accesses.destFloor === 0 ? 'selected' : ''}>Bajo / Planta Calle</option>
+                        <option value="1" ${state.accesses.destFloor === 1 ? 'selected' : ''}>1ª Planta</option>
+                        <option value="2" ${state.accesses.destFloor === 2 ? 'selected' : ''}>2ª Planta</option>
+                        <option value="3" ${state.accesses.destFloor === 3 ? 'selected' : ''}>3ª Planta</option>
+                        <option value="4" ${state.accesses.destFloor === 4 ? 'selected' : ''}>4ª Planta</option>
+                        <option value="5" ${state.accesses.destFloor === 5 ? 'selected' : ''}>5ª Planta o más</option>
+                    </select>
+                </div>
+                <div class="input-group mt-2">
+                    <label>¿Hay ascensor?</label>
+                    <div class="toggle-group">
+                        <button class="toggle-btn ${state.accesses.destElevator ? 'active' : ''}" onclick="setElevator('dest', true)">Sí</button>
+                        <button class="toggle-btn ${!state.accesses.destElevator ? 'active' : ''}" onclick="setElevator('dest', false)">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ===========================
+// STAIRS / VOLUMINOUS LOGIC
+// ===========================
+
+function showInventoryStairsView() {
+    // Si no hay ascensor en algún sitio o decidimos siempre preguntar si entran los voluminosos
+    // Calculamos si hay algún mueble
+    let hasAnyItems = false;
+    let hasVoluminous = false;
+
+    furnitureConfig.sections.forEach(s => {
+        s.items.forEach(i => {
+            if ((state.inventory[i.id] || 0) > 0) {
+                hasAnyItems = true;
+                if (i.isVoluminous) hasVoluminous = true;
+            }
+        });
+    });
+
+    if (!hasAnyItems) {
+        // Si por algún motivo llegan aquí sin items (ej: forzaron click), no hacer nada
+        return;
+    }
+
+    // Comprobamos de nuevo antes de mostrar escaleras para habilitar el btn de paso 4 si no hay voluminosos escaleras
+    // Opcionalmente podemos habilitarlo siempre porque si no hay voluminosos, no tienen obligación de tickear nada
+    document.getElementById('btn-to-step4').disabled = false;
+
+    // Mostrar sub-paso de escaleras
+    document.getElementById('step-3-main').classList.add('hidden');
+    document.getElementById('step-3-stairs').classList.remove('hidden');
+
+    // Smooth transition for title
+    const title = document.getElementById('wiz-title');
+    const sub = document.getElementById('wiz-subtitle');
+    title.style.opacity = '0';
+    sub.style.opacity = '0';
+    setTimeout(() => {
+        title.innerText = 'Logística del Ascensor';
+        sub.innerText = 'Indícanos qué muebles crees que NO cabrán en el ascensor en caso de que lo necesites.';
+        title.style.opacity = '1';
+        sub.style.opacity = '1';
+    }, 200);
+
+    renderInventoryStairs();
+}
+
+function hideInventoryStairsView() {
+    document.getElementById('step-3-main').classList.remove('hidden');
+    document.getElementById('step-3-stairs').classList.add('hidden');
+
+    const title = document.getElementById('wiz-title');
+    const sub = document.getElementById('wiz-subtitle');
+    title.style.opacity = '0';
+    sub.style.opacity = '0';
+    setTimeout(() => {
+        title.innerText = '¿Qué estás trasladando?';
+        sub.innerHTML = `Añade los muebles y bultos de tu mudanza.`;
+        title.style.opacity = '1';
+        sub.style.opacity = '1';
+    }, 200);
+}
+
+function showAllAccessItems() {
+    state.accessShowAllItems = true;
+    renderInventoryStairs();
+}
+
+function hideAllAccessItems() {
+    state.accessShowAllItems = false;
+    renderInventoryStairs();
+}
+
+function renderInventoryStairs() {
+    const container = document.getElementById('inventory-stairs-container');
+    if (!container) return;
+
+    let itemsForStairsHtml = '';
+    const showAll = state.accessShowAllItems;
+    const selectedItems = [];
+
+    furnitureConfig.sections.forEach(section => {
+        section.items.forEach(item => {
+            const qty = state.inventory[item.id] || 0;
+            if (qty > 0) {
+                if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
+                    state.itemDimensions[item.id].forEach((dim, idx) => {
+                        selectedItems.push({
+                            id: item.id,
+                            dimIdx: idx,
+                            name: item.name,
+                            label: dim.label,
+                            section: section.name,
+                            isVoluminous: item.isVoluminous
+                        });
+                    });
+                } else {
+                    for (let i = 0; i < qty; i++) {
+                        selectedItems.push({
+                            id: item.id,
+                            dimIdx: i,
+                            name: item.name,
+                            label: 'Estándar',
+                            section: section.name,
+                            isVoluminous: item.isVoluminous
+                        });
+                    }
+                }
+            }
+        });
+    });
+
+    const hasAnyItems = selectedItems.length > 0;
+    const voluminousItems = selectedItems.filter(i => i.isVoluminous);
+    const hasVoluminous = voluminousItems.length > 0;
+
+    if (hasAnyItems) {
+        if (!showAll) {
+            // Initial View: Show only Voluminous (flat list) or a message if none
+            if (hasVoluminous) {
+                itemsForStairsHtml += `<p class="stair-info-msg">Hemos detectado muebles voluminosos. Marca cuáles crees que <strong>NO cabrán</strong> y tendremos que bajar a pulso por las escaleras (si tu finca tiene ascensor):</p>`;
+                itemsForStairsHtml += `<div class="stair-items-grid">`;
+                voluminousItems.forEach(item => {
+                    const key = `${item.id}_${item.dimIdx}`;
+                    const isChecked = state.accesses.stairItems[key] ? 'checked' : '';
+                    itemsForStairsHtml += `
+                        <label class="stair-item-check ${isChecked ? 'selected' : ''}">
+                            <input type="checkbox" onchange="toggleStairItem('${key}', this.checked)" ${isChecked}>
+                            <div class="stair-item-details">
+                                <span class="stair-item-name">${item.name}</span>
+                                <span class="stair-item-dim">${item.label}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+                itemsForStairsHtml += `</div>`;
+            } else {
+                itemsForStairsHtml += `<p class="stair-info-msg" style="color:var(--text-secondary)">No tienes muebles identificados como voluminosos. Si algún mueble no cabe en el ascensor, por favor indícalo pulsando el botón de abajo.</p>`;
+            }
+
+            // Link to show all
+            if (selectedItems.length > voluminousItems.length) {
+                itemsForStairsHtml += `
+                    <div class="stair-missing-item mt-4 text-center">
+                        <p class="tiny-text mb-2">¿Crees que algún otro mueble tampoco cabrá?</p>
+                        <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.8rem;" onclick="showAllAccessItems()">Mostrar toda mi lista de muebles</button>
+                    </div>
+                `;
+            }
+
+        } else {
+            // Show All View: Grouped by room
+            itemsForStairsHtml += `<p class="stair-info-msg">Aquí tienes todos tus muebles. Marca aquellos que creas que <strong>NO cabrán</strong> en el ascensor:</p>`;
+
+            // Group the selected items by their section name
+            const groupedBySection = {};
+            selectedItems.forEach(item => {
+                if (!groupedBySection[item.section]) groupedBySection[item.section] = [];
+                groupedBySection[item.section].push(item);
+            });
+
+            for (const [sectionName, items] of Object.entries(groupedBySection)) {
+                itemsForStairsHtml += `<div class="stair-section-block">`;
+                itemsForStairsHtml += `<h5 class="stair-section-title">${sectionName}</h5>`;
+                itemsForStairsHtml += `<div class="stair-items-grid mb-4">`;
+                items.forEach(item => {
+                    const key = `${item.id}_${item.dimIdx}`;
+                    const isChecked = state.accesses.stairItems[key] ? 'checked' : '';
+                    itemsForStairsHtml += `
+                        <label class="stair-item-check ${isChecked ? 'selected' : ''}">
+                            <input type="checkbox" onchange="toggleStairItem('${key}', this.checked)" ${isChecked}>
+                            <div class="stair-item-details">
+                                <span class="stair-item-name">${item.name}</span>
+                                <span class="stair-item-dim">${item.label}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+                itemsForStairsHtml += `</div>`;
+                itemsForStairsHtml += `</div>`;
+            }
+
+            itemsForStairsHtml += `
+                <div class="text-center mt-4">
+                    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.8rem;" onclick="hideAllAccessItems()">Ocultar lista completa</button>
+                </div>
+            `;
+        }
+    } else {
+        itemsForStairsHtml += `<p class="stair-info-msg" style="color:var(--text-secondary)">No tienes muebles en tu inventario. Puedes continuar.</p>`;
+    }
+
+    container.innerHTML = `<div class="stair-items-section mt-4">${itemsForStairsHtml}</div>`;
+}
+
+function setElevator(type, val) {
+    if (type === 'origin') state.accesses.originElevator = val;
+    else state.accesses.destElevator = val;
+    renderAccesosStep();
+    renderRouteSummary();
+    recalculate();
+}
+
+function toggleStairItem(key, isChecked) {
+    if (isChecked) {
+        state.accesses.stairItems[key] = true;
+    } else {
+        delete state.accesses.stairItems[key];
+    }
+    recalculate();
+}
+
+
 
 // ===========================
 // PLAN SELECTION
@@ -909,8 +1327,19 @@ function selectPlanVariant(plan, variant) {
 
 function initMap() {
     if (!map) {
-        map = L.map('map', { zoomControl: false, attributionControl: false }).setView([39.8228, -0.2225], 8);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        map = L.map('map', {
+            zoomControl: false,
+            attributionControl: false,
+            scrollWheelZoom: false,
+            dragging: false,
+            touchZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false
+        }).setView([39.8228, -0.2225], 8);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png').addTo(map);
+        // Apply Lab filters on first load
+        setTimeout(applyMapLabFilters, 50);
     } else {
         setTimeout(() => map.invalidateSize(), 100);
     }
@@ -925,6 +1354,383 @@ function initMap() {
                     map.setView([data[0].lat, data[0].lon], 9);
                 }
             }).catch(e => console.error(e));
+    }
+
+    // Attach ResizeObserver to robustly handle container size changes (like mobile to desktop)
+    if (!window._mapResizeObserverAdded) {
+        const mapContainer = document.getElementById('map');
+        if (mapContainer && window.ResizeObserver) {
+            const observer = new ResizeObserver(() => {
+                if (map) {
+                    map.invalidateSize();
+                    if (typeof manualRouteLine !== 'undefined' && manualRouteLine && typeof isOnboarding !== 'undefined' && !isOnboarding) {
+                        map.fitBounds(manualRouteLine.getBounds(), { padding: [20, 20], maxZoom: 16 });
+                    }
+                }
+            });
+            observer.observe(mapContainer);
+            window._mapResizeObserverAdded = true;
+        }
+    }
+}
+
+// ===========================
+// SIDEBAR TABS
+// ===========================
+
+window.switchSidebarTab = function (tabId) {
+    // Determine buttons and content areas
+    const buttons = document.querySelectorAll('.sidebar-tab-btn');
+    const contents = document.querySelectorAll('.sidebar-tab-content');
+
+    // Reset standard state
+    buttons.forEach(btn => btn.classList.remove('active'));
+    contents.forEach(content => {
+        content.classList.remove('active');
+        content.classList.add('hidden');
+    });
+
+    // Activate selected button and content
+    const targetBtn = document.getElementById(`btn-${tabId}`);
+    const targetContent = document.getElementById(tabId);
+
+    if (targetBtn) targetBtn.classList.add('active');
+    if (targetContent) {
+        targetContent.classList.add('active');
+        targetContent.classList.remove('hidden');
+    }
+
+    // Force map repaint if switching to the map tab
+    if (tabId === 'tab-map' && typeof map !== 'undefined' && map !== null) {
+        setTimeout(() => map.invalidateSize(), 150);
+    }
+}
+
+// INTERACTIVE MAP ONBOARDING
+// ===========================
+
+let onboardingStep = 'origin'; // 'origin' | 'dest'
+let isOnboarding = false;
+
+function startMapOnboarding() {
+    onboardingStep = 'origin';
+    isOnboarding = true;
+    const container = document.querySelector('.wizard-container');
+    container.classList.add('map-focus-mode');
+
+    // Hide any existing route/markers to prevent duplicated icons when returning to Step 2
+    if (typeof markerA !== 'undefined' && markerA) { map.removeLayer(markerA); }
+    if (typeof markerB !== 'undefined' && markerB) { map.removeLayer(markerB); }
+    if (typeof routeLine !== 'undefined' && routeLine) { map.removeLayer(routeLine); }
+    if (typeof routingControl !== 'undefined' && routingControl) { map.removeControl(routingControl); }
+    markerA = null;
+    markerB = null;
+    routeLine = null;
+    routingControl = null;
+
+    // Force map to recalculate boundaries now that it's full-screen
+    // Use multiple timeouts to catch CSS transitions
+    setTimeout(() => { if (map) map.invalidateSize(); }, 50);
+    setTimeout(() => { if (map) map.invalidateSize(); }, 300);
+    setTimeout(() => { if (map) map.invalidateSize(); }, 800);
+
+    const overlay = document.getElementById('map-onboarding');
+    overlay.classList.remove('hidden');
+
+    renderAccessOnboarding('origin');
+}
+
+let currentPopupIcons = [];
+
+function renderAccessOnboarding(pointType) {
+    currentPopupIcons = [];
+
+    const title = pointType === 'origin' ? 'Punto de Origen' : 'Punto de Destino';
+    const address = pointType === 'origin' ? state.origin : state.dest;
+    const shortAddr = address.split(',')[0];
+
+    // Remove old properties defaults reading, we build a fresh step-by-step UI
+    const popupContent = `
+        <div class="marker-popup-card text-center">
+            <div class="popup-header-row">
+                <h3>${title}</h3>
+            </div>
+            <p class="popup-addr justify-center"><i class="fi fi-rr-marker"></i> ${shortAddr}</p>
+            <div class="popup-summary-icons justify-center mb-4" id="popup-summary-${pointType}"></div>
+            
+            <div class="popup-form popup-steps-container">
+                <!-- STEP 1: Tipo de inmueble -->
+                <div class="popup-step" id="popup-step-1">
+                    <label class="step-label">¿Qué tipo de inmueble es?</label>
+                    <div class="prop-type-grid">
+                        <button class="prop-type-btn" onclick="selectPopupOption('${pointType}', 1, 'type', 'Piso/Apartamento')">
+                            <i class="fi fi-rr-building"></i><span>Piso</span>
+                        </button>
+                        <button class="prop-type-btn" onclick="selectPopupOption('${pointType}', 1, 'type', 'Casa/Chalet')">
+                            <i class="fi fi-rr-home"></i><span>Casa</span>
+                        </button>
+                        <button class="prop-type-btn" onclick="selectPopupOption('${pointType}', 1, 'type', 'Oficina/Local')">
+                            <i class="fi fi-rr-briefcase"></i><span>Oficina</span>
+                        </button>
+                        <button class="prop-type-btn" onclick="selectPopupOption('${pointType}', 1, 'type', 'Trastero/Guardamuebles')">
+                            <i class="fi fi-rr-box"></i><span>Trastero</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Planta -->
+                <div class="popup-step hidden" id="popup-step-2">
+                    <label class="step-label">¿En qué planta está?</label>
+                    <div class="floor-grid fade-in">
+                        <button class="floor-btn" onclick="selectPopupOption('${pointType}', 2, 'floor', '0')">Bajo</button>
+                        ${[1, 2, 3, 4, 5, 6].map(f => `<button class="floor-btn" onclick="selectPopupOption('${pointType}', 2, 'floor', '${f}')">${f}º</button>`).join('')}
+                        <button class="floor-btn" onclick="selectPopupOption('${pointType}', 2, 'floor', '11')">+7</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Ascensor -->
+                <div class="popup-step hidden" id="popup-step-3">
+                    <label class="step-label">¿Tiene ascensor?</label>
+                    <div class="toggle-group mb-3 fade-in">
+                        <button class="toggle-btn" onclick="selectPopupOption('${pointType}', 3, 'elevator', true)">Sí</button>
+                        <button class="toggle-btn" onclick="selectPopupOption('${pointType}', 3, 'elevator', false)">No</button>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-large popup-confirm-btn hidden fade-in" id="popup-confirm-${pointType}" onclick="${pointType === 'origin' ? 'nextOnboardingStep()' : 'finishOnboarding()'}">
+                        Confirmar y continuar ${UI_ICONS.arrowRight}
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Hide the old overlay
+    const overlay = document.getElementById('map-onboarding');
+    if (overlay) overlay.classList.add('hidden');
+
+    // Focus map, create marker, and open popup - all in one async flow
+    focusMapOnPoint(address, pointType, popupContent, pointType === 'origin');
+}
+
+function selectPopupOption(pointType, step, field, value) {
+    // 1. Update state
+    if (pointType === 'origin') {
+        if (field === 'type') state.accesses.originPropType = value;
+        if (field === 'floor') state.accesses.originFloor = parseInt(value);
+        if (field === 'elevator') state.accesses.originElevator = value === 'true' || value === true;
+    } else {
+        if (field === 'type') state.accesses.destPropType = value;
+        if (field === 'floor') state.accesses.destFloor = parseInt(value);
+        if (field === 'elevator') state.accesses.destElevator = value === 'true' || value === true;
+    }
+
+    // 2. Add icon to header
+    let summaryHtml = '';
+    const iconContainer = document.getElementById(`popup-summary-${pointType}`);
+
+    if (step === 1) {
+        let iconClass = 'fi-rr-building';
+        if (value === 'Casa/Chalet') iconClass = 'fi-rr-home';
+        if (value === 'Oficina/Local') iconClass = 'fi-rr-briefcase';
+        if (value === 'Trastero/Guardamuebles') iconClass = 'fi-rr-box';
+
+        summaryHtml = `<i class="fi ${iconClass} step-icon-done" title="${value}"></i>`;
+        currentPopupIcons = [summaryHtml];
+
+        document.getElementById('popup-step-1').classList.add('hidden');
+        document.getElementById('popup-step-2').classList.remove('hidden');
+
+    } else if (step === 2) {
+        const displayVal = parseInt(value) === 0 ? 'Bj' : value;
+        summaryHtml = `<span class="floor-badge step-icon-done"><i class="fi fi-rr-stairs"></i> ${displayVal}</span>`;
+        if (currentPopupIcons.length > 1) currentPopupIcons = currentPopupIcons.slice(0, 1);
+        currentPopupIcons.push(summaryHtml);
+
+        // Hide step 2, show step 3 only if it's not a Trastero/Casa maybe?
+        // Keep it simple and show step 3 always
+        document.getElementById('popup-step-2').classList.add('hidden');
+        document.getElementById('popup-step-3').classList.remove('hidden');
+
+    } else if (step === 3) {
+        const hasElevator = value === 'true' || value === true;
+
+        if (currentPopupIcons.length > 2) currentPopupIcons = currentPopupIcons.slice(0, 2);
+
+        if (hasElevator) {
+            summaryHtml = `<i class="fi fi-rr-elevator step-icon-done text-green"></i>`;
+            currentPopupIcons.push(summaryHtml);
+        }
+
+        const toggles = document.getElementById('popup-step-3').querySelectorAll('.toggle-btn');
+        toggles[0].classList.toggle('active', hasElevator);
+        toggles[1].classList.toggle('active', !hasElevator);
+        document.getElementById(`popup-confirm-${pointType}`).classList.remove('hidden');
+    }
+
+    if (iconContainer) iconContainer.innerHTML = currentPopupIcons.join('');
+
+    renderRouteSummary();
+}
+
+let onboardingMarker = null;
+
+function focusMapOnPoint(address, pointType, popupContent, instant) {
+    if (!map) return;
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.length > 0) {
+                const lat = parseFloat(data[0].lat);
+                const lon = parseFloat(data[0].lon);
+                const markerPos = L.latLng(lat, lon);
+
+                // Remove previous onboarding marker
+                if (onboardingMarker) {
+                    map.removeLayer(onboardingMarker);
+                    onboardingMarker = null;
+                }
+
+                // Create marker at geocoded position (Big size for onboarding)
+                const letter = pointType === 'origin' ? 'A' : 'B';
+                onboardingMarker = L.marker(markerPos, { icon: createLetterMarkerIcon(letter, true) }).addTo(map);
+
+                // Bind popup
+                if (popupContent) {
+                    onboardingMarker.bindTooltip(popupContent, {
+                        className: 'onboarding-popup',
+                        direction: 'bottom',
+                        permanent: true,
+                        interactive: true,
+                        offset: [0, 5],
+                        opacity: 1
+                    });
+                    onboardingMarker.openTooltip();
+                }
+
+                // Center map with offset so both marker + popup are visible
+                // Offset latitude UP so the popup below the marker isn't cut off
+                const targetPos = [lat - 0.003, lon];
+
+                if (instant) {
+                    map.setView(targetPos, 15, { animate: false });
+                } else {
+                    map.flyTo(targetPos, 15, { duration: 1.5 });
+                }
+            }
+        });
+}
+
+function nextOnboardingStep() {
+    onboardingStep = 'dest';
+
+    // Convert onboarding marker into stable markerA before switching to dest
+    if (onboardingMarker) {
+        onboardingMarker.closeTooltip();
+        const latLng = onboardingMarker.getLatLng();
+        map.removeLayer(onboardingMarker);
+        onboardingMarker = null;
+
+        if (markerA) map.removeLayer(markerA);
+        markerA = L.marker(latLng, { icon: createLetterMarkerIcon('A', false) }).addTo(map);
+    }
+
+    renderAccessOnboarding('dest');
+}
+
+function finishOnboarding() {
+    isOnboarding = false;
+    const container = document.querySelector('.wizard-container');
+    container.classList.remove('map-focus-mode');
+
+    // Convert onboarding marker to stable markerB
+    if (onboardingMarker) {
+        onboardingMarker.closeTooltip();
+        const latLng = onboardingMarker.getLatLng();
+        map.removeLayer(onboardingMarker);
+        onboardingMarker = null;
+
+        if (markerB) map.removeLayer(markerB);
+        markerB = L.marker(latLng, { icon: createLetterMarkerIcon('B', false) }).addTo(map);
+    }
+
+    const overlay = document.getElementById('map-onboarding');
+    overlay.classList.add('hidden');
+
+    // Trigger route drawing immediately so it preloads without popping in later
+    if (state.origin && state.dest && state.dest !== 'Pendiente') {
+        geocodeAndDrawRoute(state.origin, state.dest);
+    }
+
+    // Jump to inventory step
+    goToWizardStep(3);
+
+    // Force map refresh to standard size, then fit route bounds to new mini layout
+    setTimeout(() => { if (map) map.invalidateSize(); }, 50);
+    setTimeout(() => { if (map) map.invalidateSize(); }, 100);
+    setTimeout(() => {
+        if (map) {
+            map.invalidateSize();
+            if (manualRouteLine && !isOnboarding) {
+                map.fitBounds(manualRouteLine.getBounds(), { padding: [20, 20], maxZoom: 16 });
+            }
+        }
+    }, 200);
+}
+
+function renderRouteSummary() {
+    // Labels
+    const oLbl = document.getElementById('sum-origin-lbl');
+    const dLbl = document.getElementById('sum-dest-lbl');
+    if (oLbl) oLbl.innerText = state.origin.split(',')[0].substring(0, 18);
+    if (dLbl) dLbl.innerText = (state.dest && state.dest !== 'Pendiente') ? state.dest.split(',')[0].substring(0, 18) : 'Pendiente';
+
+    // Property Types
+    const oTypeIcon = document.getElementById('sum-type-icon');
+    const dTypeIcon = document.getElementById('sum-type-dest-icon');
+
+    function getPropIcon(type) {
+        if (!type || type === 'Pendiente') return 'fi fi-rr-home';
+        const t = type.toLowerCase();
+        if (t.includes('piso') || t.includes('apartamento')) return 'fi fi-rr-building';
+        if (t.includes('casa') || t.includes('chalet')) return 'fi fi-rr-home';
+        if (t.includes('oficina') || t.includes('local')) return 'fi fi-rr-briefcase';
+        if (t.includes('trastero') || t.includes('garaje')) return 'fi fi-rr-garage';
+        return 'fi fi-rr-home'; // default
+    }
+
+    if (oTypeIcon) oTypeIcon.className = getPropIcon(state.accesses.originPropType);
+    if (dTypeIcon) dTypeIcon.className = getPropIcon(state.accesses.destPropType);
+
+    // Floors
+    updateFloorBadge('sum-origin-floor', 'sum-origin-floor-box', state.accesses.originFloor, 'sum-origin-elev-box', state.accesses.originElevator);
+    updateFloorBadge('sum-dest-floor', 'sum-dest-floor-box', state.accesses.destFloor, 'sum-dest-elev-box', state.accesses.destElevator);
+}
+
+function updateFloorBadge(valId, boxId, floorVal, elevBoxId, hasElevator) {
+    const valEl = document.getElementById(valId);
+    const boxEl = document.getElementById(boxId);
+    const elevBox = document.getElementById(elevBoxId);
+
+    if (valEl && boxEl) {
+        if (floorVal === 0) {
+            boxEl.classList.add('hidden');
+        } else {
+            boxEl.classList.remove('hidden');
+            valEl.innerText = floorVal + 'ª';
+        }
+    }
+
+    if (elevBox) {
+        if (floorVal === 0) {
+            elevBox.classList.add('hidden');
+        } else {
+            if (!hasElevator) {
+                elevBox.classList.add('hidden');
+                elevBox.classList.remove('no-elevator');
+            } else {
+                elevBox.classList.remove('hidden', 'no-elevator');
+            }
+        }
     }
 }
 
@@ -950,10 +1756,9 @@ function geocodeAndDrawRoute(originStr, destStr) {
                     show: false,
                     addWaypoints: false,
                     createMarker: function () { return null; },
-                    fitSelectedRoutes: true,
-                    lineOptions: {
-                        styles: [{ color: '#2c2418', opacity: 0.85, weight: 7 }]
-                    }
+                    fitSelectedRoutes: !isOnboarding,
+                    // Return empty layer — we draw our own line manually in routesfound
+                    routeLine: function () { return L.layerGroup(); }
                 }).addTo(map);
 
                 routingControl.on('routesfound', function (e) {
@@ -961,6 +1766,36 @@ function geocodeAndDrawRoute(originStr, destStr) {
                     if (!statsPill) return;
                     const routes = e.routes;
                     if (routes && routes.length > 0) {
+                        const coords = routes[0].coordinates;
+
+                        // MANUAL RENDERING: For a clean, snapped-to-road line without extensions
+                        if (manualRouteLine) map.removeLayer(manualRouteLine);
+                        manualRouteLine = L.polyline(coords, {
+                            color: '#4b453a',
+                            weight: 5,
+                            opacity: 0.85,
+                            lineCap: 'butt',
+                            lineJoin: 'round'
+                        }).addTo(map);
+
+                        // Fit map bounds to the new route
+                        if (!isOnboarding) {
+                            map.fitBounds(manualRouteLine.getBounds(), {
+                                padding: [20, 20],
+                                maxZoom: 16
+                            });
+                        }
+
+                        // Remove old markers right before placing the snapped new ones to prevent flicker
+                        if (markerA) { map.removeLayer(markerA); markerA = null; }
+                        if (markerB) { map.removeLayer(markerB); markerB = null; }
+
+                        // Snapped Markers
+                        if (coords.length > 0) {
+                            markerA = L.marker(coords[0], { icon: createLetterMarkerIcon('A', false) }).addTo(map);
+                            markerB = L.marker(coords[coords.length - 1], { icon: createLetterMarkerIcon('B', false) }).addTo(map);
+                        }
+
                         const summary = routes[0].summary;
                         const km = (summary.totalDistance / 1000).toFixed(1);
                         const totalSeconds = summary.totalTime;
@@ -980,13 +1815,10 @@ function geocodeAndDrawRoute(originStr, destStr) {
                 }, 100);
             }
 
-            if (markerA) { map.removeLayer(markerA); markerA = null; }
-            if (markerB) { map.removeLayer(markerB); markerB = null; }
-
-            markerA = L.marker(originLatLng, { icon: createLetterMarkerIcon('A') }).addTo(map);
-            markerB = L.marker(destLatLng, { icon: createLetterMarkerIcon('B') }).addTo(map);
-
-            routingControl.setWaypoints([originLatLng, destLatLng]);
+            if (routingControl) {
+                routingControl.options.fitSelectedRoutes = !isOnboarding;
+                routingControl.setWaypoints([originLatLng, destLatLng]);
+            }
         } else {
             if (statsPill) statsPill.classList.add('hidden');
         }
@@ -996,20 +1828,139 @@ function geocodeAndDrawRoute(originStr, destStr) {
     });
 }
 
+/** MAP LAB: Ultimate Aesthetic Control (V3) **/
+let mapLabState = {
+    // Surgical Colors
+    streets: '#7d5912',
+    land: '#ffffff',
+    icons: '#4b453a',
+    // Artistic Filters
+    grayscale: 1,
+    sepia: 0.6,
+    saturate: 10,
+    huerotate: 58,
+    invert: 0,
+    contrast: 3,
+    brightness: 2
+};
+
+function toggleMapLab() {
+    const panel = document.getElementById('map-lab');
+    if (panel) panel.classList.toggle('collapsed');
+}
+
+function updateMapTiles(type) {
+    if (!map) return;
+    map.eachLayer(layer => {
+        if (layer instanceof L.TileLayer) map.removeLayer(layer);
+    });
+    const url = `https://{s}.basemaps.cartocdn.com/${type}/{z}/{x}/{y}{r}.png`;
+    L.tileLayer(url).addTo(map);
+}
+
+function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    return { r, g, b };
+}
+
+function updateMapLab(param, value) {
+    mapLabState[param] = parseFloat(value);
+    const valEl = document.getElementById(`val-${param}`);
+    if (valEl) valEl.innerText = value;
+    applyMapLabFilters();
+}
+
+function updateMapLabColor(param, value) {
+    mapLabState[param] = value;
+    if (param === 'icons') {
+        document.documentElement.style.setProperty('--marker-color', value);
+    }
+    applyMapLabFilters();
+}
+
+function applyMapLabFilters() {
+    const { streets, land, icons, grayscale, sepia, saturate, huerotate, invert, contrast, brightness } = mapLabState;
+    const c1 = hexToRgb(streets);
+    const c2 = hexToRgb(land);
+
+    // Dynamic Duotone Matrix
+    const dr = c2.r - c1.r;
+    const dg = c2.g - c1.g;
+    const db = c2.b - c1.b;
+
+    const matrix = `
+        ${dr * 0.2126} ${dr * 0.7152} ${dr * 0.0722} 0 ${c1.r}
+        ${dg * 0.2126} ${dg * 0.7152} ${dg * 0.0722} 0 ${c1.g}
+        ${db * 0.2126} ${db * 0.7152} ${db * 0.0722} 0 ${c1.b}
+        0 0 0 1 0
+    `.trim().replace(/\s+/g, ' ');
+
+    const matrixEl = document.getElementById('duotone-matrix');
+    if (matrixEl) matrixEl.setAttribute('values', matrix);
+
+    // Sync Icon Color Variable
+    document.documentElement.style.setProperty('--marker-color', icons);
+
+    // Filter Chain: Artistic + Surgical
+    const filterStr = `grayscale(${grayscale}) sepia(${sepia}) saturate(${saturate}) hue-rotate(${huerotate}deg) invert(${invert}) contrast(${contrast}) brightness(${brightness}) url(#surgical-gold-filter)`;
+
+    let labStyle = document.getElementById('map-lab-dynamic-style');
+    if (!labStyle) {
+        labStyle = document.createElement('style');
+        labStyle.id = 'map-lab-dynamic-style';
+        document.head.appendChild(labStyle);
+    }
+    labStyle.innerHTML = `.leaflet-tile { filter: ${filterStr} !important; }`;
+}
+
+function copyMapConfig() {
+    const { streets, land, icons, grayscale, sepia, saturate, huerotate, invert, contrast, brightness } = mapLabState;
+
+    const config = `
+/* CONFIGURACIÓN ULTIMATE MAP LAB (V3) */
+Colores:
+  - Calles: ${streets}
+  - Suelo: ${land}
+  - Iconos: ${icons}
+
+Filtros:
+  - Grayscale: ${grayscale}
+  - Sepia: ${sepia}
+  - Saturate: ${saturate}
+  - Hue-rotate: ${huerotate}deg
+  - Invert: ${invert}
+  - Contraste: ${contrast}
+  - Brillo: ${brightness}
+
+Map Tiles: ${document.querySelector('#map-lab select').value}
+    `;
+
+    navigator.clipboard.writeText(config.trim()).then(() => {
+        const btn = document.querySelector('#map-lab .btn-primary');
+        if (btn) {
+            const oldText = btn.innerText;
+            btn.innerText = '¡Copiado! ✅';
+            setTimeout(() => btn.innerText = oldText, 2000);
+        }
+    });
+}
+
 // ===========================
 // INVENTORY CONTROLS
 // ===========================
 
 function renderInventoryControls() {
-    const step2 = document.getElementById('step-2');
-    if (!step2) return;
+    const step3Main = document.getElementById('step-3-main');
+    if (!step3Main) return;
 
     let controlsContainer = document.getElementById('inv-controls-container');
     const currentSectionId = state.currentSectionId || furnitureConfig.sections[0].id;
     const isSearching = (state.inventorySearch && state.inventorySearch.length > 0);
     const sectionName = furnitureConfig.sections.find(s => s.id === currentSectionId)?.name || '';
 
-    const roomsHtml = furnitureConfig.sections.map(section => `
+    const roomsHtml = `<div class="room-grid-indicator" id="room-grid-indicator"></div>` + furnitureConfig.sections.map(section => `
         <button class="room-sq-btn ${state.currentSectionId === section.id ? 'active' : ''}"
                 onclick="switchRoom('${section.id}')"
                 data-id="${section.id}">
@@ -1025,24 +1976,27 @@ function renderInventoryControls() {
         controlsContainer = document.createElement('div');
         controlsContainer.className = 'inv-controls-container';
         controlsContainer.id = 'inv-controls-container';
-        step2.insertBefore(controlsContainer, step2.firstChild);
+        step3Main.insertBefore(controlsContainer, step3Main.firstChild);
     }
 
     if (controlsContainer.innerHTML.trim() === '') {
         controlsContainer.innerHTML = `
-            <div class="inv-controls-row">
+            <div class="inv-controls-row ${state.isSearchActive ? 'search-active' : ''}" id="inv-controls-row">
                 <div class="room-grid" id="room-grid-container">
                     ${roomsHtml}
                 </div>
-                <div class="inv-search-bar">
-                    <span class="search-icon">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    </span>
+                <div class="inv-search-bar ${state.isSearchActive ? 'expanded' : ''}" id="inv-search-bar-wrap">
                     <input type="text" id="inv-search-input"
                            placeholder="Buscar mueble..."
                            value="${state.inventorySearch || ''}"
                            oninput="handleSearch(this.value)">
-                    <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" onclick="clearInvSearch()">×</button>
+                    <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" title="Limpiar búsqueda" onclick="clearInvSearch()">×</button>
+                    <button class="search-toggle-btn" id="search-toggle-btn" onclick="toggleInvSearch()">
+                        ${state.isSearchActive
+                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
+            }
+                    </button>
                 </div>
             </div>
             <div class="current-room-label" id="current-room-lbl">
@@ -1051,7 +2005,16 @@ function renderInventoryControls() {
         `;
     } else {
         const btnContainer = document.getElementById('room-grid-container');
-        if (btnContainer) btnContainer.innerHTML = roomsHtml;
+        if (btnContainer) {
+            const btns = btnContainer.querySelectorAll('.room-sq-btn');
+            btns.forEach(btn => {
+                if (btn.dataset.id === state.currentSectionId || (!state.currentSectionId && btn.dataset.id === furnitureConfig.sections[0].id)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
 
         const lbl = document.getElementById('current-room-lbl');
         if (lbl) {
@@ -1066,9 +2029,74 @@ function renderInventoryControls() {
             else clearBtn.classList.add('hidden');
         }
 
+        const controlsRow = document.getElementById('inv-controls-row');
+        const searchWrap = document.getElementById('inv-search-bar-wrap');
+        const searchBtn = document.getElementById('search-toggle-btn');
+        if (controlsRow && searchWrap && searchBtn) {
+            controlsRow.className = `inv-controls-row ${state.isSearchActive ? 'search-active' : ''}`;
+            searchWrap.className = `inv-search-bar ${state.isSearchActive ? 'expanded' : ''}`;
+            searchBtn.innerHTML = state.isSearchActive
+                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+        }
+
         if (currentInput && !isInputFocused && currentInput.value !== state.inventorySearch) {
             currentInput.value = state.inventorySearch || '';
         }
+    }
+
+    if (!window.roomGridObserver && controlsContainer) {
+        window.roomGridObserver = new ResizeObserver(() => {
+            requestAnimationFrame(updateRoomIndicator);
+        });
+        const grid = document.getElementById('room-grid-container');
+        if (grid) window.roomGridObserver.observe(grid);
+    }
+
+    requestAnimationFrame(updateRoomIndicator);
+}
+
+function updateRoomIndicator() {
+    const indicator = document.getElementById('room-grid-indicator');
+    const container = document.getElementById('room-grid-container');
+    const activeBtn = container ? container.querySelector('.room-sq-btn.active') : null;
+
+    if (indicator && activeBtn && container) {
+        const left = activeBtn.offsetLeft;
+        const top = activeBtn.offsetTop;
+        const width = activeBtn.offsetWidth;
+        const height = activeBtn.offsetHeight;
+
+        indicator.style.transform = `translateX(${left}px) translateY(${top}px)`;
+        indicator.style.width = `${width}px`;
+        indicator.style.height = `${height}px`;
+        indicator.style.opacity = '1';
+
+        // Auto-scroll logic if needed
+        const containerRect = container.getBoundingClientRect();
+        const activeRect = activeBtn.getBoundingClientRect();
+        if (activeRect.right > containerRect.right) {
+            container.scrollBy({ left: activeRect.right - containerRect.right + 20, behavior: 'smooth' });
+        } else if (activeRect.left < containerRect.left) {
+            container.scrollBy({ left: activeRect.left - containerRect.left - 20, behavior: 'smooth' });
+        }
+    } else if (indicator) {
+        indicator.style.opacity = '0';
+    }
+}
+
+function toggleInvSearch() {
+    state.isSearchActive = !state.isSearchActive;
+    if (!state.isSearchActive) {
+        state.inventorySearch = '';
+    }
+    renderFurnitureTabs(true);
+
+    if (state.isSearchActive) {
+        setTimeout(() => {
+            const input = document.getElementById('inv-search-input');
+            if (input) input.focus();
+        }, 50);
     }
 }
 
@@ -1136,10 +2164,11 @@ function renderFurnitureTabs(updateControls = true) {
         });
     }
 
-    const footerActions = document.querySelector('.wizard-footer-actions');
+    const step3Main = document.getElementById('step-3-main');
+    const footerActions = step3Main ? step3Main.querySelector('.wizard-footer-actions') : null;
     if (footerActions) {
         footerActions.parentNode.insertBefore(content, footerActions);
-    } else {
+    } else if (mainArea) {
         mainArea.appendChild(content);
     }
 }
@@ -1237,6 +2266,28 @@ function recalculate() {
     const countEl = document.getElementById('sum-items-count');
     if (countEl) countEl.innerText = totalItemsCount;
 
+    // Update tab badge counter (replaces the icon)
+    const tabBadge = document.getElementById('tab-inv-count');
+    const tabBtn = document.getElementById('btn-tab-summary');
+    const tabIcon = tabBtn ? tabBtn.querySelector('i') : null;
+    if (tabBadge) {
+        if (totalItemsCount > 0) {
+            tabBadge.innerText = totalItemsCount;
+            tabBadge.classList.add('visible');
+            if (tabIcon) tabIcon.style.display = 'none';
+        } else {
+            tabBadge.classList.remove('visible');
+            tabBadge.innerText = '';
+            if (tabIcon) tabIcon.style.display = '';
+        }
+    }
+
+    // Enable or disable Next button in Step 3 based on items
+    const btnToStep3Stairs = document.getElementById('btn-to-step3-stairs');
+    if (btnToStep3Stairs) {
+        btnToStep3Stairs.disabled = (totalItemsCount === 0);
+    }
+
     renderSidebarInventory();
 
     const finalPrice = state.totalBase * state.dateMultiplier;
@@ -1273,7 +2324,7 @@ function renderSidebarInventory() {
             if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
                 // Render each dimension entry individually
                 return state.itemDimensions[item.id].map((dim, dimIdx) => `
-                    <div class="mini-item">
+            <div class="mini-item">
                         <div class="mini-item-info">
                             <span>${item.name}</span>
                             <span class="mini-dim-label">${dim.label}</span>
@@ -1284,10 +2335,10 @@ function renderSidebarInventory() {
                             </button>
                         </div>
                     </div>
-                `).join('');
+            `).join('');
             } else {
                 return `
-                    <div class="mini-item">
+            <div class="mini-item">
                         <div class="mini-item-info">
                             <span>${item.name}</span>
                         </div>
@@ -1302,7 +2353,7 @@ function renderSidebarInventory() {
                             </button>
                         </div>
                     </div>
-                `;
+            `;
             }
         }).join('');
 
@@ -1323,10 +2374,17 @@ function renderSidebarInventory() {
     if (!hasItems) {
         listContainer.innerHTML = `
             <div class="empty-inv">
+                <div class="empty-inv-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </div>
                 <p>Tu inventario está vacío</p>
-                <span class="tiny-text">Añade algunos muebles para obtener tu presupuesto</span>
+                <span class="empty-inv-hint">Añade muebles para calcular tu presupuesto</span>
             </div>
-        `;
+            `;
     }
 }
 
@@ -1342,7 +2400,7 @@ function generateCalendar() {
     grid.innerHTML = '';
 
     if (headerTitle) {
-        headerTitle.innerText = `${monthNames[state.calMonth]} ${state.calYear}`;
+        headerTitle.innerText = `${monthNames[state.calMonth]} ${state.calYear} `;
     }
 
     const today = new Date();
@@ -1380,7 +2438,7 @@ function generateCalendar() {
         if (loopDate < today || loopDate < securityLimit || isBlocked) {
             div.classList.add('disabled');
             if (isBlocked) div.classList.add('full');
-            div.innerHTML = `<span class="c-date">${day}</span>${isBlocked ? '<span class="c-lbl">Completo</span>' : ''}`;
+            div.innerHTML = `<span class="c-date"> ${day}</span> ${isBlocked ? '<span class="c-lbl">Completo</span>' : ''} `;
             grid.appendChild(div);
             continue;
         }
@@ -1389,7 +2447,7 @@ function generateCalendar() {
 
         let priceMod = isWeekend ? (1 + state.weekendSurchargePercent / 100) : 1.0;
 
-        let targetDateStr = `${day} de ${monthNames[state.calMonth]}, ${state.calYear}`;
+        let targetDateStr = `${day} de ${monthNames[state.calMonth]}, ${state.calYear} `;
         if (state.date === targetDateStr) {
             div.classList.add('active');
         }
@@ -1397,8 +2455,8 @@ function generateCalendar() {
         const markupPrice = Math.round(state.totalBase * priceMod);
 
         div.innerHTML = `
-            <span class="c-date">${day}</span>
-            ${isWeekend ? '<span class="c-lbl">Sujeto a suplemento</span>' : ''}
+            <span class="c-date"> ${day}</span>
+                ${isWeekend ? '<span class="c-lbl">Sujeto a suplemento</span>' : ''}
         `;
 
         div.onclick = () => selectDate(div, day, priceMod, targetDateStr, isWeekend);
@@ -1413,7 +2471,7 @@ function generateCalendar() {
         warningEl.className = 'cal-info-text';
         grid.parentNode.appendChild(warningEl);
     }
-    warningEl.innerHTML = `Mudanzas en fin de semana o festivos llevan un suplemento del <strong>${state.weekendSurchargePercent}%</strong> sobre la tarifa base. <br><small>Nos pondremos en contacto contigo para confirmar la disponibilidad exacta.</small>`;
+    warningEl.innerHTML = `Mudanzas en fin de semana o festivos llevan un suplemento del <strong> ${state.weekendSurchargePercent}%</strong> sobre la tarifa base. <br> <small>Nos pondremos en contacto contigo para confirmar la disponibilidad exacta.</small>`;
 }
 
 function changeMonth(direction) {
@@ -1454,57 +2512,429 @@ function selectDate(element, day, priceMod, fullDateString, isWeekend) {
     state.aplica_suplemento_fin_de_semana = isWeekend;
 
     document.getElementById('sum-date').innerText = state.date;
-    document.getElementById('btn-to-step4').disabled = false;
+    document.getElementById('btn-to-step5').disabled = false;
 
     recalculate();
 }
 
 // ===========================
-// WHATSAPP SEND
+// SUBMIT LEAD & SUMMARY
 // ===========================
 
-function sendQuoteRequest() {
-    const name = document.getElementById('client-name').value;
-    const email = document.getElementById('client-email').value;
-    const phone = document.getElementById('client-phone').value;
+function calculateFinalPriceRange() {
+    let base = state.totalBase;
+    let supplements = 0;
+    let volM3 = 0;
 
-    if (!name || !phone) {
-        alert("Por favor, rellena tu nombre y Whatsapp para enviarte el presupuesto.");
-        return;
-    }
-
-    let invText = "";
+    // Estimate supplements and volume
     for (const [id, qty] of Object.entries(state.inventory)) {
         if (!qty || qty <= 0) continue;
 
-        // Find item name from config
-        let itemName = id.replace(/_/g, ' ');
-        furnitureConfig.sections.forEach(sec => {
-            sec.items.forEach(item => {
-                if (item.id === id) itemName = item.name;
-            });
-        });
+        // Mock averages if we can't find specific variants
+        let itemSupplement = 10;
+        let itemVol = 0.5;
 
-        if (hasDimensions(id) && state.itemDimensions[id]?.length > 0) {
+        if (state.itemDimensions[id] && state.itemDimensions[id].length > 0) {
             state.itemDimensions[id].forEach(dim => {
-                invText += `- 1× ${itemName} (${dim.label})\n`;
+                supplements += itemSupplement * dim.multiplier;
+                volM3 += itemVol * dim.multiplier;
             });
         } else {
-            invText += `- ${qty}× ${itemName}\n`;
+            supplements += itemSupplement * qty;
+            volM3 += itemVol * qty;
         }
     }
 
-    const companyPhone = "34600000000";
-    const intro = `Hola. Me gustaría pedir un presupuesto para mi mudanza. Estos son los detalles que he preparado:`;
-    let textInfo = `${intro}\n\n`;
-    textInfo += `*Origen:* ${state.origin}\n*Destino:* ${state.dest}\n*Tipo:* ${state.propType}\n*Fecha:* ${state.date}\n\n`;
-    textInfo += `*Inventario:*\n${invText}\n`;
-    textInfo += `Quedo a la espera de confirmación. ¡Gracias!`;
+    // Distance calculation logic (mock average 0.5 eur per km based on map stats if available soon)
+    const statsPill = document.getElementById('map-stats');
+    let kmExtra = 0;
+    if (statsPill && statsPill.innerText.includes('km')) {
+        const kmMatch = statsPill.innerText.match(/([0-9.]+)\s*km/);
+        if (kmMatch) {
+            const kms = parseFloat(kmMatch[1]);
+            if (kms > 30) {
+                kmExtra = (kms - 30) * 0.5; // Supuesto 0.50€ el km extra de > 30km
+            }
+        }
+    }
 
-    const waLink = `https://wa.me/${companyPhone}?text=${encodeURIComponent(textInfo)}`;
-    window.location.href = waLink;
+    // Stairs calculation
+    let stairTotalExtra = 0;
+    let stairItemsCount = Object.keys(state.accesses.stairItems).length;
+    // Si no hay ascensor asume que sube TODO a pulso, si hay ascensor solo lo que seleccionó el user
+    let originFloorsToClimb = state.accesses.originFloor;
+    let destFloorsToClimb = state.accesses.destFloor;
 
-    setTimeout(() => {
-        closeWizard();
-    }, 1000);
+    if (!state.accesses.originElevator) stairTotalExtra += originFloorsToClimb * stairItemsCount * 30; // 30 eur per floor per stair item
+    else stairTotalExtra += originFloorsToClimb * stairItemsCount * 15; // less if only a few big items
+
+    if (!state.accesses.destElevator) stairTotalExtra += destFloorsToClimb * stairItemsCount * 30;
+    else stairTotalExtra += destFloorsToClimb * stairItemsCount * 15;
+
+    let planTotal = base + kmExtra + stairTotalExtra;
+
+    if (state.plan === 'estandar') {
+        planTotal += supplements;
+    } else if (state.plan === 'premium') {
+        let boxesCost = Math.ceil(volM3 * 10) * 4; // Approx 10 boxes per m3, 4eur per box
+        planTotal += supplements + boxesCost;
+    } else if (state.plan === 'esencial') {
+        if (state.planVariant === 'domicilio') {
+            planTotal += 50;
+        } else {
+            planTotal *= 0.8; // Cheaper baseline
+        }
+    }
+
+    if (state.aplica_suplemento_fin_de_semana) {
+        planTotal *= (1 + state.weekendSurchargePercent / 100);
+    }
+
+    const minPrice = Math.round(planTotal * 0.9);
+    const maxPrice = Math.round(planTotal * 1.15);
+
+    return { minPrice, maxPrice };
 }
+
+function renderStep6Summary() {
+    const { minPrice, maxPrice } = calculateFinalPriceRange();
+
+    document.getElementById('final-price-range').innerText = `${minPrice}€ - ${maxPrice}€* `;
+    document.getElementById('final-sum-route').innerText = `${state.origin} → ${state.dest} `;
+    document.getElementById('final-sum-date').innerText = state.date || 'Sin decidir';
+
+    let planText = state.plan === 'esencial' ? 'Plan Esencial ' + (state.planVariant === 'domicilio' ? '(Domicilio)' : '(Pie de calle)') :
+        state.plan === 'estandar' ? 'Plan Estándar (Integral)' :
+            'Plan Premium (Llaves en mano)';
+
+    document.getElementById('final-sum-plan').innerText = planText;
+
+    const countEl = document.getElementById('sum-items-count');
+    document.getElementById('final-sum-items').innerText = countEl ? countEl.innerText + ' bultos' : '0 bultos';
+}
+
+function submitLeadForm() {
+    const name = document.getElementById('lead-name').value.trim();
+    const phone = document.getElementById('lead-phone').value.trim();
+    const notes = document.getElementById('lead-notes').value.trim();
+
+    if (!name || !phone) {
+        alert("Por favor, rellena tu nombre y teléfono.");
+        return;
+    }
+
+    // Strict phone validation (min 9 digits/spaces/pluses)
+    const phoneRegex = /^[0-9+\s-]{9,}$/;
+    if (!phoneRegex.test(phone)) {
+        alert("Por favor, introduce un número de teléfono válido de al menos 9 dígitos.");
+        return;
+    }
+
+    // Save to local DB (localStorage)
+    const leads = JSON.parse(localStorage.getItem('Presupuestos_Leads') || '[]');
+    const { minPrice, maxPrice } = calculateFinalPriceRange();
+
+    leads.push({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        name,
+        phone,
+        notes,
+        origin: state.origin,
+        dest: state.dest,
+        propType: state.propType,
+        serviceDate: state.date,
+        plan: state.plan,
+        planVariant: state.planVariant,
+        minPrice,
+        maxPrice,
+        inventory: state.inventory,
+        estado: 'nuevo'
+    });
+
+    localStorage.setItem('Presupuestos_Leads', JSON.stringify(leads));
+
+    // Transition to Thank you screen
+    document.getElementById('step-6').classList.add('hidden');
+    document.getElementById('step-6').classList.remove('active');
+
+    const thanksStep = document.getElementById('step-thanks');
+    thanksStep.classList.remove('hidden');
+    thanksStep.classList.add('active');
+
+    document.getElementById('thanks-title').innerText = `¡Gracias, ${name.split(' ')[0]} !`;
+    document.getElementById('thanks-desc').innerHTML = `Hemos recibido tu solicitud.Nuestro equipo revisará la ruta y te llamaremos en menos de 24 horas al <strong> ${phone}</strong> para darte el precio final.`;
+
+    // Hide parts of wizard not needed on success page
+    const headerDiv = document.querySelector('.wizard-header > div');
+    if (headerDiv) headerDiv.style.opacity = '0';
+
+    const progBar = document.querySelector('.wizard-progress');
+    if (progBar) progBar.style.display = 'none';
+
+    const sidebar = document.querySelector('.wizard-sidebar');
+    if (sidebar) sidebar.style.display = 'none';
+}
+
+
+/* 
+   ═══════════════════════════════════════════════════════════
+   NEW BLOG SYSTEM (EDITORIAL)
+   ═══════════════════════════════════════════════════════════ 
+*/
+(function initBlog() {
+    const grids = {
+        home: document.getElementById('blog-grid'),
+        archive: document.getElementById('blog-archive-grid')
+    };
+
+    const formatDate = (d) => new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    function renderBlog() {
+        const saved = localStorage.getItem('pompa_blog_posts');
+        if (!saved) return;
+
+        const posts = JSON.parse(saved)
+            .filter(p => p.status === 'published')
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        if (posts.length === 0) return;
+
+        if (grids.home) {
+            const featuredPost = posts[0];
+            const recentPosts = posts.slice(1, 4);
+
+            let html = '';
+            if (featuredPost) {
+                const excerpt = featuredPost.body ? featuredPost.body.replace(/<[^>]*>/g, '').substring(0, 180) + '...' : '';
+                html += `
+            <a href="article.html?id=${featuredPost.id}" class="blog-featured-article">
+                        <div class="blog-featured-img-wrap">
+                            <img src="${featuredPost.cover || ''}" alt="${featuredPost.title}" loading="lazy">
+                        </div>
+                        <div class="blog-featured-content">
+                            <span class="blog-tag">${featuredPost.tag || 'Destacado'}</span>
+                            <h3 class="blog-title">${featuredPost.title}</h3>
+                            <p class="blog-excerpt">${excerpt}</p>
+                            <div class="blog-meta">${formatDate(featuredPost.date)} · ${featuredPost.readTime || '5 min'}</div>
+                        </div>
+                    </a>
+            `;
+            }
+
+            if (recentPosts.length > 0) {
+                html += `<div class="blog-recent-grid"> `;
+                recentPosts.forEach(p => {
+                    html += `
+            <a href="article.html?id=${p.id}" class="blog-recent-card">
+                            <div class="blog-recent-img-wrap">
+                                <img src="${p.cover || ''}" alt="${p.title}" loading="lazy">
+                            </div>
+                            <span class="blog-tag">${p.tag || 'Consejos'}</span>
+                            <h3 class="blog-title">${p.title}</h3>
+                            <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
+                        </a>
+            `;
+                });
+                html += `</div> `;
+            }
+            grids.home.innerHTML = html;
+        }
+
+        if (grids.archive) {
+            let html = `<div class="blog-recent-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));"> `;
+            posts.forEach(p => {
+                html += `
+            <a href="article.html?id=${p.id}" class="blog-recent-card">
+                        <div class="blog-recent-img-wrap">
+                            <img src="${p.cover || ''}" alt="${p.title}" loading="lazy">
+                        </div>
+                        <span class="blog-tag">${p.tag || 'Consejos'}</span>
+                        <h3 class="blog-title">${p.title}</h3>
+                        <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
+                    </a>
+            `;
+            });
+            html += `</div> `;
+            grids.archive.innerHTML = html;
+        }
+    }
+
+    // Detect if we are on article.html
+    if (window.location.pathname.includes('article.html')) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+        if (id) {
+            const posts = JSON.parse(localStorage.getItem('pompa_blog_posts') || '[]');
+            const post = posts.find(p => p.id === parseInt(id));
+            if (post) {
+                const spTitle = document.getElementById('sp-title');
+                const spHero = document.getElementById('sp-hero');
+                const spTag = document.getElementById('sp-tag');
+                const spBody = document.getElementById('sp-body');
+                const spMeta = document.getElementById('sp-meta');
+
+                if (spTitle) spTitle.innerText = post.title;
+                if (spHero) spHero.src = post.cover || '';
+                if (spTag) spTag.innerText = post.tag || 'Mudanzas';
+                if (spBody) spBody.innerHTML = post.body || '';
+                if (spMeta) spMeta.innerText = `${formatDate(post.date)} · ${post.readTime || '5 min'} `;
+
+                // Populate Recommended Posts
+                const recommendedContainer = document.getElementById('recommended-posts');
+                if (recommendedContainer) {
+                    const otherPosts = posts.filter(p => p.id !== post.id && p.status === 'published')
+                        .sort((a, b) => new Date(b.date) - new Date(a.date))
+                        .slice(0, 3);
+
+                    if (otherPosts.length > 0) {
+                        let recHtml = '';
+                        otherPosts.forEach(p => {
+                            recHtml += `
+            <a href="article.html?id=${p.id}" class="blog-recent-card">
+                                    <div class="blog-recent-img-wrap">
+                                        <img src="${p.cover || ''}" alt="${p.title}" loading="lazy">
+                                    </div>
+                                    <span class="blog-tag">${p.tag || 'Consejos'}</span>
+                                    <h3 class="blog-title">${p.title}</h3>
+                                    <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
+                                </a>
+            `;
+                        });
+                        recommendedContainer.innerHTML = recHtml;
+                    } else {
+                        recommendedContainer.parentElement.style.display = 'none';
+                    }
+                }
+
+            } else {
+                window.location.href = 'index.html#blog';
+            }
+        } else {
+            window.location.href = 'index.html#blog';
+        }
+    }
+
+    window.switchPageView = function (viewId) {
+        document.querySelectorAll('.page-view').forEach(v => {
+            v.classList.toggle('active', v.id === viewId);
+            v.classList.toggle('hidden', v.id !== viewId);
+        });
+        window.scrollTo(0, 0);
+    };
+
+    renderBlog();
+
+    // Global navigation handlers
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href="#blog"]');
+        if (link) {
+            e.preventDefault();
+            switchPageView('blog-archive-view');
+        }
+
+        const logo = e.target.closest('.logo');
+        if (logo) switchPageView('home-view');
+    });
+})();
+
+/* 
+   ═══════════════════════════════════════════════════════════
+   REVIEWS CAROUSEL LOGIC
+   ═══════════════════════════════════════════════════════════ 
+*/
+let currentReviewScroll = 0;
+let reviewsAutoScrollTimer = null;
+
+function scrollReviews(direction, isManual = true) {
+    const track = document.getElementById('reviews-track');
+    const container = document.querySelector('.reviews-slider-container');
+    if (!track || !container) return;
+
+    const card = track.querySelector('.review-card');
+    if (!card) return;
+
+    const gap = 24;
+    const cardWidth = card.offsetWidth + gap;
+    const visibleWidth = container.offsetWidth;
+    const totalWidth = track.scrollWidth;
+    const maxScroll = Math.max(0, totalWidth - visibleWidth);
+
+    currentReviewScroll += direction * cardWidth;
+
+    // Loop logic
+    if (currentReviewScroll > maxScroll + 10) { // Slight buffer
+        currentReviewScroll = 0;
+    } else if (currentReviewScroll < -10) {
+        currentReviewScroll = maxScroll;
+    }
+
+    track.style.transform = `translateX(-${currentReviewScroll}px)`;
+
+    if (isManual) {
+        startReviewsAutoScroll(); // Reset timer if manually scrolled
+    }
+}
+
+function startReviewsAutoScroll() {
+    stopReviewsAutoScroll();
+    reviewsAutoScrollTimer = setInterval(() => {
+        scrollReviews(1, false);
+    }, 5000); // Change review every 5 seconds
+}
+
+function stopReviewsAutoScroll() {
+    if (reviewsAutoScrollTimer) {
+        clearInterval(reviewsAutoScrollTimer);
+    }
+}
+
+// Basic Drag to Scroll for Reviews
+(function initReviewsCarousel() {
+    const container = document.querySelector('.reviews-slider-container');
+    const track = document.getElementById('reviews-track');
+    if (!container || !track) return;
+
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
+    container.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX;
+        scrollLeft = currentReviewScroll;
+        track.style.transition = 'none';
+        container.style.cursor = 'grabbing';
+        stopReviewsAutoScroll();
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!isDown) return;
+        isDown = false;
+        track.style.transition = 'transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)';
+        container.style.cursor = 'grab';
+        startReviewsAutoScroll();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX;
+        const walk = (x - startX) * 1.2;
+        let newScroll = scrollLeft - walk;
+
+        const maxScroll = Math.max(0, track.scrollWidth - container.offsetWidth);
+        if (newScroll < -50) newScroll = -50; // Elastic feel
+        if (newScroll > maxScroll + 50) newScroll = maxScroll + 50;
+
+        currentReviewScroll = newScroll;
+        track.style.transform = `translateX(-${currentReviewScroll}px)`;
+    });
+
+    // Pause on hover
+    container.addEventListener('mouseenter', stopReviewsAutoScroll);
+    container.addEventListener('mouseleave', startReviewsAutoScroll);
+
+    // Initial start
+    startReviewsAutoScroll();
+})();

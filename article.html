@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Mudanzas La Pompa</title>
+    <meta name="description" content="Lee nuestros artículos sobre mudanzas">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="blog-blocks.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img">
+            <img src="texto-logo.png" alt="La Pompa" class="logo-text-img">
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#about">Nosotros</a></li>
+            <li><a href="index.html#services">Servicios</a></li>
+            <li><a href="index.html#blog">Blog</a></li>
+            <li><a href="index.html#contact">Contacto</a></li>
+        </ul>
+        <button class="nav-btn" onclick="window.location.href='index.html'">Pedir Presupuesto</button>
+    </nav>
+
+    <main class="blog-single-page">
+        <header class="blog-single-header">
+            <div class="blog-single-container">
+                <div class="blog-single-top">
+                    <span id="sp-tag" class="section-tag">Mudanzas</span>
+                    <h1 id="sp-title">Cargando artículo...</h1>
+                    <div id="sp-meta" class="blog-single-meta">Cargando...</div>
+                </div>
+
+                <div class="blog-single-hero">
+                    <img id="sp-hero" src="" alt="Hero Article Image">
+                </div>
+            </div>
+        </header>
+
+        <div id="sp-body" class="blog-content-body">
+            <!-- Content by JS -->
+        </div>
+
+        <div class="blog-single-container" style="margin-top: 80px; margin-bottom: 40px;">
+            <h2 style="font-family: var(--font-serif); font-size: 2.5rem; color: #1a1610; margin-bottom: 30px;">Sigue
+                leyendo</h2>
+            <div id="recommended-posts" class="blog-recent-grid"
+                style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+                <!-- Recommended posts by JS -->
+            </div>
+        </div>
+
+        <div class="blog-article-footer"
+            style="max-width: 800px; margin: 0 auto; padding: 40px 20px 80px; border-top: 1px solid var(--border-color); text-align: center;">
+            <a href="index.html#blog" class="back-btn" style="display: inline-flex;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Todos los artículos
+            </a>
+        </div>
+    </main>
+
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-logo">Mudanzas La Pompa</div>
+            <div class="footer-contact">
+                <p>La Vall d'Uixó, Castellón</p>
+                <p>hola@mudanzaslapompa.com</p>
+                <p>+34 600 000 000</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1819 @@
+﻿diff --git a/index.html b/index.html
+index 00cc3db..378d910 100644
+--- a/index.html
++++ b/index.html
+@@ -14,6 +14,8 @@
+         rel="stylesheet">
+     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+     <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
++    <link rel='stylesheet'
++        href='https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+     <link rel="stylesheet" href="style.css">
+ </head>
+ 
+@@ -30,687 +32,1238 @@
+             <li><a href="#blog">Blog</a></li>
+             <li><a href="#contact">Contacto</a></li>
+         </ul>
+-        <button class="nav-btn" onclick="openWizard()">Pedir Presupuesto</button>
++        <button class="nav-btn" onclick="goToWizardStep(2)">Pedir Presupuesto</button>
+     </nav>
+ 
+-    <header id="home" class="hero-section">
+-        <div class="hero-image-wrapper">
+-            <img src="hero-bg.jpg" alt="Imagen de cabecera Mudanzas La Pompa" class="hero-image">
+-            <div class="hero-overlay"></div>
+-            <div class="hero-content">
+-                <h1 class="hero-title"><span class="hero-title-line">Tu nueva etapa</span><span
+-                        class="hero-title-line">empieza aqu├¡.</span></h1>
+-            </div>
++    <main id="home-view" class="page-view active">
++        <header id="home" class="hero-section">
++            <div class="hero-image-wrapper">
++                <img src="hero-bg.jpg" alt="Imagen de cabecera Mudanzas La Pompa" class="hero-image">
++                <div class="hero-overlay"></div>
++                <div class="hero-content">
++                    <h1 class="hero-title"><span class="hero-title-line">Tu nueva etapa</span><span
++                            class="hero-title-line">empieza aqu├¡.</span></h1>
++                </div>
+ 
+-            <!-- HERO WIDGET (STEP 1 OF BOOKING) -->
+-            <div class="quote-widget-wrapper">
+-                <div class="quote-widget">
+-                    <div class="widget-header">
+-                        <h2>┬íHola! Empecemos con tu mudanza</h2>
+-                        <p>Dinos de d├│nde vienes y a d├│nde vas para poder ayudarte.</p>
+-                    </div>
+-
+-                    <div class="widget-grid widget-step1">
+-                        <div class="input-group">
+-                            <label>Origen</label>
+-                            <input type="text" id="route-origin" placeholder="Ej. La Vall d'Uix├│, Castell├│n"
+-                                value="La Vall d'Uix├│">
+-                        </div>
+-                        <div class="input-group">
+-                            <label>Destino</label>
+-                            <input type="text" id="route-dest" placeholder="Ej. Valencia, Espa├▒a">
+-                        </div>
+-                        <div class="input-group property-dropdown-wrapper">
+-                            <label>Tipo de Inmueble</label>
+-                            <button type="button" class="property-dropdown-trigger" id="prop-dropdown-trigger">
+-                                <span class="prop-trigger-icon" id="prop-trigger-icon">
+-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+-                                        <rect x="6" y="6" width="12" height="12" rx="2" />
+-                                    </svg>
+-                                </span>
+-                                <span id="prop-trigger-label">Piso 1 hab.</span>
+-                                <span class="prop-trigger-arrow">
+-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+-                                        <path d="M6 9l6 6 6-6" />
+-                                    </svg>
+-                                </span>
+-                            </button>
+-                            <div class="property-dropdown-panel" id="prop-dropdown-panel">
+-                                <div class="property-cards" id="property-type-cards">
+-                                    <button type="button" class="prop-card active" data-value="piso1"
+-                                        data-label="Piso 1 hab.">
+-                                        <span class="prop-icon">
+-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+-                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+-                                                stroke-linejoin="round">
+-                                                <rect x="6" y="6" width="12" height="12" rx="2" />
+-                                            </svg>
+-                                        </span>
+-                                        <span class="prop-label">1 hab.</span>
+-                                    </button>
+-                                    <button type="button" class="prop-card" data-value="piso2" data-label="Piso 2 hab.">
+-                                        <span class="prop-icon">
+-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+-                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+-                                                stroke-linejoin="round">
+-                                                <rect x="3" y="6" width="8" height="12" rx="2" />
+-                                                <rect x="13" y="6" width="8" height="12" rx="2" />
+-                                            </svg>
+-                                        </span>
+-                                        <span class="prop-label">2 hab.</span>
+-                                    </button>
+-                                    <button type="button" class="prop-card" data-value="piso3"
+-                                        data-label="Piso 3+ hab.">
+-                                        <span class="prop-icon">
+-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+-                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+-                                                stroke-linejoin="round">
+-                                                <rect x="4" y="4" width="7" height="7" rx="1.5" />
+-                                                <rect x="13" y="4" width="7" height="7" rx="1.5" />
+-                                                <rect x="4" y="13" width="7" height="7" rx="1.5" />
+-                                                <line x1="16.5" y1="14.5" x2="16.5" y2="18.5" />
+-                                                <line x1="14.5" y1="16.5" x2="18.5" y2="16.5" />
+-                                            </svg>
+-                                        </span>
+-                                        <span class="prop-label">3+ hab.</span>
+-                                    </button>
+-                                    <button type="button" class="prop-card" data-value="casa"
+-                                        data-label="Casa / Chalet">
+-                                        <span class="prop-icon">
+-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+-                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+-                                                stroke-linejoin="round">
+-                                                <path d="M12 3L2 12h3v8a1 1 0 001 1h12a1 1 0 001-1v-8h3L12 3z" />
+-                                                <rect x="9" y="14" width="6" height="7" rx="0.5" />
+-                                            </svg>
+-                                        </span>
+-                                        <span class="prop-label">Casa</span>
+-                                    </button>
+-                                    <button type="button" class="prop-card" data-value="estudio" data-label="Estudio">
+-                                        <span class="prop-icon">
+-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+-                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+-                                                stroke-linejoin="round">
+-                                                <path
+-                                                    d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
+-                                                <path d="M2 20h20" />
+-                                                <path d="M9 16l-1 4" />
+-                                                <path d="M15 16l1 4" />
+-                                            </svg>
+-                                        </span>
+-                                        <span class="prop-label">Estudio</span>
+-                                    </button>
+-                                    <button type="button" class="prop-card" data-value="oficina" data-label="Oficina">
+-                                        <span class="prop-icon">
+-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+-                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+-                                                stroke-linejoin="round">
+-                                                <rect x="5" y="3" width="14" height="18" rx="2" />
+-                                                <path d="M9 7h2" />
+-                                                <path d="M13 7h2" />
+-                                                <path d="M9 11h2" />
+-                                                <path d="M13 11h2" />
+-                                                <path d="M9 15h6v6H9z" />
+-                                            </svg>
+-                                        </span>
+-                                        <span class="prop-label">Oficina</span>
+-                                    </button>
+-                                </div>
+-                            </div>
++                <!-- HERO WIDGET (STEP 1 OF BOOKING) -->
++                <div class="quote-widget-wrapper">
++                    <div class="quote-widget">
++                        <div class="widget-header">
++                            <h2>┬íHola! Empecemos con tu mudanza</h2>
++                            <p>Dinos de d├│nde vienes y a d├│nde vas para poder ayudarte.</p>
+                         </div>
+-                        <div class="widget-action-centered">
+-                            <button class="w-submit-btn" onclick="goToWizardStep(2)">
+-                                Siguiente paso <span>ÔåÆ</span>
+-                            </button>
++
++                        <div class="widget-grid widget-step1">
++                            <div class="input-group">
++                                <label>Origen</label>
++                                <input type="text" id="route-origin" placeholder="Ej. La Vall d'Uix├│, Castell├│n"
++                                    value="La Vall d'Uix├│">
++                            </div>
++                            <div class="input-group">
++                                <label>Destino</label>
++                                <input type="text" id="route-dest" placeholder="Ej. Valencia, Espa├▒a" value="Valencia">
++                            </div>
++                            <div class="input-group property-dropdown-wrapper">
++                                <!-- Selector eliminado, movido al Wizard -->
++                            </div>
++                            <div class="widget-action-centered">
++                                <button class="w-submit-btn" onclick="goToWizardStep(2)">
++                                    Siguiente paso <span>ÔåÆ</span>
++                                </button>
++                            </div>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+-        </div>
+-    </header>
+-
+-    <!-- WIZARD OVERLAY (EMBEDDED) -->
+-    <div id="wizard-overlay" class="wizard-overlay">
+-        <div class="wizard-container">
+-            <div class="wizard-header">
+-                <div>
+-                    <h2 class="wizard-title" id="wiz-title">Cu├®ntanos, ┬┐qu├® vamos a mudar hoy?</h2>
+-                    <p class="wizard-subtitle" id="wiz-subtitle">Selecciona los muebles que quieres que cuidemos de tu
+-                        <span id="lbl-prop-type">vivienda</span>.
+-                    </p>
+-                </div>
+-                <button class="close-wiz" onclick="closeWizard()">├ù</button>
+-            </div>
++        </header>
+ 
+-            <div class="wizard-progress">
+-                <div class="prog-step completed" id="prog-1">
+-                    <span class="prog-num">1</span>
+-                    <span class="prog-label">Nuestra ruta</span>
+-                </div>
+-                <div class="prog-line completed"></div>
+-                <div class="prog-step active" id="prog-2">
+-                    <span class="prog-num">2</span>
+-                    <span class="prog-label">Tus cosas</span>
+-                </div>
+-                <div class="prog-line"></div>
+-                <div class="prog-step" id="prog-3">
+-                    <span class="prog-num">3</span>
+-                    <span class="prog-label">┬┐Cu├índo?</span>
+-                </div>
+-                <div class="prog-line"></div>
+-                <div class="prog-step" id="prog-4">
+-                    <span class="prog-num">4</span>
+-                    <span class="prog-label">Tu plan</span>
+-                </div>
+-                <div class="prog-line"></div>
+-                <div class="prog-step" id="prog-5">
+-                    <span class="prog-num">5</span>
+-                    <span class="prog-label">Tus datos</span>
+-                </div>
+-            </div>
+-
+-            <div class="wizard-body">
+-                <!-- MAIN CONTENT AREA -->
+-                <div class="wizard-main">
+-
+-                    <!-- STEP 2: INVENTORY -->
+-                    <div id="step-2" class="step-content active">
+-                        <div class="tabs-header">
+-                            <!-- Rendered dynamically by script.js -->
++        <!-- WIZARD OVERLAY (EMBEDDED) -->
++        <div id="wizard-overlay" class="wizard-overlay">
++            <div class="wizard-container">
++                <div class="wizard-top-bar">
++                    <div class="wizard-header">
++                        <div>
++                            <h2 class="wizard-title" id="wiz-title">Cu├®ntanos, ┬┐qu├® vamos a mudar hoy?</h2>
++                            <p class="wizard-subtitle" id="wiz-subtitle">Selecciona los muebles que quieres que cuidemos
++                                de
++                                tu
++                                <span id="lbl-prop-type">vivienda</span>.
++                            </p>
+                         </div>
++                    </div>
+ 
+-                        <div class="wizard-footer-actions">
+-                            <button class="btn btn-secondary" onclick="closeWizard()">Cancelar</button>
+-                            <button class="btn btn-primary" onclick="goToWizardStep(3)">Siguiente paso ÔåÆ</button>
++                    <div class="wizard-progress">
++                        <div class="prog-step completed" id="prog-1">
++                            <span class="prog-num">1</span>
++                            <span class="prog-label">Nuestra ruta</span>
++                        </div>
++                        <div class="prog-line completed"></div>
++                        <div class="prog-step active" id="prog-2">
++                            <span class="prog-num">2</span>
++                            <span class="prog-label">Accesos</span>
++                        </div>
++                        <div class="prog-line"></div>
++                        <div class="prog-step" id="prog-3">
++                            <span class="prog-num">3</span>
++                            <span class="prog-label">Tus cosas</span>
++                        </div>
++                        <div class="prog-line"></div>
++                        <div class="prog-step" id="prog-4">
++                            <span class="prog-num">4</span>
++                            <span class="prog-label">┬┐Cu├índo?</span>
++                        </div>
++                        <div class="prog-line"></div>
++                        <div class="prog-step" id="prog-5">
++                            <span class="prog-num">5</span>
++                            <span class="prog-label">Tu plan</span>
++                        </div>
++                        <div class="prog-line"></div>
++                        <div class="prog-step" id="prog-6">
++                            <span class="prog-num">6</span>
++                            <span class="prog-label">Tus datos</span>
+                         </div>
+                     </div>
++                </div>
+ 
+-                    <!-- STEP 3: CALENDAR -->
+-                    <div id="step-3" class="step-content hidden">
+-                        <div class="calendar-wrapper">
+-                            <div class="cal-header">
+-                                <button class="cal-nav">&lt;</button>
+-                                <h3>Octubre 2026</h3>
+-                                <button class="cal-nav">&gt;</button>
++                <div class="wizard-body">
++                    <!-- MAIN CONTENT AREA -->
++                    <div class="wizard-main">
++
++                        <!-- ONBOARDING OVERLAY (MAP FOCUS) -->
++                        <div id="map-onboarding" class="map-onboarding-overlay hidden">
++                            <div class="onboarding-card glass-panel" id="onboarding-card">
++                                <!-- Dynamically filled by script.js -->
+                             </div>
+-                            <div class="cal-weekdays">
+-                                <div>Lun</div>
+-                                <div>Mar</div>
+-                                <div>Mi├®</div>
+-                                <div>Jue</div>
+-                                <div>Vie</div>
+-                                <div>S├íb</div>
+-                                <div>Dom</div>
++                        </div>
++
++                        <!-- STEP 2: ACCESOS (Standard, will be skipped or refactored) -->
++                        <div id="step-2" class="step-content hidden">
++                            <div class="access-grid-container" id="access-container">
++                                <!-- Contenido generado por JS (Plantas y Ascensor) -->
+                             </div>
+-                            <div class="cal-grid" id="cal-grid">
+-                                <!-- Generated via JS -->
++
++                            <div class="wizard-footer-actions mt-4">
++                                <button class="btn btn-secondary" onclick="closeWizard()">Cancelar</button>
++                                <button class="btn btn-primary" onclick="goToWizardStep(3)">Siguiente paso ÔåÆ</button>
+                             </div>
+                         </div>
+ 
+-                        <div class="wizard-footer-actions mt-4">
+-                            <button class="btn btn-secondary" onclick="goToWizardStep(2)">ÔåÉ Atr├ís</button>
+-                            <button class="btn btn-primary" id="btn-to-step4" disabled
+-                                onclick="goToWizardStep(4)">Siguiente
+-                                paso ÔåÆ</button>
+-                        </div>
+-                    </div>
+-
+-                    <!-- STEP 4: PLAN SELECTION -->
+-                    <div id="step-4" class="step-content hidden">
+-                        <div class="plan-cards-container">
+-                            <!-- Card 1: Esencial -->
+-                            <div class="plan-card" id="plan-esencial" onclick="selectPlan('esencial')">
+-                                <h3 class="plan-title">Plan Esencial</h3>
+-                                <p class="plan-subtitle">Solo Transporte</p>
+-                                <p class="plan-desc">Recogida y entrega del mobiliario. El cliente se encarga de
+-                                    empaquetar, proteger, desmontar y volver a montar todo.</p>
+-
+-                                <div class="plan-options" onclick="event.stopPropagation()">
+-                                    <label class="plan-radio" onclick="selectPlanVariant('esencial', 'pie_calle')">
+-                                        <input type="radio" name="esencial_variant" value="pie_calle" checked>
+-                                        <span class="radio-text">De Pie de calle a Pie de calle</span>
+-                                    </label>
+-                                    <label class="plan-radio" onclick="selectPlanVariant('esencial', 'domicilio')">
+-                                        <input type="radio" name="esencial_variant" value="domicilio">
+-                                        <span class="radio-text">De Domicilio a Domicilio</span>
+-                                    </label>
++                        <!-- STEP 3: INVENTORY -->
++                        <div id="step-3" class="step-content hidden">
++                            <!-- Principal: Selecci├│n de muebles -->
++                            <div id="step-3-main">
++                                <div class="tabs-header">
++                                    <!-- Rendered dynamically by script.js -->
+                                 </div>
+-                            </div>
+ 
+-                            <!-- Card 2: Est├índar -->
+-                            <div class="plan-card" id="plan-estandar" onclick="selectPlan('estandar')">
+-                                <div class="plan-badge">El m├ís elegido</div>
+-                                <h3 class="plan-title">Plan Est├índar</h3>
+-                                <p class="plan-subtitle">Mudanza Integral</p>
+-                                <p class="plan-desc">Traslado completo con protecci├│n del mobiliario. Nuestro equipo se
+-                                    encarga del montaje y desmontaje de tus muebles en origen y destino.</p>
++                                <div class="wizard-footer-actions">
++                                    <button class="btn btn-secondary" onclick="goToWizardStep(2)">ÔåÉ Atr├ís</button>
++                                    <button class="btn btn-primary" id="btn-to-step3-stairs" disabled
++                                        onclick="showInventoryStairsView()">Siguiente paso
++                                        ÔåÆ</button>
++                                </div>
+                             </div>
+ 
+-                            <!-- Card 3: Premium -->
+-                            <div class="plan-card" id="plan-premium" onclick="selectPlan('premium')">
+-                                <h3 class="plan-title">Plan Premium</h3>
+-                                <p class="plan-subtitle">Llaves en mano</p>
+-                                <p class="plan-desc">Nos encargamos absolutamente de todo. Incluye embalaje completo de
+-                                    enseres personales en cajas de alta calidad, protecci├│n integral, montaje,
+-                                    desmontaje y transporte.</p>
++                            <!-- Secundaria: Selecci├│n de voluminosos para escaleras -->
++                            <div id="step-3-stairs" class="hidden">
++                                <div id="inventory-stairs-container">
++                                    <!-- Rendered dynamically by script.js -->
++                                </div>
++                                <div class="wizard-footer-actions mt-4">
++                                    <button class="btn btn-secondary" onclick="hideInventoryStairsView()">ÔåÉ Volver a mis
++                                        muebles</button>
++                                    <button class="btn btn-primary" id="btn-to-step4" disabled
++                                        onclick="goToWizardStep(4)">Siguiente paso
++                                        ÔåÆ</button>
++                                </div>
+                             </div>
+                         </div>
+ 
+-                        <div class="wizard-footer-actions mt-4 plan-footer-actions">
+-                            <button class="btn btn-secondary" onclick="goToWizardStep(3)">ÔåÉ Atr├ís</button>
+-                            <button class="btn btn-primary btn-large" id="btn-to-step5" disabled
+-                                onclick="goToWizardStep(5)">Ver Presupuesto Estimado</button>
++                        <!-- STEP 4: CALENDAR -->
++                        <div id="step-4" class="step-content hidden">
++                            <div class="calendar-wrapper">
++                                <div class="cal-header">
++                                    <button class="cal-nav">&lt;</button>
++                                    <h3>Octubre 2026</h3>
++                                    <button class="cal-nav">&gt;</button>
++                                </div>
++                                <div class="cal-weekdays">
++                                    <div>Lun</div>
++                                    <div>Mar</div>
++                                    <div>Mi├®</div>
++                                    <div>Jue</div>
++                                    <div>Vie</div>
++                                    <div>S├íb</div>
++                                    <div>Dom</div>
++                                </div>
++                                <div class="cal-grid" id="cal-grid">
++                                    <!-- Generated via JS -->
++                                </div>
++                            </div>
++
++                            <div class="wizard-footer-actions mt-4">
++                                <button class="btn btn-secondary" onclick="goToWizardStep(3)">ÔåÉ Atr├ís</button>
++                                <button class="btn btn-primary" id="btn-to-step5" disabled
++                                    onclick="goToWizardStep(5)">Siguiente
++                                    paso ÔåÆ</button>
++                            </div>
+                         </div>
+-                    </div>
+ 
+-                    <!-- STEP 5: CONTACT -->
+-                    <div id="step-5" class="step-content hidden">
+-                        <div class="contact-form-wiz">
+-                            <label>Nombre Completo</label>
+-                            <input type="text" id="client-name" placeholder="Ej. Mar├¡a Garc├¡a" class="form-input">
++                        <!-- STEP 5: PLAN SELECTION -->
++                        <div id="step-5" class="step-content hidden">
++                            <div class="plan-cards-container">
++                                <!-- Card 1: Esencial -->
++                                <div class="plan-card" id="plan-esencial" onclick="selectPlan('esencial')">
++                                    <h3 class="plan-title">Plan Esencial</h3>
++                                    <p class="plan-subtitle">Solo Transporte</p>
++                                    <p class="plan-desc">Recogida y entrega del mobiliario. El cliente se encarga de
++                                        empaquetar, proteger, desmontar y volver a montar todo.</p>
+ 
+-                            <label>Email</label>
+-                            <input type="email" id="client-email" placeholder="maria@ejemplo.com" class="form-input">
++                                    <div class="plan-options" onclick="event.stopPropagation()">
++                                        <label class="plan-radio" onclick="selectPlanVariant('esencial', 'pie_calle')">
++                                            <input type="radio" name="esencial_variant" value="pie_calle" checked>
++                                            <span class="radio-text">De Pie de calle a Pie de calle</span>
++                                        </label>
++                                        <label class="plan-radio" onclick="selectPlanVariant('esencial', 'domicilio')">
++                                            <input type="radio" name="esencial_variant" value="domicilio">
++                                            <span class="radio-text">De Domicilio a Domicilio</span>
++                                        </label>
++                                    </div>
++                                </div>
+ 
+-                            <label>Tel├®fono (WhatsApp)</label>
+-                            <input type="tel" id="client-phone" placeholder="+34 600..." class="form-input">
++                                <!-- Card 2: Est├índar -->
++                                <div class="plan-card" id="plan-estandar" onclick="selectPlan('estandar')">
++                                    <div class="plan-badge">El m├ís elegido</div>
++                                    <h3 class="plan-title">Plan Est├índar</h3>
++                                    <p class="plan-subtitle">Mudanza Integral</p>
++                                    <p class="plan-desc">Traslado completo con protecci├│n del mobiliario. Nuestro equipo
++                                        se
++                                        encarga del montaje y desmontaje de tus muebles en origen y destino.</p>
++                                </div>
+ 
+-                            <p class="terms-text mt-4">Al enviar, aceptas que procesemos tus datos para enviarte la
+-                                propuesta
+-                                formal sin compromiso.</p>
++                                <!-- Card 3: Premium -->
++                                <div class="plan-card" id="plan-premium" onclick="selectPlan('premium')">
++                                    <h3 class="plan-title">Plan Premium</h3>
++                                    <p class="plan-subtitle">Llaves en mano</p>
++                                    <p class="plan-desc">Nos encargamos absolutamente de todo. Incluye embalaje completo
++                                        de
++                                        enseres personales en cajas de alta calidad, protecci├│n integral, montaje,
++                                        desmontaje y transporte.</p>
++                                </div>
++                            </div>
+ 
+-                            <div class="wizard-footer-actions mt-4">
++                            <div class="wizard-footer-actions mt-4 plan-footer-actions">
+                                 <button class="btn btn-secondary" onclick="goToWizardStep(4)">ÔåÉ Atr├ís</button>
+-                                <button class="btn btn-primary" onclick="sendQuoteRequest()">Pedir por WhatsApp</button>
++                                <button class="btn btn-primary btn-large" id="btn-to-step6" disabled
++                                    onclick="goToWizardStep(6)">Ver Presupuesto Estimado</button>
+                             </div>
+                         </div>
+-                    </div>
+ 
+-                </div>
++                        <!-- STEP 6: CONTACT & SUMMARY -->
++                        <div id="step-6" class="step-content hidden">
++                            <div class="summary-contact-layout">
++                                <!-- Izquierda: Resumen -->
++                                <div class="summary-final-block">
++                                    <h3 class="summary-final-title">Tu Presupuesto Estimado</h3>
++                                    <div class="price-range-box">
++                                        <span class="price-label">Estimaci├│n</span>
++                                        <div class="price-value" id="final-price-range">-- Ôé¼ - -- Ôé¼*</div>
++                                        <p class="price-disclaimer">*Este precio es una estimaci├│n basada en los datos
++                                            introducidos. El precio final se cerrar├í por tel├®fono.</p>
++                                    </div>
++
++                                    <div class="summary-details-list">
++                                        <div class="sum-row-item">
++                                            <span class="sum-icon">­ƒôì</span>
++                                            <div>
++                                                <strong>Ruta:</strong> <span id="final-sum-route">Pendiente</span>
++                                            </div>
++                                        </div>
++                                        <div class="sum-row-item">
++                                            <span class="sum-icon">­ƒôà</span>
++                                            <div>
++                                                <strong>Fecha:</strong> <span id="final-sum-date">Sin decidir</span>
++                                            </div>
++                                        </div>
++                                        <div class="sum-row-item">
++                                            <span class="sum-icon">­ƒôª</span>
++                                            <div>
++                                                <strong>Plan:</strong> <span id="final-sum-plan">Pendiente</span>
++                                            </div>
++                                        </div>
++                                        <div class="sum-row-item">
++                                            <span class="sum-icon">­ƒøï´©Å</span>
++                                            <div>
++                                                <strong>Volumen:</strong> <span id="final-sum-items">0 bultos</span>
++                                            </div>
++                                        </div>
++                                    </div>
++                                </div>
+ 
+-                <!-- SIDEBAR: SUMMARY & MAP -->
+-                <div class="wizard-sidebar">
+-                    <div class="sidebar-frame">
++                                <!-- Derecha: Formulario -->
++                                <div class="contact-lead-block">
++                                    <h3>┬íYa casi est├í!</h3>
++                                    <p>D├®janos tus datos y te llamamos para confirmar los detalles y bloquear tu fecha.
++                                    </p>
+ 
+-                        <div class="map-wrapper">
+-                            <div id="map">
+-                                <!-- Leaflet real map container -->
+-                            </div>
+-                            <div id="map-stats" class="map-stats-capsule hidden">
+-                                <!-- Filled by JS: 70 km ÔÇó 1h 40min -->
++                                    <div class="form-grid-col">
++                                        <div class="input-group">
++                                            <label>Nombre Completo *</label>
++                                            <input type="text" id="lead-name" placeholder="Ej. Mar├¡a Garc├¡a" required
++                                                autocomplete="name">
++                                        </div>
++                                        <div class="input-group">
++                                            <label>Tel├®fono *</label>
++                                            <input type="tel" id="lead-phone" placeholder="+34 600..." required
++                                                autocomplete="tel">
++                                        </div>
++                                        <div class="input-group">
++                                            <label>Observaciones / Dudas (Opcional)</label>
++                                            <textarea id="lead-notes" class="special-textarea" rows="3"
++                                                placeholder="┬┐Tienes alg├║n mueble especial, escaleras estrechas, etc.?"></textarea>
++                                        </div>
++                                    </div>
++
++                                    <button class="btn btn-primary btn-submit-lead mt-4"
++                                        onclick="submitLeadForm()">Solicitar llamada y confirmar presupuesto</button>
++
++                                    <div class="wizard-footer-actions mt-4"
++                                        style="border-top: none; justify-content: flex-start; padding-top:0;">
++                                        <button class="btn btn-secondary" onclick="goToWizardStep(5)"
++                                            style="padding: 10px 20px; font-size: 0.75rem;">ÔåÉ Atr├ís</button>
++                                    </div>
++                                </div>
+                             </div>
+                         </div>
+ 
+-                        <div class="summary-accordions">
+-                            <!-- Trajectory Accordion -->
+-                            <div class="sum-accordion">
+-                                <button class="acc-header" onclick="toggleSumAccordion('acc-trajectory')">
+-                                    <span class="acc-title">Ubicaci├│n del Trayecto</span>
+-                                    <span class="acc-icon">Ôû╝</span>
+-                                </button>
+-                                <div class="acc-content" id="acc-trajectory">
+-                                    <div class="acc-subgroup">
+-                                        <div class="acc-sub-title">Origen / Recogida</div>
+-                                        <div class="sum-row">
+-                                            <span class="sum-label">Direcci├│n:</span>
+-                                            <span class="sum-val" id="sum-origin-lbl">Pendiente</span>
++                        <!-- PANTALLA DE AGRADECIMIENTO -->
++                        <div id="step-thanks" class="step-content hidden text-center"
++                            style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
++                            <div class="thanks-icon"
++                                style="font-size: 4rem; color: var(--text-primary); margin-bottom: 16px;">Ô£ô</div>
++                            <h2 id="thanks-title" style="margin-bottom: 12px;">┬íGracias!</h2>
++                            <p id="thanks-desc" class="subtitle mt-2">Hemos recibido tu solicitud. Nuestro equipo
++                                revisar├í
++                                la ruta y te llamaremos en menos de 24 horas para darte el precio final.</p>
++                            <button class="btn btn-secondary mt-4" onclick="closeWizard()">Cerrar y volver a la
++                                web</button>
++                        </div>
++
++                    </div>
++
++                    <!-- SIDEBAR: SUMMARY & MAP -->
++                    <div class="wizard-sidebar">
++                        <!-- SIDEBAR TABS HEADER -->
++                        <div class="sidebar-tabs">
++                            <button class="sidebar-tab-btn active" onclick="switchSidebarTab('tab-map')"
++                                id="btn-tab-map">
++                                <i class="fi fi-rr-home-location"></i>
++                                Ruta
++                            </button>
++                            <button class="sidebar-tab-btn" onclick="switchSidebarTab('tab-summary')"
++                                id="btn-tab-summary">
++                                <i class="fi fi-rr-box"></i>
++                                Resumen
++                            </button>
++                        </div>
++
++                        <div class="sidebar-frame">
++
++                            <!-- TAB: MAP -->
++                            <div id="tab-map" class="sidebar-tab-content active">
++                                <div class="map-wrapper">
++                                    <div id="map">
++                                        <!-- Leaflet real map container -->
++                                    </div>
++
++                                    <!-- MAP LAB: Aesthetic Controls -->
++                                    <div id="map-lab" class="map-lab-panel collapsed">
++                                        <div class="map-lab-header">
++                                            <span>Map Lab ­ƒº¬</span>
++                                            <button class="map-lab-toggle" onclick="toggleMapLab()">
++                                                <i class="fi fi-rr-settings-sliders"></i>
++                                            </button>
+                                         </div>
+-                                        <div class="sum-row">
+-                                            <span class="sum-label">Vivienda:</span>
+-                                            <span class="sum-val" id="sum-type">Piso</span>
++                                        <div class="map-lab-body">
++                                            <div class="lab-section-title">Colores Base</div>
++                                            <div class="lab-row">
++                                                <div class="lab-group flex-1">
++                                                    <label>Calles (Lineas)</label>
++                                                    <input type="color" value="#7d5912"
++                                                        oninput="updateMapLabColor('streets', this.value)">
++                                                </div>
++                                                <div class="lab-group flex-1">
++                                                    <label>Suelo (Fondo)</label>
++                                                    <input type="color" value="#ffffff"
++                                                        oninput="updateMapLabColor('land', this.value)">
++                                                </div>
++                                            </div>
++
++                                            <div class="lab-section-title">Iconos & UI</div>
++                                            <div class="lab-group">
++                                                <label>Marcadores A/B</label>
++                                                <input type="color" value="#4b453a"
++                                                    oninput="updateMapLabColor('icons', this.value)">
++                                            </div>
++
++                                            <div class="lab-section-title">Ajustes Art├¡sticos</div>
++                                            <div class="lab-row">
++                                                <div class="lab-group flex-1">
++                                                    <label>Grayscale <span id="val-grayscale">1</span></label>
++                                                    <input type="range" min="0" max="1" step="0.1" value="1"
++                                                        oninput="updateMapLab('grayscale', this.value)">
++                                                </div>
++                                                <div class="lab-group flex-1">
++                                                    <label>Saturate <span id="val-saturate">10</span></label>
++                                                    <input type="range" min="0" max="10" step="0.5" value="10"
++                                                        oninput="updateMapLab('saturate', this.value)">
++                                                </div>
++                                            </div>
++                                            <div class="lab-row">
++                                                <div class="lab-group flex-1">
++                                                    <label>Sepia <span id="val-sepia">0.6</span></label>
++                                                    <input type="range" min="0" max="1" step="0.1" value="0.6"
++                                                        oninput="updateMapLab('sepia', this.value)">
++                                                </div>
++                                                <div class="lab-group flex-1">
++                                                    <label>Hue-rotate <span id="val-huerotate">58</span>deg</label>
++                                                    <input type="range" min="-180" max="180" step="1" value="58"
++                                                        oninput="updateMapLab('huerotate', this.value)">
++                                                </div>
++                                            </div>
++                                            <div class="lab-group">
++                                                <label>Invert <span id="val-invert">0</span></label>
++                                                <input type="range" min="0" max="1" step="0.1" value="0"
++                                                    oninput="updateMapLab('invert', this.value)">
++                                            </div>
++
++                                            <div class="lab-section-title">Luminosidad</div>
++                                            <div class="lab-row">
++                                                <div class="lab-group flex-1">
++                                                    <label>Contraste <span id="val-contrast">3</span></label>
++                                                    <input type="range" min="0.5" max="5" step="0.1" value="3"
++                                                        oninput="updateMapLab('contrast', this.value)">
++                                                </div>
++                                                <div class="lab-group flex-1">
++                                                    <label>Brillo <span id="val-brightness">2</span></label>
++                                                    <input type="range" min="0.5" max="5" step="0.1" value="2"
++                                                        oninput="updateMapLab('brightness', this.value)">
++                                                </div>
++                                            </div>
++
++                                            <div class="lab-group">
++                                                <label>Etiquetas</label>
++                                                <select onchange="updateMapTiles(this.value)">
++                                                    <option value="light_nolabels" selected>Sin Etiquetas</option>
++                                                    <option value="light_all">Con Etiquetas</option>
++                                                </select>
++                                            </div>
++                                            <button class="btn btn-primary btn-sm w-full mt-2"
++                                                onclick="copyMapConfig()">
++                                                Copiar Configuraci├│n
++                                            </button>
+                                         </div>
+                                     </div>
+-                                    <div class="acc-subgroup mt-2">
+-                                        <div class="acc-sub-title">Destino / Entrega</div>
+-                                        <div class="sum-row">
+-                                            <span class="sum-label">Direcci├│n:</span>
+-                                            <span class="sum-val" id="sum-dest-lbl">Pendiente</span>
++
++                                    <div id="map-stats" class="map-stats-capsule hidden">
++                                        <!-- Filled by JS: 70 km ÔÇó 1h 40min -->
++                                    </div>
++                                </div>
++
++                                <!-- Visual Route Flow (Horizontal) -->
++                                <div class="route-visual-flow mt-4">
++                                    <div class="route-point">
++                                        <div class="point-info">
++                                            <div class="point-addr" id="sum-origin-lbl">Pendiente</div>
++                                            <div class="point-details">
++                                                <span class="sum-prop-icon" id="sum-type-box">
++                                                    <i id="sum-type-icon" class="fi fi-rr-home"></i>
++                                                </span>
++                                                <span class="point-floor-badge" id="sum-origin-floor-box">
++                                                    <i class="fi fi-rr-stairs"></i>
++                                                    <span id="sum-origin-floor">0</span>
++                                                </span>
++                                                <span class="point-elevator-badge" id="sum-origin-elev-box">
++                                                    <i id="sum-origin-elev-icon" class="fi fi-rr-elevator"></i>
++                                                </span>
++                                            </div>
+                                         </div>
+-                                        <div class="sum-row">
+-                                            <span class="sum-label">Vivienda:</span>
+-                                            <span class="sum-val" id="sum-type-dest">Piso</span>
++                                    </div>
++
++                                    <div class="route-connector">
++                                        <i class="fi fi-rr-arrow-small-right"></i>
++                                    </div>
++
++                                    <div class="route-point">
++                                        <div class="point-info">
++                                            <div class="point-addr" id="sum-dest-lbl">Pendiente</div>
++                                            <div class="point-details">
++                                                <span class="sum-prop-icon" id="sum-type-dest-box">
++                                                    <i id="sum-type-dest-icon" class="fi fi-rr-home"></i>
++                                                </span>
++                                                <span class="point-floor-badge" id="sum-dest-floor-box">
++                                                    <i class="fi fi-rr-stairs"></i>
++                                                    <span id="sum-dest-floor">0</span>
++                                                </span>
++                                                <span class="point-elevator-badge" id="sum-dest-elev-box">
++                                                    <i id="sum-dest-elev-icon" class="fi fi-rr-elevator"></i>
++                                                </span>
++                                            </div>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+ 
+-                            <!-- Inventory Accordion -->
+-                            <div class="sum-accordion">
+-                                <button class="acc-header" onclick="toggleSumAccordion('acc-inventory')">
+-                                    <span class="acc-title">Tus muebles (<span id="sum-items-count">0</span>)</span>
+-                                    <span class="acc-icon">Ôû╝</span>
+-                                </button>
+-                                <div class="acc-content" id="acc-inventory">
+-                                    <div id="sidebar-inventory-list">
+-                                        <!-- Dynamic room list with items -->
+-                                        <p class="empty-inv">No hay art├¡culos a├▒adidos</p>
++                            <!-- TAB: SUMMARY -->
++                            <div id="tab-summary" class="sidebar-tab-content hidden">
++                                <div class="summary-accordions">
++                                    <!-- Inventory Accordion -->
++                                    <div class="sum-accordion">
++                                        <button class="acc-header" onclick="toggleSumAccordion('acc-inventory')">
++                                            <span class="acc-title">Tus muebles (<span
++                                                    id="sum-items-count">0</span>)</span>
++                                            <span class="acc-icon">Ôû╝</span>
++                                        </button>
++                                        <div class="acc-content" id="acc-inventory">
++                                            <div id="sidebar-inventory-list">
++                                                <!-- Dynamic room list with items -->
++                                                <p class="empty-inv">No hay art├¡culos a├▒adidos</p>
++                                            </div>
++                                        </div>
++                                    </div>
++
++                                    <!-- Date Row (Static) -->
++                                    <div class="sum-row mt-4">
++                                        <span class="sum-label">Fecha del servicio:</span>
++                                        <span class="sum-val" id="sum-date">Sin elegir</span>
+                                     </div>
+                                 </div>
+                             </div>
+ 
+-                            <!-- Date Row (Static) -->
+-                            <div class="sum-row mt-4">
+-                                <span class="sum-label">Fecha del servicio:</span>
+-                                <span class="sum-val" id="sum-date">Sin elegir</span>
+-                            </div>
+                         </div>
+-
+                     </div>
+                 </div>
+             </div>
+         </div>
+-    </div>
+-
+-    <!-- MAIN SECTIONS -->
+-    <section id="about" class="about-section">
+-        <div class="about-grid">
+-            <div class="about-img-1">
+-                <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+-                    alt="Cajas de mudanza ordenadas">
+-            </div>
+-            <div class="about-content">
+-                <div class="section-tag">SOBRE NOSOTROS</div>
+-                <h2>Mudanzas en la Comunidad Valenciana: Traslados a tu medida</h2>
+-                <p>Desde nuestra sede en La Vall d'Uix├│, prestamos un servicio impecable tanto para particulares como
+-                    para empresas. Nuestro equipo coordina y ejecuta mudanzas y traslados en
+-                    Castell├│n, Valencia y Alicante, as├¡ como en el ├ímbito nacional e internacional.</p>
+-                <p>Te asesoramos para planificar tu traslado de la forma m├ís ├ígil y profesional, configurando
+-                    presupuestos flexibles y a medida que garantizan el m├íximo cuidado de tus pertenencias en cada
+-                    etapa del camino.</p>
+-            </div>
+-            <div class="about-img-2">
+-                <img src="https://images.unsplash.com/photo-1524813686514-a57563d77965?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+-                    alt="Muebles protegidos">
+-            </div>
+-        </div>
+-    </section>
+-
+-    <section id="services" class="specialized-services-section">
+-        <div class="services-accordion-layout">
+-            <div class="services-accordion-left">
+-                <div class="section-center-tag" style="text-align:left">SERVICIOS ESPECIALIZADOS</div>
+-                <h2>Trabajos que<br>realizamos</h2>
+-                <p class="services-accordion-intro">Soluciones integrales de mudanza adaptadas a cada necesidad, con la
+-                    calidad y el cuidado que nos caracterizan.</p>
+-                <a href="#contact" class="services-cta-btn">Pedir presupuesto <span>ÔåÆ</span></a>
++
++        <section id="about" class="about-section">
++            <div class="about-grid">
++                <div class="about-img-1">
++                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
++                        alt="Cajas de mudanza ordenadas">
++                </div>
++                <div class="about-content">
++                    <div class="section-tag">SOBRE NOSOTROS</div>
++                    <h2>Mudanzas en la Comunidad Valenciana: Traslados a tu medida</h2>
++                    <p>Desde nuestra sede en La Vall d'Uix├│, prestamos un servicio impecable tanto para particulares
++                        como
++                        para empresas. Nuestro equipo coordina y ejecuta mudanzas y traslados en
++                        Castell├│n, Valencia y Alicante, as├¡ como en el ├ímbito nacional e internacional.</p>
++                    <p>Te asesoramos para planificar tu traslado de la forma m├ís ├ígil y profesional, configurando
++                        presupuestos flexibles y a medida que garantizan el m├íximo cuidado de tus pertenencias en cada
++                        etapa del camino.</p>
++                </div>
++                <div class="about-img-2">
++                    <img src="https://images.unsplash.com/photo-1524813686514-a57563d77965?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
++                        alt="Muebles protegidos">
++                </div>
+             </div>
+-            <div class="services-accordion-right">
+-                <div class="srv-accordion">
+-                    <div class="srv-accordion-item active" onclick="toggleServiceAccordion(this)">
+-                        <div class="srv-acc-header">
+-                            <div class="srv-acc-left">
+-                                <span class="srv-acc-num">01</span>
+-                                <h3>Mudanzas Residenciales</h3>
+-                            </div>
+-                            <div class="srv-acc-icon-wrap">
+-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+-                                    <line x1="12" y1="5" x2="12" y2="19" />
+-                                    <line x1="5" y1="12" x2="19" y2="12" />
+-                                </svg>
+-                            </div>
+-                        </div>
+-                        <div class="srv-acc-body">
+-                            <div class="srv-acc-body-inner">
+-                                <div class="srv-acc-content">
+-                                    <p>Traslados de hogar a medida en Castell├│n, Valencia y Alicante. Tratamos tus
+-                                        muebles y enseres personales con la m├íxima delicadeza, garantizando un cambio de
+-                                        vivienda ├ígil, seguro y sin interrupciones.</p>
+-                                    <ul class="srv-acc-features">
+-                                        <li>Embalaje incluido</li>
+-                                        <li>Seguro de transporte</li>
+-                                        <li>Desmontaje y montaje</li>
+-                                    </ul>
++        </section>
++
++        <section id="services" class="specialized-services-section">
++            <div class="services-accordion-layout">
++                <div class="services-accordion-left">
++                    <div class="section-center-tag" style="text-align:left">SERVICIOS ESPECIALIZADOS</div>
++                    <h2>Trabajos que<br>realizamos</h2>
++                    <p class="services-accordion-intro">Soluciones integrales de mudanza adaptadas a cada necesidad, con
++                        la
++                        calidad y el cuidado que nos caracterizan.</p>
++                    <a href="#contact" class="services-cta-btn">Pedir presupuesto <span>ÔåÆ</span></a>
++                </div>
++                <div class="services-accordion-right">
++                    <div class="srv-accordion">
++                        <div class="srv-accordion-item active" onclick="toggleServiceAccordion(this)">
++                            <div class="srv-acc-header">
++                                <div class="srv-acc-left">
++                                    <span class="srv-acc-num">01</span>
++                                    <h3>Mudanzas Residenciales</h3>
+                                 </div>
+-                                <div class="srv-acc-visual">
+-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+-                                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+-                                        <polyline points="9 22 9 12 15 12 15 22" />
++                                <div class="srv-acc-icon-wrap">
++                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                                        <line x1="12" y1="5" x2="12" y2="19" />
++                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                     </svg>
+                                 </div>
+                             </div>
+-                        </div>
+-                    </div>
+-                    <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
+-                        <div class="srv-acc-header">
+-                            <div class="srv-acc-left">
+-                                <span class="srv-acc-num">02</span>
+-                                <h3>Traslados para Empresas</h3>
+-                            </div>
+-                            <div class="srv-acc-icon-wrap">
+-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+-                                    <line x1="12" y1="5" x2="12" y2="19" />
+-                                    <line x1="5" y1="12" x2="19" y2="12" />
+-                                </svg>
++                            <div class="srv-acc-body">
++                                <div class="srv-acc-body-inner">
++                                    <div class="srv-acc-content">
++                                        <p>Traslados de hogar a medida. Tratamos tus muebles con la m├íxima delicadeza,
++                                            garantizando un cambio ├ígil y seguro.</p>
++                                        <ul class="srv-acc-features">
++                                            <li>Embalaje incluido</li>
++                                            <li>Seguro de transporte</li>
++                                            <li>Desmontaje y montaje</li>
++                                        </ul>
++                                    </div>
++                                    <div class="srv-acc-visual">
++                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
++                                            stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
++                                            stroke-linejoin="round">
++                                            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
++                                            <polyline points="9 22 9 12 15 12 15 22" />
++                                        </svg>
++                                    </div>
++                                </div>
+                             </div>
+                         </div>
+-                        <div class="srv-acc-body">
+-                            <div class="srv-acc-body-inner">
+-                                <div class="srv-acc-content">
+-                                    <p>Soluciones log├¡sticas para oficinas y locales comerciales. Minimizamos el tiempo
+-                                        de inactividad de tu negocio con una planificaci├│n exhaustiva, horarios
+-                                        flexibles y un transporte de equipos altamente seguro.</p>
+-                                    <ul class="srv-acc-features">
+-                                        <li>Horarios flexibles</li>
+-                                        <li>M├¡nima interrupci├│n</li>
+-                                        <li>Equipos especializados</li>
+-                                    </ul>
++                        <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
++                            <div class="srv-acc-header">
++                                <div class="srv-acc-left">
++                                    <span class="srv-acc-num">02</span>
++                                    <h3>Traslados para Empresas</h3>
+                                 </div>
+-                                <div class="srv-acc-visual">
+-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+-                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+-                                        <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
++                                <div class="srv-acc-icon-wrap">
++                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                                        <line x1="12" y1="5" x2="12" y2="19" />
++                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                     </svg>
+                                 </div>
+                             </div>
+-                        </div>
+-                    </div>
+-                    <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
+-                        <div class="srv-acc-header">
+-                            <div class="srv-acc-left">
+-                                <span class="srv-acc-num">03</span>
+-                                <h3>Embalaje y Montaje Premium</h3>
+-                            </div>
+-                            <div class="srv-acc-icon-wrap">
+-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+-                                    <line x1="12" y1="5" x2="12" y2="19" />
+-                                    <line x1="5" y1="12" x2="19" y2="12" />
+-                                </svg>
++                            <div class="srv-acc-body">
++                                <div class="srv-acc-body-inner">
++                                    <div class="srv-acc-content">
++                                        <p>Soluciones log├¡sticas para oficinas. Minimizamos el tiempo de inactividad con
++                                            una
++                                            planificaci├│n exhaustiva.</p>
++                                        <ul class="srv-acc-features">
++                                            <li>Horarios flexibles</li>
++                                            <li>M├¡nima interrupci├│n</li>
++                                            <li>Equipos especializados</li>
++                                        </ul>
++                                    </div>
++                                    <div class="srv-acc-visual">
++                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
++                                            stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
++                                            stroke-linejoin="round">
++                                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
++                                            <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
++                                        </svg>
++                                    </div>
++                                </div>
+                             </div>
+                         </div>
+-                        <div class="srv-acc-body">
+-                            <div class="srv-acc-body-inner">
+-                                <div class="srv-acc-content">
+-                                    <p>El arte de proteger lo que importa. Nuestro equipo experto utiliza materiales de
+-                                        alta calidad para asegurar la integridad absoluta de cada pieza, desde la m├ís
+-                                        robusta hasta la m├ís fr├ígil.</p>
+-                                    <ul class="srv-acc-features">
+-                                        <li>Materiales premium</li>
+-                                        <li>Objetos delicados</li>
+-                                        <li>Montaje en destino</li>
+-                                    </ul>
++                        <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
++                            <div class="srv-acc-header">
++                                <div class="srv-acc-left">
++                                    <span class="srv-acc-num">03</span>
++                                    <h3>Embalaje y Montaje</h3>
+                                 </div>
+-                                <div class="srv-acc-visual">
+-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+-                                        <path
+-                                            d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+-                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+-                                        <line x1="12" y1="22.08" x2="12" y2="12" />
++                                <div class="srv-acc-icon-wrap">
++                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                                        <line x1="12" y1="5" x2="12" y2="19" />
++                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                     </svg>
+                                 </div>
+                             </div>
+-                        </div>
+-                    </div>
+-                    <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
+-                        <div class="srv-acc-header">
+-                            <div class="srv-acc-left">
+-                                <span class="srv-acc-num">04</span>
+-                                <h3>Traslados Nacionales e Internacionales</h3>
+-                            </div>
+-                            <div class="srv-acc-icon-wrap">
+-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+-                                    <line x1="12" y1="5" x2="12" y2="19" />
+-                                    <line x1="5" y1="12" x2="19" y2="12" />
+-                                </svg>
++                            <div class="srv-acc-body">
++                                <div class="srv-acc-body-inner">
++                                    <div class="srv-acc-content">
++                                        <p>Nuestro equipo experto utiliza materiales de alta calidad para asegurar la
++                                            integridad de cada pieza.</p>
++                                        <ul class="srv-acc-features">
++                                            <li>Materiales premium</li>
++                                            <li>Objetos delicados</li>
++                                            <li>Montaje en destino</li>
++                                        </ul>
++                                    </div>
++                                    <div class="srv-acc-visual">
++                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
++                                            stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
++                                            stroke-linejoin="round">
++                                            <path
++                                                d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
++                                            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
++                                            <line x1="12" y1="22.08" x2="12" y2="12" />
++                                        </svg>
++                                    </div>
++                                </div>
+                             </div>
+                         </div>
+-                        <div class="srv-acc-body">
+-                            <div class="srv-acc-body-inner">
+-                                <div class="srv-acc-content">
+-                                    <p>Gestionamos mudanzas de largo recorrido con coordinaci├│n integral de rutas y
+-                                        tiempos. Te acompa├▒amos en cada etapa para que tu traslado sea igual de seguro y
+-                                        eficiente.</p>
+-                                    <ul class="srv-acc-features">
+-                                        <li>Toda Espa├▒a</li>
+-                                        <li>Europa y m├ís</li>
+-                                        <li>Coordinaci├│n integral</li>
+-                                    </ul>
++                        <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
++                            <div class="srv-acc-header">
++                                <div class="srv-acc-left">
++                                    <span class="srv-acc-num">04</span>
++                                    <h3>Rutas Nacionales</h3>
+                                 </div>
+-                                <div class="srv-acc-visual">
+-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-                                        stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+-                                        <circle cx="12" cy="12" r="10" />
+-                                        <line x1="2" y1="12" x2="22" y2="12" />
+-                                        <path
+-                                            d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
++                                <div class="srv-acc-icon-wrap">
++                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                                        <line x1="12" y1="5" x2="12" y2="19" />
++                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                     </svg>
+                                 </div>
+                             </div>
++                            <div class="srv-acc-body">
++                                <div class="srv-acc-body-inner">
++                                    <div class="srv-acc-content">
++                                        <p>Conectamos el levante espa├▒ol (Valencia, Castell├│n, Alicante) y el resto de
++                                            la
++                                            pen├¡nsula con rutas directas.</p>
++                                        <ul class="srv-acc-features">
++                                            <li>Toda Espa├▒a</li>
++                                            <li>Europa y m├ís</li>
++                                            <li>Coordinaci├│n integral</li>
++                                        </ul>
++                                    </div>
++                                    <div class="srv-acc-visual">
++                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
++                                            stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
++                                            stroke-linejoin="round">
++                                            <circle cx="12" cy="12" r="10" />
++                                            <line x1="2" y1="12" x2="22" y2="12" />
++                                            <path
++                                                d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
++                                        </svg>
++                                    </div>
++                                </div>
++                            </div>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+-        </div>
+-    </section>
++        </section>
+ 
+-    <!-- C├ôMO TRABAJAMOS -->
+-    <section class="how-we-work-section">
+-        <div class="hww-header">
+-            <div class="section-center-tag">NUESTRO PROCESO</div>
+-            <h2>C├│mo trabajamos</h2>
+-        </div>
+-        <div class="hww-steps">
+-            <div class="hww-step">
+-                <div class="hww-number-col">
+-                    <span class="hww-number">01</span>
+-                    <div class="hww-line"></div>
++        <!-- C├ôMO TRABAJAMOS - 3 COLUMNAS CON L├ìNEA PROGRESS -->
++        <section class="hww-progress-section">
++            <div class="hww-progress-inner">
++                <div class="hww-progress-header text-center">
++                    <div class="section-center-tag">NUESTRO PROCESO</div>
++                    <h2>El viaje hacia tu nuevo hogar</h2>
+                 </div>
+-                <div class="hww-text-col">
+-                    <h3>Valoraci├│n a medida</h3>
+-                    <p>A trav├®s de nuestro sistema, evaluamos el volumen exacto de tus pertenencias para ofrecerte un
+-                        presupuesto cerrado y sin sorpresas.</p>
++
++                <div class="hww-progress-container" id="hww-progress-container">
++
++                    <!-- L├¡neas de progreso -->
++                    <div class="hww-track-bg"></div>
++                    <div class="hww-track-fill" id="hww-track-fill"></div>
++
++                    <!-- Steps (3 columnas) -->
++                    <div class="hww-step hww-step-1 active" id="hww-step-1">
++                        <div class="hww-node">
++                            <span class="hww-node-dot"></span>
++                        </div>
++                        <div class="hww-step-content">
++                            <div class="hww-step-num">01</div>
++                            <h3 class="hww-step-title">El Origen</h3>
++                            <p class="hww-step-desc">Analizamos tu situaci├│n de forma minuciosa para crear un plan
++                                log├¡stico a medida y sin sobresaltos.</p>
++                        </div>
++                    </div>
++
++                    <div class="hww-step hww-step-2" id="hww-step-2">
++                        <div class="hww-node">
++                            <span class="hww-node-dot"></span>
++                        </div>
++                        <div class="hww-step-content">
++                            <div class="hww-step-num">02</div>
++                            <h3 class="hww-step-title">El Tr├ínsito</h3>
++                            <p class="hww-step-desc">Coreografiamos cada movimiento. Protegemos y trasladamos tus
++                                pertenencias con el m├íximo rigor t├®cnico.</p>
++                        </div>
++                    </div>
++
++                    <div class="hww-step hww-step-3" id="hww-step-3">
++                        <div class="hww-node">
++                            <span class="hww-node-dot"></span>
++                        </div>
++                        <div class="hww-step-content">
++                            <div class="hww-step-num">03</div>
++                            <h3 class="hww-step-title">El Destino</h3>
++                            <p class="hww-step-desc">Despliegue perfecto. Nos encargamos del montaje final para que solo
++                                tengas que cruzar la puerta.</p>
++                        </div>
++                    </div>
++
+                 </div>
+             </div>
+-            <div class="hww-step">
+-                <div class="hww-number-col">
+-                    <span class="hww-number">02</span>
+-                    <div class="hww-line"></div>
+-                </div>
+-                <div class="hww-text-col">
+-                    <h3>Embalaje y protecci├│n</h3>
+-                    <p>Nuestro equipo acude a tu domicilio para empaquetar y proteger cada mueble, obra de arte o equipo
+-                        inform├ítico con materiales de m├íxima seguridad.</p>
++        </section>
++
++
++
++        <!-- REVIEWS SECTION (REDESIGNED CAROUSEL) -->
++        <section id="reviews" class="reviews-section">
++            <div class="reviews-inner">
++                <div class="reviews-header">
++                    <div class="reviews-header-main">
++                        <span class="section-tag" data-i18n="reviews_tag">Testimonios</span>
++                        <h2 data-i18n="reviews_title">Historias de<br>nuestros clientes</h2>
++                        <p class="reviews-subtitle" data-i18n="reviews_subtitle">Tu tranquilidad es nuestra prioridad.
++                            Descubre por qu├® tantos nos conf├¡an sus mudanzas.</p>
++                    </div>
++                    <div class="slider-controls">
++                        <button class="ctrl-btn prev" onclick="scrollReviews(-1)" aria-label="Anterior">
++                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                                <line x1="19" y1="12" x2="5" y2="12"></line>
++                                <polyline points="12 19 5 12 12 5"></polyline>
++                            </svg>
++                        </button>
++                        <button class="ctrl-btn next" onclick="scrollReviews(1)" aria-label="Siguiente">
++                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                                <line x1="5" y1="12" x2="19" y2="12"></line>
++                                <polyline points="12 5 19 12 12 19"></polyline>
++                            </svg>
++                        </button>
++                    </div>
+                 </div>
+             </div>
+-            <div class="hww-step">
+-                <div class="hww-number-col">
+-                    <span class="hww-number">03</span>
++
++            <div class="reviews-slider-container">
++                <div class="reviews-track" id="reviews-track">
++                    <!-- Real Review 1 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Solo tengo buenas palabras. Profesionalidad, empat├¡a y buen trabajo.
++                            Cuando os surja una mudanza contratad Mudanzas la Pompa, te realizar├ín el trabajo de
++                            principio a fin. Mi m├ís sincero agradecimiento a Cristina y a Julio."</p>
++                        <div class="review-author">
++                            <span class="author-name">Elena Mar├¡a Ramos</span>
++                            <span class="author-date">Hace 1 d├¡a</span>
++                        </div>
++                    </div>
++                    <!-- Real Review 2 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"La mudanza ha ido muy bien, impecable de principio a fin. El equipo
++                            puntual, r├ípido y muy cuidadoso con los muebles. Han embalado y protegido todo. Gracias
++                            chicos por todo!"</p>
++                        <div class="review-author">
++                            <span class="author-name">Vicente Barra</span>
++                            <span class="author-date">Hace 3 d├¡as</span>
++                        </div>
++                    </div>
++                    <!-- Real Review 3 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Segunda mudanza con ellos y volver├¡a a repetir. Gran profesionalidad,
++                            flexibilidad y un precio super ajustado. La calidad humana de Cristina y Julio sali├│ a
++                            relucir cuando m├ís lo necesitaba."</p>
++                        <div class="review-author">
++                            <span class="author-name">Elena Henriquez</span>
++                            <span class="author-date">Hace 1 semana</span>
++                        </div>
++                    </div>
++                    <!-- Real Review 4 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Excelente servicio Valencia-M├ílaga. Toda la carga protegida, desmontaje
++                            y montaje impecable. La atenci├│n telef├│nica de 10. Sin duda lo recomiendo."</p>
++                        <div class="review-author">
++                            <span class="author-name">P R</span>
++                            <span class="author-date">Hace 2 semanas</span>
++                        </div>
++                    </div>
++                    <!-- Real Review 5 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Incre├¡ble el servicio y el cari├▒o que le ponen!!! Lo hacen todo muy
++                            f├ícil. M├ís que feliz de haber contado con vosotros. Muchas gracias!!!"</p>
++                        <div class="review-author">
++                            <span class="author-name">Gustik Albo</span>
++                            <span class="author-date">Hace 3 semanas</span>
++                        </div>
++                    </div>
++                    <!-- Real Review 6 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Muy profesionales y cuidadosos en cada detalle. Totalmente
++                            recomendables!"</p>
++                        <div class="review-author">
++                            <span class="author-name">Pati Albornoz</span>
++                            <span class="author-date">Hace 1 mes</span>
++                        </div>
++                    </div>
++                    <!-- Real Review 7 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Super buena experiencia. Cristina fue un encanto y Julio un crack:
++                            puntual, cuidadoso y super profesional. Los recomiendo totalmente."</p>
++                        <div class="review-author">
++                            <span class="author-name">Kenza Bouchaib</span>
++                            <span class="author-date">Hace 1 mes</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 8 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Hice mi mudanza de Valencia a Madrid con ellos y no pude quedar m├ís
++                            contento. Julio es un profesional incre├¡ble y Cristina te lo pone todo muy f├ícil desde la
++                            oficina."</p>
++                        <div class="review-author">
++                            <span class="author-name">Miguel ├üngel Ruiz</span>
++                            <span class="author-date">Hace 2 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 9 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Muy r├ípidos y eficientes. Me sorprendi├│ lo bien que protegieron mi
++                            televisi├│n de 65 pulgadas. Precio muy justo para la calidad que dan."</p>
++                        <div class="review-author">
++                            <span class="author-name">Carmen Siete</span>
++                            <span class="author-date">Hace 2 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 10 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Un 10 para Julio y su equipo. Puntuales, educados y muy trabajadores.
++                            Desmontaron y montaron los muebles perfectamente."</p>
++                        <div class="review-author">
++                            <span class="author-name">David L├│pez</span>
++                            <span class="author-date">Hace 3 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 11 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Atenci├│n personalizada y muy humana. Cristina resolvi├│ todas mis dudas y
++                            Julio hizo que el d├¡a de la mudanza fuera mucho menos estresante."</p>
++                        <div class="review-author">
++                            <span class="author-name">Luc├¡a Moreno</span>
++                            <span class="author-date">Hace 3 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 12 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Servicio de embalaje excepcional. Todo lleg├│ impecable a mi nueva casa.
++                            Recomendados al 100%."</p>
++                        <div class="review-author">
++                            <span class="author-name">Andr├®s Navarro</span>
++                            <span class="author-date">Hace 4 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 13 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"La mejor empresa de mudanzas de la zona. Se nota que les gusta su
++                            trabajo y cuidan cada detalle."</p>
++                        <div class="review-author">
++                            <span class="author-name">Sara Villalba</span>
++                            <span class="author-date">Hace 4 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 14 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Precio competitivo y servicio de primera. Julio y sus compa├▒eros son
++                            unos m├íquinas, no pararon hasta que estuvo todo colocado."</p>
++                        <div class="review-author">
++                            <span class="author-name">Fernando Cano</span>
++                            <span class="author-date">Hace 5 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 15 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Empat├¡a y buen trato. Se agradece encontrar a gente tan profesional y
++                            amable en un momento tan ca├│tico como una mudanza."</p>
++                        <div class="review-author">
++                            <span class="author-name">Marta Gil</span>
++                            <span class="author-date">Hace 5 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 16 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Mudanza realizada de Valencia a Barcelona. Comunicaci├│n fluida con
++                            Cristina y trabajo impecable de Julio."</p>
++                        <div class="review-author">
++                            <span class="author-name">Roberto S├ínchez</span>
++                            <span class="author-date">Hace 6 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 17 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Llegaron a la hora acordada y terminaron antes de lo previsto. Muy
++                            organizados y limpios. ┬íGracias!"</p>
++                        <div class="review-author">
++                            <span class="author-name">Isabel Pardo</span>
++                            <span class="author-date">Hace 6 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 18 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Trato excelente. Me ayudaron con todo el papeleo y el d├¡a de la mudanza
++                            fue sobre ruedas."</p>
++                        <div class="review-author">
++                            <span class="author-name">Pablo Ferrer</span>
++                            <span class="author-date">Hace 7 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 19 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Muy profesionales en el montaje de armarios complejos. Todo qued├│
++                            perfecto."</p>
++                        <div class="review-author">
++                            <span class="author-name">Alicia Jim├®nez</span>
++                            <span class="author-date">Hace 7 meses</span>
++                        </div>
++                    </div>
++                    <!-- Generated Review 20 -->
++                    <div class="review-card">
++                        <div class="review-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                        <p class="review-text">"Si buscas una mudanza sin sustos ni sorpresas, La Pompa es el sitio.
++                            Total confianza."</p>
++                        <div class="review-author">
++                            <span class="author-name">Sergio Blasco</span>
++                            <span class="author-date">Hace 8 meses</span>
++                        </div>
++                    </div>
+                 </div>
+-                <div class="hww-text-col">
+-                    <h3>Traslado y nuevo inicio</h3>
+-                    <p>Ejecutamos el transporte y el montaje en tu nuevo destino. T├║ solo tienes que abrir la puerta y
+-                        empezar a disfrutar de tu nuevo espacio.</p>
++            </div>
++
++            <div class="reviews-footer">
++                <div class="trust-indicator">
++                    <div class="trust-stars">ÔÿàÔÿàÔÿàÔÿàÔÿà</div>
++                    <div class="trust-text">Google <strong>4.9/5</strong></div>
+                 </div>
+             </div>
+-        </div>
+-    </section>
+-
+-    <section class="why-choose-us">
+-        <h3>┬┐Por qu├® elegirnos?</h3>
+-        <div class="reasons-grid">
+-            <div class="reason">
+-                <h4>Equipo Profesional</h4>
+-                <p>A├▒os de experiencia en el sector, asegurando que sus pertenencias lleguen intactas.</p>
+-                <div class="icon-line"></div>
+             </div>
+-            <div class="reason">
+-                <h4>Flexibilidad</h4>
+-                <p>Desde La Vall d'Uix├│ hacia cualquier lugar ÔÇö le llevamos a donde lo necesite.</p>
+-                <div class="icon-line"></div>
++        </section>
++
++        <!-- FAQ SECTION -->
++        <section id="faq" class="faq-section">
++            <div class="faq-inner">
++                <div class="faq-header text-center" style="margin-bottom: 40px;">
++                    <span class="section-center-tag">DUDAS RESUELTAS</span>
++                    <h2 style="font-family: var(--font-serif); font-size: 3rem; color: #1a1610;">Preguntas Frecuentes
++                    </h2>
++                    <p class="subtitle mt-2">Sabemos que una mudanza genera muchas preguntas. Aqu├¡ resolvemos las m├ís
++                        comunes.</p>
++                </div>
++                <div class="faq-accordion-container">
++                    <div class="faq-acc-item active" onclick="toggleFaqAccordion(this)">
++                        <div class="faq-acc-header">
++                            <h3>┬┐Proporcion├íis vosotros las cajas y material de embalaje?</h3>
++                            <span class="faq-acc-icon">Ôû╝</span>
++                        </div>
++                        <div class="faq-acc-body">
++                            <p>S├¡, en nuestro Plan Premium el embalaje y las cajas est├ín incluidos. Si eliges otro plan,
++                                podemos suministrarte todo el material profesional necesario (cajas reforzadas, pl├ístico
++                                de burbujas, fundas para colchones) por un coste adicional.</p>
++                        </div>
++                    </div>
++                    <div class="faq-acc-item" onclick="toggleFaqAccordion(this)">
++                        <div class="faq-acc-header">
++                            <h3>┬┐Qu├® ocurre si se da├▒a alg├║n mueble durante el traslado?</h3>
++                            <span class="faq-acc-icon">Ôû╝</span>
++                        </div>
++                        <div class="faq-acc-body">
++                            <p>Tu tranquilidad es lo primero. Contamos con un seguro de mercanc├¡as a todo riesgo que
++                                cubre cualquier incidencia. Tratamos tus pertenencias como si fueran nuestras, pero
++                                estamos cubiertos ante cualquier imprevisto.</p>
++                        </div>
++                    </div>
++                    <div class="faq-acc-item" onclick="toggleFaqAccordion(this)">
++                        <div class="faq-acc-header">
++                            <h3>┬┐Tengo que vaciar los cajones de los muebles?</h3>
++                            <span class="faq-acc-icon">Ôû╝</span>
++                        </div>
++                        <div class="faq-acc-body">
++                            <p>Recomendamos vaciar los muebles por completo para aligerar su peso y evitar da├▒os
++                                estructurales al moverlos, adem├ís de que el contenido no se pierda o da├▒e. La ropa,
++                                libros y objetos fr├ígiles deben ir en cajas cerradas.</p>
++                        </div>
++                    </div>
++                    <div class="faq-acc-item" onclick="toggleFaqAccordion(this)">
++                        <div class="faq-acc-header">
++                            <h3>┬┐Realiz├íis desmontaje y montaje de muebles?</h3>
++                            <span class="faq-acc-icon">Ôû╝</span>
++                        </div>
++                        <div class="faq-acc-body">
++                            <p>┬íPor supuesto! Tanto en el Plan Est├índar como en el Premium, nuestro equipo de operarios
++                                desmontar├í y volver├í a montar tus muebles (camas, armarios, mesas) dej├índolos tal como
++                                estaban.</p>
++                        </div>
++                    </div>
++                    <div class="faq-acc-item" onclick="toggleFaqAccordion(this)">
++                        <div class="faq-acc-header">
++                            <h3>┬┐Con cu├ínta antelaci├│n debo reservar mi mudanza?</h3>
++                            <span class="faq-acc-icon">Ôû╝</span>
++                        </div>
++                        <div class="faq-acc-body">
++                            <p>Aconsejamos reservar con al menos 2-3 semanas de antelaci├│n, especialmente si tu mudanza
++                                es a finales de mes o en verano, que son las fechas de mayor demanda. Sin embargo, no
++                                dudes en consultarnos para urgencias.</p>
++                        </div>
++                    </div>
++                </div>
+             </div>
+-        </div>
+-    </section>
+-
+-    <!-- BLOG SECTION -->
+-    <section id="blog" class="blog-section">
+-        <div class="section-center-tag">CONSEJOS ├ÜTILES</div>
+-        <h2 class="text-center">Blog de Mudanzas</h2>
+-        <p class="text-center subtitle">Todo lo que necesitas saber para que tu traslado sea un ├®xito absoluto y sin
+-            complicaciones.</p>
+-
+-        <div class="blog-grid">
+-            <div class="blog-card">
+-                <div class="blog-img">
+-                    <img src="https://images.unsplash.com/photo-1574888056250-981ee28e23ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+-                        alt="Empaquetar">
++        </section>
++
++        <!-- BLOG SECTION (EDITORIAL) -->
++        <section id="blog" class="blog-section">
++            <div class="blog-v2-inner">
++                <div class="section-header text-center" style="margin-bottom: 60px;">
++                    <span class="section-center-tag">CONSEJOS ├ÜTILES</span>
++                    <h2 style="font-family: var(--font-serif); font-size: 3rem; color: #1a1610;">Blog de Mudanzas</h2>
++                </div>
++                <div id="blog-grid" class="blog-grid">
++                    <!-- Dynamic rendering by JS -->
+                 </div>
+-                <div class="blog-content">
+-                    <span class="blog-date">10 Feb 2026</span>
+-                    <h4>C├│mo empaquetar objetos fr├ígiles como un profesional</h4>
+-                    <p>Descubre los secretos de nuestro equipo para asegurar copas, platos y espejos.</p>
+-                    <a href="#" class="blog-link">Leer m├ís</a>
++                <div class="blog-actions text-center" style="margin-top: 60px;">
++                    <button class="btn-editorial" onclick="switchPageView('blog-archive-view')">
++                        <span>Ver todos los art├¡culos</span>
++                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
++                            <line x1="5" y1="12" x2="19" y2="12"></line>
++                            <polyline points="12 5 19 12 12 19"></polyline>
++                        </svg>
++                    </button>
+                 </div>
+             </div>
+-            <div class="blog-card">
+-                <div class="blog-img">
+-                    <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+-                        alt="Decoraci├│n">
++        </section>
++
++    </main>
++
++    <!-- SPA VIEWS -->
++    <main id="blog-archive-view" class="page-view hidden">
++        <section class="blog-section">
++            <div class="blog-v2-inner">
++                <div class="section-header text-center" style="margin-bottom: 60px; padding-top: 60px;">
++                    <span class="section-center-tag">ARCHIVO</span>
++                    <h2 style="font-family: var(--font-serif); font-size: 3rem;">Todos los Art├¡culos</h2>
+                 </div>
+-                <div class="blog-content">
+-                    <span class="blog-date">03 Feb 2026</span>
+-                    <h4>5 cosas que olvidar├ís hacer antes de mudarte</h4>
+-                    <p>Una checklist esencial para los ├║ltimos d├¡as en tu antigua casa.</p>
+-                    <a href="#" class="blog-link">Leer m├ís</a>
++                <div id="blog-archive-grid" class="blog-grid">
++                    <!-- Rendered by JS -->
++                </div>
++                <div class="text-center" style="margin-top: 60px;">
++                    <button class="btn-primary" onclick="switchPageView('home-view')">Volver al Inicio</button>
+                 </div>
+             </div>
+-            <div class="blog-card">
+-                <div class="blog-img">
+-                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+-                        alt="Oficina">
++        </section>
++    </main>
++
++    <footer id="contact" class="premium-footer">
++        <div class="footer-top">
++            <div class="footer-col footer-col-brand">
++                <div class="logo">
++                    <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img"
++                        style="filter: brightness(0) invert(1);">
++                    <img src="texto-logo.png" alt="La Pompa" class="logo-text-img"
++                        style="filter: brightness(0) invert(1);">
+                 </div>
+-                <div class="blog-content">
+-                    <span class="blog-date">28 Ene 2026</span>
+-                    <h4>Gu├¡a para trasladar tu oficina sin perder d├¡as de trabajo</h4>
+-                    <p>Minimiza el impacto en tu negocio con esta planificaci├│n estrat├®gica.</p>
+-                    <a href="#" class="blog-link">Leer m├ís</a>
++                <p class="footer-desc">Hacemos que tu cambio de vida sea un proceso f├ícil, seguro y sin estr├®s.
++                    Profesionales cuidando de lo tuyo.</p>
++                <div class="footer-social">
++                    <a href="#" aria-label="Instagram">
++                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
++                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
++                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
++                        </svg>
++                    </a>
++                    <a href="#" aria-label="Facebook">
++                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
++                        </svg>
++                    </a>
+                 </div>
+             </div>
++
++            <div class="footer-col footer-col-links">
++                <h4>Navegaci├│n</h4>
++                <ul>
++                    <li><a href="#home">Inicio</a></li>
++                    <li><a href="#about">Sobre Nosotros</a></li>
++                    <li><a href="#services">Servicios</a></li>
++                    <li><a href="#reviews">Testimonios</a></li>
++                    <li><a href="#blog">Blog</a></li>
++                </ul>
++            </div>
++
++            <div class="footer-col footer-col-contact">
++                <h4>Contacto</h4>
++                <ul class="contact-info">
++                    <li>
++                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-highlight)"
++                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
++                            <circle cx="12" cy="10" r="3"></circle>
++                        </svg>
++                        <span>La Vall d'Uix├│, Castell├│n</span>
++                    </li>
++                    <li>
++                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-highlight)"
++                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                            <path
++                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
++                            </path>
++                        </svg>
++                        <span>+34 600 000 000</span>
++                    </li>
++                    <li>
++                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-highlight)"
++                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
++                            </path>
++                            <polyline points="22,6 12,13 2,6"></polyline>
++                        </svg>
++                        <span>hola@mudanzaslapompa.com</span>
++                    </li>
++                </ul>
++            </div>
++
++            <div class="footer-col footer-col-cta">
++                <h4>┬┐Preparado?</h4>
++                <button class="btn btn-primary btn-footer" onclick="goToWizardStep(2)">Pedir Presupuesto
++                    Estimado</button>
++            </div>
+         </div>
+-    </section>
+-
+-    <footer id="contact">
+-        <div class="footer-content">
+-            <div class="footer-logo">Mudanzas La Pompa</div>
+-            <div class="footer-contact">
+-                <p>La Vall d'Uix├│, Castell├│n</p>
+-                <p>hola@mudanzaslapompa.com</p>
+-                <p>+34 600 000 000</p>
++
++        <div class="footer-bottom">
++            <div class="footer-legal">
++                <span>&copy; 2026 Mudanzas La Pompa. Todos los derechos reservados.</span>
++                <div class="legal-links">
++                    <a href="#">Aviso Legal</a>
++                    <a href="#">Pol├¡tica de Privacidad</a>
++                    <a href="#">Pol├¡tica de Cookies</a>
++                </div>
+             </div>
+         </div>
+     </footer>
+ 
+ 
++
++
+     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+     <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+     <script src="script.js"></script>
++
++    <!-- SURGICAL DUAL-TONE FILTER -->
++    <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" version="1.1"
++        xmlns="http://www.w3.org/2000/svg">
++        <defs>
++            <filter id="surgical-gold-filter" color-interpolation-filters="sRGB">
++                <feColorMatrix type="matrix" id="duotone-matrix" values="0.108 0.365 0.037 0 0.490
++                            0.138 0.466 0.047 0 0.349
++                            0.198 0.664 0.067 0 0.071
++                            0 0 0 1 0" />
++            </filter>
++        </defs>
++    </svg>
+ </body>
+ 
+ </html>
+\ No newline at end of file
