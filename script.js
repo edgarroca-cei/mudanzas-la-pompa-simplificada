@@ -419,7 +419,66 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Setup map autocomplete (si existe la función)
     initProgressScroll();
+    initNavBtnScroll();
 });
+
+// ===========================
+// HEADER CTA → SCROLL + HIGHLIGHT WIDGET
+// ===========================
+function highlightQuoteWidget() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const widget = document.querySelector('.quote-widget--bar');
+    if (!widget) return;
+    // Wait for scroll to finish, then pulse
+    setTimeout(() => {
+        widget.classList.remove('quote-widget--highlight');
+        // Force reflow so animation replays
+        void widget.offsetWidth;
+        widget.classList.add('quote-widget--highlight');
+        // Also briefly focus the destination input for extra hint
+        const destInput = document.getElementById('route-dest');
+        if (destInput) destInput.focus();
+        widget.addEventListener('animationend', () => {
+            widget.classList.remove('quote-widget--highlight');
+        }, { once: true });
+    }, 600);
+}
+
+// ===========================
+// NAV BUTTON SCROLL VISIBILITY
+// ===========================
+function initNavBtnScroll() {
+    const navBtn = document.querySelector('.navbar .nav-btn');
+    const hero = document.querySelector('.hero-section');
+    if (!navBtn || !hero) return;
+
+    const navbar = document.querySelector('.navbar');
+    let wasScrolled = false;
+
+    const update = () => {
+        const navH = navbar ? navbar.offsetHeight : 80;
+        const heroBottom = hero.getBoundingClientRect().bottom;
+        const isScrolled = heroBottom <= navH;
+
+        // Toggle CTA button
+        if (isScrolled) {
+            navBtn.classList.remove('nav-btn--hidden');
+        } else {
+            navBtn.classList.add('nav-btn--hidden');
+        }
+
+        // Toggle sticky glass navbar
+        if (isScrolled) {
+            navbar.classList.add('navbar--scrolled');
+        } else {
+            navbar.classList.remove('navbar--scrolled');
+        }
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+}
 
 // ===========================
 // PROGRESS LINE SCROLL
@@ -539,7 +598,7 @@ function createDimModal() {
             <div class="dim-modal-header">
                 <h4 id="dim-modal-title"></h4>
                 <button class="dim-modal-close" onclick="closeDimModal()">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
             <div id="dim-modal-body"></div>
@@ -700,6 +759,11 @@ function openWizard() {
     const wizardOverlay = document.getElementById('wizard-overlay');
     const wizardContainer = wizardOverlay.querySelector('.wizard-container');
 
+    // Kill the page scrollbar + reserved gutter SYNCHRONOUSLY — this runs in
+    // the same task as the click, so the browser applies it before the next paint.
+    // No setTimeout means no frame where the scrollbar flickers.
+    document.documentElement.classList.add('wizard-open');
+
     if (!quoteWidget || !wizardOverlay) return;
 
     const o = document.getElementById('route-origin')?.value || 'La Vall d\'Uixó';
@@ -729,11 +793,6 @@ function openWizard() {
         wizardContainer.classList.remove('visible', 'closing');
         applyStaggerDelays(wizardContainer);
         wizardOverlay.style.display = 'flex';
-        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-        if (scrollbarWidth > 0) {
-            document.body.style.paddingRight = `${scrollbarWidth}px`;
-        }
-        document.body.style.overflow = 'hidden';
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -741,7 +800,7 @@ function openWizard() {
                 wizardContainer.classList.add('visible');
 
                 setTimeout(() => {
-                    const debugSkipToInventory = true; // Temporary debug flag
+                    const debugSkipToInventory = false; // Temporary debug flag
 
                     if (!debugSkipToInventory && typeof initMap === 'function') {
                         isOnboarding = true; // Set flag BEFORE initMap triggers geocode
@@ -783,6 +842,21 @@ function cleanupStaggerClasses(container) {
     });
 }
 
+/**
+ * Hides all wizard footer bars and shows the one matching `id`.
+ * Footers live as direct children of .wizard-container (outside any
+ * animated element) so position:fixed is always relative to the viewport.
+ */
+function showWizardFooter(id) {
+    document.querySelectorAll('.wizard-footer-actions').forEach(el => {
+        el.classList.remove('active');
+    });
+    if (id) {
+        const footer = document.getElementById(id);
+        if (footer) footer.classList.add('active');
+    }
+}
+
 function closeWizard() {
     const wizardOverlay = document.getElementById('wizard-overlay');
     const wizardContainer = wizardOverlay.querySelector('.wizard-container');
@@ -799,10 +873,37 @@ function closeWizard() {
 
     setTimeout(() => {
         wizardOverlay.style.display = 'none';
-        document.body.style.overflow = '';
-        document.body.style.paddingRight = '';
+        document.documentElement.classList.remove('wizard-open');
+        showWizardFooter(null); // hide all footer bars
         wizardContainer.classList.remove('closing');
         cleanupStaggerClasses(wizardContainer);
+
+        // ── Reset wizard state so it can be re-opened cleanly ──
+        wizardContainer.classList.remove('budget-mode');
+        wizardContainer.classList.remove('map-focus-mode');
+        isOnboarding = false;
+
+        // Restore header, progress & sidebar inline styles set by submitLeadForm
+        const headerDiv = document.querySelector('.wizard-header > div');
+        if (headerDiv) headerDiv.style.opacity = '';
+
+        const progBar = document.querySelector('.wizard-progress');
+        if (progBar) progBar.style.display = '';
+
+        const sidebar = document.querySelector('.wizard-sidebar');
+        if (sidebar) sidebar.style.display = '';
+
+        const closeBtn = document.querySelector('.wizard-close-btn');
+        if (closeBtn) closeBtn.style.display = '';
+
+        // Hide thanks & step-7, reset all steps
+        document.querySelectorAll('.step-content').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('active', 'step-entering');
+            el.style.opacity = '';
+            el.style.transform = '';
+            el.style.transition = '';
+        });
 
         if (quoteWidget) {
             const heroChildren = [
@@ -899,6 +1000,12 @@ function goToWizardStep(stepNum) {
         generateCalendar();
     }
 
+    // Hide wizard top-bar immediately on budget step (before any animation)
+    const wizardContainer = document.querySelector('.wizard-container');
+    if (wizardContainer) {
+        wizardContainer.classList.toggle('budget-mode', stepNum === 7);
+    }
+
     const currentStep = document.querySelector('.step-content.active');
 
     if (currentStep && !isOpening) {
@@ -929,6 +1036,10 @@ function goToWizardStep(stepNum) {
 }
 
 function showNewStep(stepNum) {
+    // Show the matching footer bar immediately (before animations begin)
+    const footerMap = { 2: 'footer-step-2', 3: 'footer-step-3-main', 4: 'footer-step-4', 5: 'footer-step-5', 6: 'footer-step-6', 7: 'footer-step-7' };
+    showWizardFooter(footerMap[stepNum] || null);
+
     const target = document.getElementById(`step-${stepNum}`);
     if (target) {
         target.classList.remove('hidden');
@@ -947,50 +1058,53 @@ function showNewStep(stepNum) {
         }, children.length * 60 + 500);
     }
 
+    // Map internal step numbers to progress bar position (step 2 was removed)
+    // Internal: 2→1(ruta), 3→2(cosas), 4→3(cuándo), 5→4(plan), 6→5(datos)
+    const progPos = stepNum - 1;
     document.querySelectorAll('.prog-step').forEach((el, index) => {
         el.classList.remove('active', 'completed');
-        if (index + 1 < stepNum) el.classList.add('completed');
-        else if (index + 1 === stepNum) el.classList.add('active');
+        if (index + 1 < progPos) el.classList.add('completed');
+        else if (index + 1 === progPos) el.classList.add('active');
     });
 
     document.querySelectorAll('.prog-line').forEach((el, index) => {
         el.classList.remove('completed');
-        if (index + 1 < stepNum) el.classList.add('completed');
+        if (index + 1 < progPos) el.classList.add('completed');
     });
 
+    // Update title and subtitle text instantly (CSS forces them always visible)
     const title = document.getElementById('wiz-title');
     const sub = document.getElementById('wiz-subtitle');
 
-    title.style.transition = 'opacity 0.2s ease';
-    sub.style.transition = 'opacity 0.2s ease';
-    title.style.opacity = '0';
-    sub.style.opacity = '0';
+    if (stepNum === 2) {
+        title.innerText = 'Nuestra ruta';
+        sub.innerText = 'Cuéntanos más detalles sobre el origen y el destino.';
+        renderAccesosStep();
+    } else if (stepNum === 3) {
+        title.innerText = '¿Qué estás trasladando?';
+        sub.innerHTML = 'Añade el mobiliario y enseres de tu mudanza.';
+        document.getElementById('step-3-main').classList.remove('hidden');
+        document.getElementById('step-3-stairs').classList.add('hidden');
+    } else if (stepNum === 4) {
+        title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
+        sub.innerText = 'Nos pondremos en contacto contigo para confirmar la fecha.';
+    } else if (stepNum === 5) {
+        title.innerText = 'Elige tu Nivel de Servicio';
+        sub.innerText = 'Selecciona el plan que mejor se adapte a tus necesidades.';
+    } else if (stepNum === 6) {
+        title.innerText = 'Tus datos de contacto';
+        sub.innerText = 'Introduce tu información para que podamos enviarte y confirmar tu presupuesto personalizado.';
+    } else if (stepNum === 7) {
+        title.innerText = 'Tu presupuesto estimado';
+        sub.innerText = 'Aquí tienes tu estimación. El precio real definitivo será el que acordemos contigo cuando nuestro equipo se ponga en contacto.';
+    }
 
-    setTimeout(() => {
-        if (stepNum === 2) {
-            title.innerText = 'Logística y Accesos';
-            sub.innerText = 'Dinos cómo son los accesos para poder cargar y descargar tus cosas con seguridad.';
-            renderAccesosStep();
-        } else if (stepNum === 3) {
-            title.innerText = '¿Qué estás trasladando?';
-            sub.innerHTML = `Añade los muebles y bultos de tu mudanza.`;
-            // Asegurarnos de volver a la vista principal si volvemos atrás desde el paso 4
-            document.getElementById('step-3-main').classList.remove('hidden');
-            document.getElementById('step-3-stairs').classList.add('hidden');
-        } else if (stepNum === 4) {
-            title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
-            sub.innerText = 'Selecciona tu fecha preferida. No es una reserva cerrada, nos pondremos en contacto contigo para confirmar.';
-        } else if (stepNum === 5) {
-            title.innerText = 'Elige tu Nivel de Servicio';
-            sub.innerText = 'Selecciona el plan que mejor se adapte a tus necesidades para que podamos calcular el presupuesto.';
-        } else if (stepNum === 6) {
-            title.innerText = '¡Ya casi está!';
-            sub.innerText = 'Revisa tu presupuesto estimado y déjanos tus datos.';
-            renderStep6Summary();
-        }
-        title.style.opacity = '1';
-        sub.style.opacity = '1';
-    }, 200);
+    // Toggle sidebar visibility: hidden in steps 4, 5, 6, 7; visible in others
+    const wizardBody = document.querySelector('.wizard-body');
+    if (wizardBody) {
+        const stepsWithoutSidebar = [4, 5, 6, 7];
+        wizardBody.classList.toggle('no-sidebar', stepsWithoutSidebar.includes(stepNum));
+    }
 }
 
 // ===========================
@@ -1078,62 +1192,30 @@ function renderAccesosStep() {
 // ===========================
 
 function showInventoryStairsView() {
-    // Si no hay ascensor en algún sitio o decidimos siempre preguntar si entran los voluminosos
-    // Calculamos si hay algún mueble
     let hasAnyItems = false;
-    let hasVoluminous = false;
 
     furnitureConfig.sections.forEach(s => {
         s.items.forEach(i => {
-            if ((state.inventory[i.id] || 0) > 0) {
-                hasAnyItems = true;
-                if (i.isVoluminous) hasVoluminous = true;
-            }
+            if ((state.inventory[i.id] || 0) > 0) hasAnyItems = true;
         });
     });
 
-    if (!hasAnyItems) {
-        // Si por algún motivo llegan aquí sin items (ej: forzaron click), no hacer nada
-        return;
-    }
+    if (!hasAnyItems) return;
 
-    // Comprobamos de nuevo antes de mostrar escaleras para habilitar el btn de paso 4 si no hay voluminosos escaleras
-    // Opcionalmente podemos habilitarlo siempre porque si no hay voluminosos, no tienen obligación de tickear nada
     document.getElementById('btn-to-step4').disabled = false;
 
-    // Mostrar sub-paso de escaleras
-    document.getElementById('step-3-main').classList.add('hidden');
-    document.getElementById('step-3-stairs').classList.remove('hidden');
-
-    // Smooth transition for title
-    const title = document.getElementById('wiz-title');
-    const sub = document.getElementById('wiz-subtitle');
-    title.style.opacity = '0';
-    sub.style.opacity = '0';
-    setTimeout(() => {
-        title.innerText = 'Logística del Ascensor';
-        sub.innerText = 'Indícanos qué muebles crees que NO cabrán en el ascensor en caso de que lo necesites.';
-        title.style.opacity = '1';
-        sub.style.opacity = '1';
-    }, 200);
+    // Open popup
+    const popup = document.getElementById('stairs-popup');
+    popup.classList.remove('hidden');
+    requestAnimationFrame(() => popup.classList.add('active'));
 
     renderInventoryStairs();
 }
 
 function hideInventoryStairsView() {
-    document.getElementById('step-3-main').classList.remove('hidden');
-    document.getElementById('step-3-stairs').classList.add('hidden');
-
-    const title = document.getElementById('wiz-title');
-    const sub = document.getElementById('wiz-subtitle');
-    title.style.opacity = '0';
-    sub.style.opacity = '0';
-    setTimeout(() => {
-        title.innerText = '¿Qué estás trasladando?';
-        sub.innerHTML = `Añade los muebles y bultos de tu mudanza.`;
-        title.style.opacity = '1';
-        sub.style.opacity = '1';
-    }, 200);
+    const popup = document.getElementById('stairs-popup');
+    popup.classList.remove('active');
+    setTimeout(() => popup.classList.add('hidden'), 280);
 }
 
 function showAllAccessItems() {
@@ -1190,17 +1272,17 @@ function renderInventoryStairs() {
     const hasVoluminous = voluminousItems.length > 0;
 
     if (hasAnyItems) {
+        const descEl = document.getElementById('stairs-popup-desc');
         if (!showAll) {
             // Initial View: Show only Voluminous (flat list) or a message if none
             if (hasVoluminous) {
-                itemsForStairsHtml += `<p class="stair-info-msg">Hemos detectado muebles voluminosos. Marca cuáles crees que <strong>NO cabrán</strong> y tendremos que bajar a pulso por las escaleras (si tu finca tiene ascensor):</p>`;
+                if (descEl) descEl.textContent = 'Marca los que creas que no cabrán en el ascensor:';
                 itemsForStairsHtml += `<div class="stair-items-grid">`;
                 voluminousItems.forEach(item => {
                     const key = `${item.id}_${item.dimIdx}`;
-                    const isChecked = state.accesses.stairItems[key] ? 'checked' : '';
+                    const isChecked = state.accesses.stairItems[key] ? 'selected' : '';
                     itemsForStairsHtml += `
-                        <label class="stair-item-check ${isChecked ? 'selected' : ''}">
-                            <input type="checkbox" onchange="toggleStairItem('${key}', this.checked)" ${isChecked}>
+                        <label class="stair-item-check ${isChecked}" onclick="toggleStairItem('${key}', this)">
                             <div class="stair-item-details">
                                 <span class="stair-item-name">${item.name}</span>
                                 <span class="stair-item-dim">${item.label}</span>
@@ -1210,22 +1292,21 @@ function renderInventoryStairs() {
                 });
                 itemsForStairsHtml += `</div>`;
             } else {
-                itemsForStairsHtml += `<p class="stair-info-msg" style="color:var(--text-secondary)">No tienes muebles identificados como voluminosos. Si algún mueble no cabe en el ascensor, por favor indícalo pulsando el botón de abajo.</p>`;
+                if (descEl) descEl.textContent = 'No hemos detectado objetos voluminosos. Sin embargo, si algún artículo no te cabe en el ascensor, puedes indicarlo aquí.';
             }
 
             // Link to show all
             if (selectedItems.length > voluminousItems.length) {
                 itemsForStairsHtml += `
-                    <div class="stair-missing-item mt-4 text-center">
-                        <p class="tiny-text mb-2">¿Crees que algún otro mueble tampoco cabrá?</p>
-                        <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.8rem;" onclick="showAllAccessItems()">Mostrar toda mi lista de muebles</button>
+                    <div class="stair-missing-item mt-4">
+                        <button class="stair-show-all-btn" onclick="showAllAccessItems()">Ver todo el inventario →</button>
                     </div>
                 `;
             }
 
         } else {
             // Show All View: Grouped by room
-            itemsForStairsHtml += `<p class="stair-info-msg">Aquí tienes todos tus muebles. Marca aquellos que creas que <strong>NO cabrán</strong> en el ascensor:</p>`;
+            if (descEl) descEl.textContent = 'Marca los artículos que no cabrán en el ascensor:';
 
             // Group the selected items by their section name
             const groupedBySection = {};
@@ -1240,10 +1321,9 @@ function renderInventoryStairs() {
                 itemsForStairsHtml += `<div class="stair-items-grid mb-4">`;
                 items.forEach(item => {
                     const key = `${item.id}_${item.dimIdx}`;
-                    const isChecked = state.accesses.stairItems[key] ? 'checked' : '';
+                    const isChecked = state.accesses.stairItems[key] ? 'selected' : '';
                     itemsForStairsHtml += `
-                        <label class="stair-item-check ${isChecked ? 'selected' : ''}">
-                            <input type="checkbox" onchange="toggleStairItem('${key}', this.checked)" ${isChecked}>
+                        <label class="stair-item-check ${isChecked}" onclick="toggleStairItem('${key}', this)">
                             <div class="stair-item-details">
                                 <span class="stair-item-name">${item.name}</span>
                                 <span class="stair-item-dim">${item.label}</span>
@@ -1265,7 +1345,7 @@ function renderInventoryStairs() {
         itemsForStairsHtml += `<p class="stair-info-msg" style="color:var(--text-secondary)">No tienes muebles en tu inventario. Puedes continuar.</p>`;
     }
 
-    container.innerHTML = `<div class="stair-items-section mt-4">${itemsForStairsHtml}</div>`;
+    container.innerHTML = `<div class="stair-items-section">${itemsForStairsHtml}</div>`;
 }
 
 function setElevator(type, val) {
@@ -1276,11 +1356,14 @@ function setElevator(type, val) {
     recalculate();
 }
 
-function toggleStairItem(key, isChecked) {
-    if (isChecked) {
-        state.accesses.stairItems[key] = true;
-    } else {
+function toggleStairItem(key, el) {
+    const isSelected = el.classList.contains('selected');
+    if (isSelected) {
         delete state.accesses.stairItems[key];
+        el.classList.remove('selected');
+    } else {
+        state.accesses.stairItems[key] = true;
+        el.classList.add('selected');
     }
     recalculate();
 }
@@ -1309,7 +1392,7 @@ function selectPlan(plan) {
         }
     }
 
-    document.getElementById('btn-to-step5').disabled = false;
+    document.getElementById('btn-to-step6').disabled = false;
 }
 
 function selectPlanVariant(plan, variant) {
@@ -1319,6 +1402,71 @@ function selectPlanVariant(plan, variant) {
         if (radio) radio.checked = true;
     }
     selectPlan(plan);
+}
+
+// ===========================
+// BUDGET REVEAL (STEP 6 → 7)
+// ===========================
+
+function validateAndShowBudget() {
+    const nameEl = document.getElementById('lead-name');
+    const emailEl = document.getElementById('lead-email');
+    const phoneEl = document.getElementById('lead-phone');
+
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const phone = phoneEl.value.trim();
+
+    // Reset error states
+    [nameEl, emailEl, phoneEl].forEach(el => el.classList.remove('input-error', 'animate-shake'));
+
+    let isValid = true;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9+\s-]{9,}$/;
+
+    if (!name) { nameEl.classList.add('input-error', 'animate-shake'); isValid = false; }
+    if (!email || !emailRegex.test(email)) { emailEl.classList.add('input-error', 'animate-shake'); isValid = false; }
+    if (!phone || !phoneRegex.test(phone)) { phoneEl.classList.add('input-error', 'animate-shake'); isValid = false; }
+
+    if (!isValid) {
+        setTimeout(() => [nameEl, emailEl, phoneEl].forEach(el => el.classList.remove('animate-shake')), 500);
+        return;
+    }
+
+    // Hide current footer so it doesn't float above the loading overlay
+    showWizardFooter(null);
+
+    // Show loading overlay
+    const overlay = document.getElementById('budget-loading-overlay');
+    overlay.classList.remove('hidden');
+    overlay.offsetHeight; // force reflow so transition fires
+    overlay.classList.add('visible');
+
+    // After animation delay, reveal step-7
+    setTimeout(() => {
+        renderStep6Summary();
+
+        document.querySelectorAll('.step-content').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('active', 'step-entering');
+            el.style.opacity = '';
+            el.style.transform = '';
+            el.style.transition = '';
+        });
+
+        overlay.classList.remove('visible');
+        overlay.classList.add('fade-out');
+
+        // Activate budget-mode to hide header/progress
+        const wizardContainer = document.querySelector('.wizard-container');
+        if (wizardContainer) wizardContainer.classList.add('budget-mode');
+
+        setTimeout(() => {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('fade-out');
+            showNewStep(7);
+        }, 450);
+    }, 2700);
 }
 
 // ===========================
@@ -1344,9 +1492,9 @@ function initMap() {
         setTimeout(() => map.invalidateSize(), 100);
     }
 
-    if (state.origin && state.dest && state.dest !== 'Pendiente') {
+    if (!isOnboarding && state.origin && state.dest && state.dest !== 'Pendiente') {
         geocodeAndDrawRoute(state.origin, state.dest);
-    } else if (state.origin) {
+    } else if (!isOnboarding && state.origin) {
         fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(state.origin)}&limit=1`)
             .then(r => r.json())
             .then(data => {
@@ -1418,6 +1566,18 @@ function startMapOnboarding() {
     const container = document.querySelector('.wizard-container');
     container.classList.add('map-focus-mode');
 
+    // Disable map interaction during fullscreen onboarding
+    if (map) {
+        map.dragging.disable();
+        map.touchZoom.disable();
+        map.scrollWheelZoom.disable();
+        map.doubleClickZoom.disable();
+        map.boxZoom.disable();
+    }
+
+    // Hide wizard footer bars during map mode
+    showWizardFooter(null);
+
     // Hide any existing route/markers to prevent duplicated icons when returning to Step 2
     if (typeof markerA !== 'undefined' && markerA) { map.removeLayer(markerA); }
     if (typeof markerB !== 'undefined' && markerB) { map.removeLayer(markerB); }
@@ -1455,7 +1615,7 @@ function renderAccessOnboarding(pointType) {
             <div class="popup-header-row">
                 <h3>${title}</h3>
             </div>
-            <p class="popup-addr justify-center"><i class="fi fi-rr-marker"></i> ${shortAddr}</p>
+            <p class="popup-addr">${shortAddr}</p>
             <div class="popup-summary-icons justify-center mb-4" id="popup-summary-${pointType}"></div>
             
             <div class="popup-form popup-steps-container">
@@ -1584,37 +1744,54 @@ function focusMapOnPoint(address, pointType, popupContent, instant) {
                 const lon = parseFloat(data[0].lon);
                 const markerPos = L.latLng(lat, lon);
 
-                // Remove previous onboarding marker
-                if (onboardingMarker) {
-                    map.removeLayer(onboardingMarker);
-                    onboardingMarker = null;
-                }
+                const mapContainer = document.getElementById('map');
+                const containerH = mapContainer ? mapContainer.offsetHeight : 600;
+                const pixelShift = Math.round(containerH * 0.25);
 
-                // Create marker at geocoded position (Big size for onboarding)
-                const letter = pointType === 'origin' ? 'A' : 'B';
-                onboardingMarker = L.marker(markerPos, { icon: createLetterMarkerIcon(letter, true) }).addTo(map);
+                // Helper: place marker, bind tooltip, center view
+                const placeAndCenter = (animated) => {
+                    // Remove previous onboarding marker
+                    if (onboardingMarker) {
+                        map.removeLayer(onboardingMarker);
+                        onboardingMarker = null;
+                    }
 
-                // Bind popup
-                if (popupContent) {
-                    onboardingMarker.bindTooltip(popupContent, {
-                        className: 'onboarding-popup',
-                        direction: 'bottom',
-                        permanent: true,
-                        interactive: true,
-                        offset: [0, 5],
-                        opacity: 1
-                    });
-                    onboardingMarker.openTooltip();
-                }
+                    // Create marker at geocoded position (Big size for onboarding)
+                    const letter = pointType === 'origin' ? 'A' : 'B';
+                    onboardingMarker = L.marker(markerPos, { icon: createLetterMarkerIcon(letter, true) }).addTo(map);
 
-                // Center map with offset so both marker + popup are visible
-                // Offset latitude UP so the popup below the marker isn't cut off
-                const targetPos = [lat - 0.003, lon];
+                    // Bind popup
+                    if (popupContent) {
+                        onboardingMarker.bindTooltip(popupContent, {
+                            className: 'onboarding-popup',
+                            direction: 'bottom',
+                            permanent: true,
+                            interactive: true,
+                            offset: [0, 5],
+                            opacity: 1
+                        });
+                        onboardingMarker.openTooltip();
+                    }
+
+                    if (animated) {
+                        // Fly to a point SOUTH of marker so marker appears above center
+                        // panBy([0, +px]) moves viewport south, so we subtract lat
+                        const degreesPerPixel = 360 / (Math.pow(2, 15) * 256);
+                        const offsetLat = lat - (pixelShift * degreesPerPixel);
+                        map.flyTo([offsetLat, lon], 15, { duration: 1.8, easeLinearity: 0.15 });
+                    } else {
+                        // Origin: use panBy (proven to work correctly)
+                        map.setView([lat, lon], 15, { animate: false });
+                        setTimeout(() => map.panBy([0, pixelShift], { animate: false }), 10);
+                    }
+                };
 
                 if (instant) {
-                    map.setView(targetPos, 15, { animate: false });
+                    // First point (origin): no transition
+                    placeAndCenter(false);
                 } else {
-                    map.flyTo(targetPos, 15, { duration: 1.5 });
+                    // Transition A → B: simple flyTo like Google Maps
+                    placeAndCenter(true);
                 }
             }
         });
@@ -1640,7 +1817,6 @@ function nextOnboardingStep() {
 function finishOnboarding() {
     isOnboarding = false;
     const container = document.querySelector('.wizard-container');
-    container.classList.remove('map-focus-mode');
 
     // Convert onboarding marker to stable markerB
     if (onboardingMarker) {
@@ -1661,20 +1837,48 @@ function finishOnboarding() {
         geocodeAndDrawRoute(state.origin, state.dest);
     }
 
-    // Jump to inventory step
-    goToWizardStep(3);
+    // Transition: fade out map fullscreen → reveal wizard
+    container.style.transition = 'opacity 0.3s ease';
+    container.style.opacity = '0';
 
-    // Force map refresh to standard size, then fit route bounds to new mini layout
-    setTimeout(() => { if (map) map.invalidateSize(); }, 50);
-    setTimeout(() => { if (map) map.invalidateSize(); }, 100);
     setTimeout(() => {
+        // Remove fullscreen mode
+        container.classList.remove('map-focus-mode');
+
+        // Enable map interaction for mini sidebar view
         if (map) {
-            map.invalidateSize();
-            if (manualRouteLine && !isOnboarding) {
-                map.fitBounds(manualRouteLine.getBounds(), { padding: [20, 20], maxZoom: 16 });
-            }
+            map.dragging.enable();
+            map.touchZoom.enable();
+            map.scrollWheelZoom.enable();
+            map.doubleClickZoom.enable();
+            map.boxZoom.enable();
         }
-    }, 200);
+
+        // Jump to inventory step (step 3)
+        goToWizardStep(3);
+
+        // Fade wizard in
+        requestAnimationFrame(() => {
+            container.style.opacity = '1';
+        });
+
+        // Force map refresh to standard size, then fit route bounds to new mini layout
+        setTimeout(() => { if (map) map.invalidateSize(); }, 50);
+        setTimeout(() => { if (map) map.invalidateSize(); }, 100);
+        setTimeout(() => {
+            if (map) {
+                map.invalidateSize();
+                if (manualRouteLine && !isOnboarding) {
+                    map.fitBounds(manualRouteLine.getBounds(), { padding: [20, 20], maxZoom: 16 });
+                }
+            }
+        }, 200);
+
+        // Clean up transition
+        setTimeout(() => {
+            container.style.transition = '';
+        }, 400);
+    }, 300);
 }
 
 function renderRouteSummary() {
@@ -1790,8 +1994,8 @@ function geocodeAndDrawRoute(originStr, destStr) {
                         if (markerA) { map.removeLayer(markerA); markerA = null; }
                         if (markerB) { map.removeLayer(markerB); markerB = null; }
 
-                        // Snapped Markers
-                        if (coords.length > 0) {
+                        // Snapped Markers — only create when NOT in onboarding (onboarding has its own markers)
+                        if (!isOnboarding && coords.length > 0) {
                             markerA = L.marker(coords[0], { icon: createLetterMarkerIcon('A', false) }).addTo(map);
                             markerB = L.marker(coords[coords.length - 1], { icon: createLetterMarkerIcon('B', false) }).addTo(map);
                         }
@@ -1844,11 +2048,6 @@ let mapLabState = {
     brightness: 2
 };
 
-function toggleMapLab() {
-    const panel = document.getElementById('map-lab');
-    if (panel) panel.classList.toggle('collapsed');
-}
-
 function updateMapTiles(type) {
     if (!map) return;
     map.eachLayer(layer => {
@@ -1863,21 +2062,6 @@ function hexToRgb(hex) {
     const g = parseInt(hex.slice(3, 5), 16) / 255;
     const b = parseInt(hex.slice(5, 7), 16) / 255;
     return { r, g, b };
-}
-
-function updateMapLab(param, value) {
-    mapLabState[param] = parseFloat(value);
-    const valEl = document.getElementById(`val-${param}`);
-    if (valEl) valEl.innerText = value;
-    applyMapLabFilters();
-}
-
-function updateMapLabColor(param, value) {
-    mapLabState[param] = value;
-    if (param === 'icons') {
-        document.documentElement.style.setProperty('--marker-color', value);
-    }
-    applyMapLabFilters();
 }
 
 function applyMapLabFilters() {
@@ -1913,38 +2097,6 @@ function applyMapLabFilters() {
         document.head.appendChild(labStyle);
     }
     labStyle.innerHTML = `.leaflet-tile { filter: ${filterStr} !important; }`;
-}
-
-function copyMapConfig() {
-    const { streets, land, icons, grayscale, sepia, saturate, huerotate, invert, contrast, brightness } = mapLabState;
-
-    const config = `
-/* CONFIGURACIÓN ULTIMATE MAP LAB (V3) */
-Colores:
-  - Calles: ${streets}
-  - Suelo: ${land}
-  - Iconos: ${icons}
-
-Filtros:
-  - Grayscale: ${grayscale}
-  - Sepia: ${sepia}
-  - Saturate: ${saturate}
-  - Hue-rotate: ${huerotate}deg
-  - Invert: ${invert}
-  - Contraste: ${contrast}
-  - Brillo: ${brightness}
-
-Map Tiles: ${document.querySelector('#map-lab select').value}
-    `;
-
-    navigator.clipboard.writeText(config.trim()).then(() => {
-        const btn = document.querySelector('#map-lab .btn-primary');
-        if (btn) {
-            const oldText = btn.innerText;
-            btn.innerText = '¡Copiado! ✅';
-            setTimeout(() => btn.innerText = oldText, 2000);
-        }
-    });
 }
 
 // ===========================
@@ -2165,9 +2317,8 @@ function renderFurnitureTabs(updateControls = true) {
     }
 
     const step3Main = document.getElementById('step-3-main');
-    const footerActions = step3Main ? step3Main.querySelector('.wizard-footer-actions') : null;
-    if (footerActions) {
-        footerActions.parentNode.insertBefore(content, footerActions);
+    if (step3Main) {
+        step3Main.appendChild(content);
     } else if (mainArea) {
         mainArea.appendChild(content);
     }
@@ -2400,7 +2551,7 @@ function generateCalendar() {
     grid.innerHTML = '';
 
     if (headerTitle) {
-        headerTitle.innerText = `${monthNames[state.calMonth]} ${state.calYear} `;
+        headerTitle.innerText = `${monthNames[state.calMonth]} ${state.calYear}`;
     }
 
     const today = new Date();
@@ -2410,7 +2561,6 @@ function generateCalendar() {
     let firstDayAdjusted = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
     const totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
 
-    // Load blocked dates and surcharge from "backend"
     const blockedDates = JSON.parse(localStorage.getItem('pompa_blocked_dates') || '[]');
     state.weekendSurchargePercent = parseFloat(localStorage.getItem('pompa_weekend_surcharge') || '15');
 
@@ -2433,12 +2583,11 @@ function generateCalendar() {
 
         const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
         const isBlocked = blockedDates.includes(dateStr);
-        const isTooSoon = loopDate < securityLimit && loopDate.toDateString() !== today.toDateString(); // Actually we just disable if < today or < 48h
 
         if (loopDate < today || loopDate < securityLimit || isBlocked) {
             div.classList.add('disabled');
             if (isBlocked) div.classList.add('full');
-            div.innerHTML = `<span class="c-date"> ${day}</span> ${isBlocked ? '<span class="c-lbl">Completo</span>' : ''} `;
+            div.innerHTML = `<span class="c-date">${day}</span>${isBlocked ? '<span class="c-lbl">Completo</span>' : ''}`;
             grid.appendChild(div);
             continue;
         }
@@ -2447,23 +2596,20 @@ function generateCalendar() {
 
         let priceMod = isWeekend ? (1 + state.weekendSurchargePercent / 100) : 1.0;
 
-        let targetDateStr = `${day} de ${monthNames[state.calMonth]}, ${state.calYear} `;
+        let targetDateStr = `${day} de ${monthNames[state.calMonth]}, ${state.calYear}`;
         if (state.date === targetDateStr) {
             div.classList.add('active');
         }
 
-        const markupPrice = Math.round(state.totalBase * priceMod);
-
         div.innerHTML = `
-            <span class="c-date"> ${day}</span>
-                ${isWeekend ? '<span class="c-lbl">Sujeto a suplemento</span>' : ''}
+            <span class="c-date">${day}</span>
+            ${isWeekend ? '<span class="c-lbl">Sujeto a suplemento</span>' : ''}
         `;
 
         div.onclick = () => selectDate(div, day, priceMod, targetDateStr, isWeekend);
         grid.appendChild(div);
     }
 
-    // Add surcharge warning below calendar if not already there
     let warningEl = document.getElementById('cal-surcharge-warning');
     if (!warningEl) {
         warningEl = document.createElement('p');
@@ -2471,7 +2617,7 @@ function generateCalendar() {
         warningEl.className = 'cal-info-text';
         grid.parentNode.appendChild(warningEl);
     }
-    warningEl.innerHTML = `Mudanzas en fin de semana o festivos llevan un suplemento del <strong> ${state.weekendSurchargePercent}%</strong> sobre la tarifa base. <br> <small>Nos pondremos en contacto contigo para confirmar la disponibilidad exacta.</small>`;
+    warningEl.innerHTML = `Mudanzas en fin de semana o festivos llevan un suplemento del <strong>${state.weekendSurchargePercent}%</strong> sobre la tarifa base.<br><small>Nos pondremos en contacto contigo para confirmar la disponibilidad exacta.</small>`;
 }
 
 function changeMonth(direction) {
@@ -2511,7 +2657,8 @@ function selectDate(element, day, priceMod, fullDateString, isWeekend) {
     state.dateMultiplier = priceMod;
     state.aplica_suplemento_fin_de_semana = isWeekend;
 
-    document.getElementById('sum-date').innerText = state.date;
+    const sumDateEl = document.getElementById('sum-date');
+    if (sumDateEl) sumDateEl.innerText = state.date;
     document.getElementById('btn-to-step5').disabled = false;
 
     recalculate();
@@ -2599,8 +2746,8 @@ function calculateFinalPriceRange() {
 function renderStep6Summary() {
     const { minPrice, maxPrice } = calculateFinalPriceRange();
 
-    document.getElementById('final-price-range').innerText = `${minPrice}€ - ${maxPrice}€* `;
-    document.getElementById('final-sum-route').innerText = `${state.origin} → ${state.dest} `;
+    document.getElementById('final-price-range').innerHTML = `${minPrice.toLocaleString('es-ES')}€ – ${maxPrice.toLocaleString('es-ES')}€<span class="budget-asterisk">*</span>`;
+    document.getElementById('final-sum-route').innerText = `${state.origin} → ${state.dest}`;
     document.getElementById('final-sum-date').innerText = state.date || 'Sin decidir';
 
     let planText = state.plan === 'esencial' ? 'Plan Esencial ' + (state.planVariant === 'domicilio' ? '(Domicilio)' : '(Pie de calle)') :
@@ -2611,10 +2758,64 @@ function renderStep6Summary() {
 
     const countEl = document.getElementById('sum-items-count');
     document.getElementById('final-sum-items').innerText = countEl ? countEl.innerText + ' bultos' : '0 bultos';
+
+    renderBudgetInventory();
+}
+
+function renderBudgetInventory() {
+    const list = document.getElementById('budget-inv-list');
+    const badge = document.getElementById('budget-inv-count');
+    if (!list) return;
+
+    let html = '';
+    let totalItems = 0;
+
+    furnitureConfig.sections.forEach(section => {
+        const sectionItems = section.items.filter(item => (state.inventory[item.id] || 0) > 0);
+        if (sectionItems.length === 0) return;
+
+        const sectionCount = sectionItems.reduce((a, item) => {
+            if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
+                return a + state.itemDimensions[item.id].length;
+            }
+            return a + (state.inventory[item.id] || 0);
+        }, 0);
+        totalItems += sectionCount;
+
+        const icon = SECTION_ICONS[section.icon] || '';
+        const itemsHtml = sectionItems.map(item => {
+            if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
+                return state.itemDimensions[item.id].map(dim =>
+                    `<span class="binv-chip">${item.name}<span class="binv-chip-dim">${dim.label}</span></span>`
+                ).join('');
+            } else {
+                const qty = state.inventory[item.id] || 0;
+                return `<span class="binv-chip">${item.name}<span class="binv-chip-qty">${qty}</span></span>`;
+            }
+        }).join('');
+
+        html += `
+            <div class="binv-room">
+                <div class="binv-room-header">
+                    <span class="binv-room-icon">${icon}</span>
+                    <span class="binv-room-name">${section.name}</span>
+                    <span class="binv-room-count">${sectionCount}</span>
+                </div>
+                <div class="binv-room-items">${itemsHtml}</div>
+            </div>`;
+    });
+
+    if (!html) {
+        html = `<div class="binv-empty">No hay artículos en el inventario</div>`;
+    }
+
+    list.innerHTML = html;
+    if (badge) badge.textContent = totalItems;
 }
 
 function submitLeadForm() {
     const name = document.getElementById('lead-name').value.trim();
+    const email = document.getElementById('lead-email') ? document.getElementById('lead-email').value.trim() : '';
     const phone = document.getElementById('lead-phone').value.trim();
     const notes = document.getElementById('lead-notes').value.trim();
 
@@ -2638,6 +2839,7 @@ function submitLeadForm() {
         id: Date.now(),
         date: new Date().toISOString(),
         name,
+        email,
         phone,
         notes,
         origin: state.origin,
@@ -2655,15 +2857,18 @@ function submitLeadForm() {
     localStorage.setItem('Presupuestos_Leads', JSON.stringify(leads));
 
     // Transition to Thank you screen
-    document.getElementById('step-6').classList.add('hidden');
-    document.getElementById('step-6').classList.remove('active');
+    document.getElementById('step-7').classList.add('hidden');
+    document.getElementById('step-7').classList.remove('active');
+
+    // Hide footer on thanks screen
+    showWizardFooter(null);
 
     const thanksStep = document.getElementById('step-thanks');
     thanksStep.classList.remove('hidden');
     thanksStep.classList.add('active');
 
-    document.getElementById('thanks-title').innerText = `¡Gracias, ${name.split(' ')[0]} !`;
-    document.getElementById('thanks-desc').innerHTML = `Hemos recibido tu solicitud.Nuestro equipo revisará la ruta y te llamaremos en menos de 24 horas al <strong> ${phone}</strong> para darte el precio final.`;
+    document.getElementById('thanks-title').innerText = `¡Gracias, ${name.split(' ')[0]}!`;
+    document.getElementById('thanks-desc').innerHTML = `Hemos recibido tu solicitud. Nuestro equipo revisará la ruta y te llamaremos en menos de 24 horas al <strong>${phone}</strong> para darte el precio final.`;
 
     // Hide parts of wizard not needed on success page
     const headerDiv = document.querySelector('.wizard-header > div');
@@ -2674,6 +2879,9 @@ function submitLeadForm() {
 
     const sidebar = document.querySelector('.wizard-sidebar');
     if (sidebar) sidebar.style.display = 'none';
+
+    const closeBtn = document.querySelector('.wizard-close-btn');
+    if (closeBtn) closeBtn.style.display = 'none';
 }
 
 
