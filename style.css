@@ -31,7 +31,8 @@ body {
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    padding-top: 88px; /* offset for fixed navbar */
+    padding-top: 88px;
+    /* offset for fixed navbar */
 }
 
 /* Custom Scrollbar */
@@ -219,7 +220,7 @@ a {
     backdrop-filter: blur(18px) saturate(1.2);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
     box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    transition: box-shadow 0.4s cubic-bezier(.16,1,.3,1);
+    transition: box-shadow 0.4s cubic-bezier(.16, 1, .3, 1);
 }
 
 /* Sticky state — only adds shadow after hero */
@@ -239,14 +240,14 @@ a {
     height: 40px;
     width: auto;
     object-fit: contain;
-    transition: height 0.35s cubic-bezier(.16,1,.3,1);
+    transition: height 0.35s cubic-bezier(.16, 1, .3, 1);
 }
 
 .logo-text-img {
     height: 34px;
     width: auto;
     object-fit: contain;
-    transition: height 0.35s cubic-bezier(.16,1,.3,1);
+    transition: height 0.35s cubic-bezier(.16, 1, .3, 1);
 }
 
 .nav-links {
@@ -603,8 +604,15 @@ html.wizard-open {
 }
 
 @keyframes rippleOut {
-    0%   { transform: scale(1);    opacity: 0.7; }
-    100% { transform: scale(1.08, 1.5); opacity: 0; }
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1.08, 1.5);
+        opacity: 0;
+    }
 }
 
 .quote-widget--highlight::before {
@@ -1648,38 +1656,114 @@ footer {
 }
 
 .wizard-overlay.active {
-    background: rgba(250, 248, 245, 0.98);
+    /* use a subtle transparent overlay so the underlying page blur is visible
+       and not tinted pink by an opaque white */
+    background: rgba(255, 255, 255, 0.3);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     pointer-events: all;
 }
 
-.wizard-container {
+/* Loader shown while wizard/map are booting */
+.wizard-loading {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100vw;
-    max-width: 100vw;
     height: 100vh;
-    max-height: 100vh;
-    background: #fdfcfa;
+    /* use site background color and start transparent */
+    background: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10002;
+    pointer-events: none;
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    transition: opacity 0.6s ease, backdrop-filter 0.6s ease;
+}
+
+.wizard-loading.visible {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+}
+
+.loader-text {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.wizard-loading.hidden {
+    display: none;
+}
+
+/* simple rotating border spinner */
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--text-primary);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.wizard-container {
+    /* wizard container defaults to filling viewport; margins are only added
+   for exceptionally wide displays (ultrawide) via aspect-ratio query. */
+    width: 100vw;
+    height: 100vh;
+    /* container is mostly transparent; page blur comes from overlay only */
+    background: rgba(255, 255, 255, 0.8);
     border-radius: 0;
     box-shadow: none;
-    /* No floating shadow */
     overflow: hidden;
     display: flex;
     flex-direction: column;
     opacity: 0;
-    transform: none;
-    /* No scale/translate for full screen */
-    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     padding-bottom: 90px;
-    /* Precise height for fixed footer */
     box-sizing: border-box;
+    margin: 0;
 }
+
+/* on ultrawide layouts (at least 1600px wide and wider than twice the height)
+   shrink slightly so we see margins around the popup. */
+@media (min-width: 1600px) and (min-aspect-ratio: 2/1) {
+    .wizard-container {
+        width: 90vw;
+        height: 90vh;
+        margin: auto;
+    }
+}
+
+/* small screens should be truly full‑screen to maximise space */
+@media (max-width: 1024px) {
+    .wizard-container {
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+    }
+}
+
+
 
 .wizard-container.visible {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: none;
 }
+
+
 
 .wizard-container.closing {
     opacity: 0;
@@ -1700,7 +1784,7 @@ footer {
 
 /* Force wizard-header always visible — prevents stagger animations from hiding it */
 .wizard-container.visible .wizard-header,
-.wizard-container.visible .wizard-header > div,
+.wizard-container.visible .wizard-header>div,
 .wizard-container.visible .wizard-title,
 .wizard-container.visible .wizard-subtitle {
     opacity: 1 !important;
@@ -1717,13 +1801,19 @@ footer {
     justify-content: space-between;
     align-items: center;
     padding: 28px 60px;
-    background: transparent;
+    /* ensure header area remains opaque white over blurred backdrop */
+    background: white;
     border-bottom: none;
     flex-shrink: 0;
     width: 100%;
     gap: 40px;
     position: relative;
     flex-wrap: wrap;
+}
+
+/* provide a subtle shadow so the top bar separates from the body content */
+.wizard-top-bar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .wizard-close-btn {
@@ -1758,7 +1848,7 @@ footer {
     flex-direction: column;
     align-items: flex-start;
     text-align: left;
-    background: transparent !important;
+    background: white !important;
     position: relative;
     flex: 1;
     min-width: 260px;
@@ -1911,6 +2001,8 @@ footer {
 .wizard-body {
     flex: 1;
     display: flex;
+    /* center main+sidebar pair on wide screens */
+    justify-content: center;
     overflow: hidden;
     min-height: 0;
     background: #fdfcfa;
@@ -1925,6 +2017,14 @@ footer {
     flex-direction: column;
     min-height: 0;
     overflow-y: auto;
+    /* allow full width; individual steps can constrain content */
+    width: 100%;
+}
+
+@media (min-width: 1024px) {
+    .wizard-main {
+        padding: 24px 40px 100px 40px;
+    }
 }
 
 .wizard-sidebar {
@@ -1938,10 +2038,10 @@ footer {
     align-self: flex-start;
     height: fit-content;
     transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-                max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-                min-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-                border-color 0.4s ease;
+        max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        min-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        padding 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.4s ease;
 }
 
 /* Steps without sidebar: calendar (4) and plan selection (5) */
@@ -1973,7 +2073,8 @@ footer {
 
 /* Map Focus Mode (Onboarding) — keeps top bar visible */
 .map-focus-mode {
-    padding-bottom: 0 !important; /* Remove footer space */
+    padding-bottom: 0 !important;
+    /* Remove footer space */
 }
 
 .map-focus-mode .wizard-main {
@@ -2688,6 +2789,9 @@ footer {
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(172, 150, 106, 0.15) transparent;
+
+    /* no width cap here – controls can stretch out to use available space */
+    width: 100%;
 }
 
 #step-3-main::-webkit-scrollbar {
@@ -2728,6 +2832,29 @@ footer {
     padding-bottom: 0;
     padding-top: 0;
     scrollbar-width: none;
+}
+
+/* When step‑3 is active, furniture items should form a responsive grid
+   instead of a long single column. Each cell will take at least 320px but
+   expand to fill remaining space, allowing 2‑3 items side by side on wide
+   screens. */
+.tab-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    /* Enforce same height for all items in the same row */
+    grid-auto-rows: 1fr;
+    gap: 16px 12px;
+    /* fill the available space in wizard-main */
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+    .tab-content {
+        grid-template-columns: 1fr;
+        max-width: none;
+    }
 }
 
 .tabs-header::-webkit-scrollbar {
@@ -2831,8 +2958,13 @@ footer {
     background: white;
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-sm);
-    margin-bottom: 12px;
+    margin-bottom: 0;
+    /* Let grid gap handle spacing */
     transition: all 0.3s ease;
+    /* Ensure all items have a consistent minimum height */
+    min-height: 100px;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 .inv-item:hover {
@@ -2840,39 +2972,40 @@ footer {
     background: white;
 }
 
-.inv-search-bar {
-    position: relative;
-    display: flex;
+.inv-search-inner {
+    position: absolute;
+    inset: 0;
+    margin-right: 0;
+    /* No longer need space for child btn */
+    display: none;
     align-items: center;
-    justify-content: flex-end;
-    margin-bottom: 0;
-    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    background: transparent;
-    padding: 0;
-    border: none;
-    box-sizing: border-box;
-    gap: 0;
+    padding: 0 14px;
+    z-index: 1;
 }
 
-.inv-search-bar:not(.expanded) {
-    width: 50px;
-    height: 50px;
-    min-width: 50px;
-    flex: 0 0 auto;
+.inv-search-inner.active {
+    display: flex;
 }
 
-.inv-search-bar.expanded {
-    width: 100%;
-    height: 50px;
+.rooms-wrapper {
+    position: relative;
+    /* Crucial for internal indicator positioning */
+    display: flex;
     flex: 1 1 auto;
-    gap: 8px;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.2s ease;
+}
+
+.rooms-wrapper.hidden {
+    display: none;
 }
 
 .search-toggle-btn {
     position: relative;
-    flex: 0 0 50px;
-    width: 50px;
-    height: 50px;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
     border-radius: 12px;
     background: var(--accent-light);
     border: 1px solid rgba(0, 0, 0, 0.06);
@@ -2895,47 +3028,29 @@ footer {
     pointer-events: auto;
 }
 
-.inv-search-bar input {
-    width: 0px;
-    flex: 0 0 0px;
-    height: 50px;
+.inv-search-inner input {
+    width: 100%;
+    height: 100%;
     padding: 0;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    font-family: var(--font-family);
-    font-size: 0.92rem;
-    color: var(--text-secondary);
+    border: none;
     background: transparent;
+    font-family: var(--font-family);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    outline: none;
     appearance: none;
     -webkit-appearance: none;
-    outline: none;
-    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, box-shadow 0.2s, color 0.2s, border-color 0.2s;
-    opacity: 0;
-    pointer-events: none;
 }
 
-.inv-search-bar.expanded input {
-    width: 100%;
-    flex: 1 1 0%;
-    padding: 0 16px;
-    border-color: rgba(0, 0, 0, 0.06);
-    background: var(--accent-light);
-    opacity: 1;
-    pointer-events: auto;
+.search-clear.hidden {
+    display: none;
 }
 
-.inv-search-bar.expanded input:focus {
-    color: var(--text-primary);
-    background: var(--accent-light);
-    border-color: rgba(0, 0, 0, 0.06);
-}
-
-.inv-search-bar .search-clear {
+.inv-search-inner .search-clear {
     position: absolute;
     right: 66px;
-    top: 0;
-    bottom: 0;
-    margin: auto;
+    top: 50%;
+    transform: translateY(-50%);
     background: none;
     border: none;
     cursor: pointer;
@@ -2953,10 +3068,13 @@ footer {
 .room-sq-btn {
     position: relative;
     z-index: 1;
-    flex: 0 0 auto;
+    /* Allow buttons to expand and share the full width equally */
+    flex: 1 1 0%;
     background: transparent;
     border: none;
-    padding: 10px 16px;
+    padding: 0 18px;
+    height: 100%;
+    /* Fill the 58px container */
     font-family: var(--font-family);
     font-size: 0.82rem;
     font-weight: 500;
@@ -2969,6 +3087,7 @@ footer {
     gap: 8px;
     border-radius: 8px;
     opacity: 0.55;
+    white-space: nowrap;
 }
 
 .room-sq-btn:hover {
@@ -2981,6 +3100,28 @@ footer {
     color: var(--text-primary);
     background: transparent;
     opacity: 1;
+}
+
+/* Subtle separator between rooms */
+.room-sq-btn:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -4.5px;
+    /* (gap 8px + width 1px) / 2 approx */
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.5px;
+    height: 14px;
+    background-color: rgba(0, 0, 0, 0.08);
+    /* Minimal vertical line */
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+/* Hide separator when room is active to blend with the white box */
+.room-sq-btn.active::after,
+.room-sq-btn:hover::after {
+    opacity: 0;
 }
 
 .room-sq-icon {
@@ -3025,36 +3166,41 @@ footer {
 
 .inv-controls-row {
     display: flex;
-    gap: 8px;
+    gap: 12px;
     align-items: center;
-    /* better vertical alignment */
     width: 100%;
-    min-width: 0;
-    flex-wrap: nowrap;
-    transition: gap 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+    position: relative;
 }
 
 .inv-controls-row.search-active {
-    gap: 0px;
+    gap: 8px;
 }
 
 .room-grid {
     position: relative;
     display: flex;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 4px;
-    background: var(--accent-light);
+    align-items: center;
     padding: 6px;
+    /* Added padding for the floating pill effect */
+    /* allow the container to grow or scroll rather than cut off buttons */
+    overflow-x: auto;
+    background: var(--accent-light);
     border-radius: 12px;
     border: 1px solid rgba(0, 0, 0, 0.06);
     flex: 1 1 auto;
-    max-width: 1200px;
+    width: 100%;
+    height: 58px;
+    margin: 0;
     min-width: 0;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
 }
+
+
+
 
 .room-grid-indicator {
     position: absolute;
@@ -3072,21 +3218,15 @@ footer {
 }
 
 .room-grid::-webkit-scrollbar {
-    display: none;
+    height: 6px;
 }
 
-/* Collapse grid smoothly when active */
-.inv-controls-row.search-active .room-grid {
-    flex: 0 0 0px;
-    max-width: 0px;
-    padding-left: 0;
-    padding-right: 0;
-    margin: 0;
-    border-width: 0;
-    opacity: 0;
-    overflow: hidden;
-    gap: 0;
+.room-grid::-webkit-scrollbar-thumb {
+    background: rgba(172, 150, 106, 0.25);
+    border-radius: 3px;
 }
+
+/* End of Room Grid indicators and scrollbars */
 
 .search-compact-row {
     margin-bottom: 24px;
@@ -3143,6 +3283,32 @@ footer {
     .inv-search-bar input {
         height: 58px;
         font-size: 0.78rem;
+    }
+
+    /* Stack controls and give full width on small screens */
+    .inv-controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 100%;
+        margin: 0;
+        position: static;
+    }
+
+    .room-grid,
+    .inv-search-bar.expanded {
+        flex: 0 0 100%;
+        max-width: 100%;
+        width: 100%;
+        padding-right: 12px;
+    }
+
+    .inv-search-bar.expanded {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        height: 58px;
     }
 }
 
@@ -3530,15 +3696,15 @@ footer {
 }
 
 /* Actions Footer within Wizards
-   Hoisted as direct children of .wizard-container so they are NEVER inside
-   an element that receives a CSS transform (wizardStaggerIn).
-   position:fixed inside a transformed ancestor breaks fixed positioning —
-   that was the root cause of the button jump on open. */
+   Placed as direct children of .wizard-container; switch to absolute to
+   pin inside the box rather than the viewport. (fixed in a transformed
+   ancestor caused jumping; absolute avoids that and stays attached.) */
 .wizard-footer-actions {
-    display: none;               /* hidden until .active is added by JS */
+    display: none;
+    /* hidden until .active is added by JS */
     justify-content: space-between;
     align-items: center;
-    position: fixed;
+    position: absolute;
     bottom: 0;
     left: 0;
     width: 100%;
@@ -3549,6 +3715,15 @@ footer {
     border-top: 1px solid var(--border-color);
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
     box-sizing: border-box;
+}
+
+/* on ultra‑wide monitors the footer already fills the container; remove extra offsets */
+@media (min-width: 1600px) and (min-aspect-ratio: 2/1) {
+    .wizard-footer-actions {
+        width: 100%;
+        left: 0;
+        right: 0;
+    }
 }
 
 .wizard-footer-actions.active {
@@ -4164,28 +4339,25 @@ footer {
 .map-stats-capsule {
     position: absolute;
     right: 14px;
-    bottom: 14px;
-    background: rgba(255, 255, 255, 0.85);
+    bottom: 18px;
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     padding: 6px 14px;
     border-radius: 0;
     font-size: 0.78rem;
-    font-weight: 400;
+    font-weight: 600;
     color: var(--text-primary);
-    box-shadow: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     border: 1px solid var(--border-color);
-    pointer-events: none;
+    pointer-events: all;
     display: flex;
     align-items: center;
     gap: 6px;
     transition: all 0.3s ease;
     opacity: 1;
     transform: translateY(0);
-    z-index: 5;
-    font-family: var(--font-family);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    z-index: 2000;
 }
 
 .map-stats-capsule.hidden {
@@ -5062,7 +5234,7 @@ footer {
         padding: 12px 20px;
     }
 
-    .bar-field + .bar-field {
+    .bar-field+.bar-field {
         border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
@@ -5744,11 +5916,15 @@ footer {
 }
 
 @keyframes thanks-circle {
-    to { stroke-dashoffset: 0; }
+    to {
+        stroke-dashoffset: 0;
+    }
 }
 
 @keyframes thanks-tick {
-    to { stroke-dashoffset: 0; }
+    to {
+        stroke-dashoffset: 0;
+    }
 }
 
 @media (max-width: 768px) {
@@ -6229,7 +6405,7 @@ footer {
 
 .stair-item-check:hover {
     border-color: var(--text-primary);
-    background: rgba(0,0,0,0.03);
+    background: rgba(0, 0, 0, 0.03);
 }
 
 .stair-item-check.selected {
@@ -6984,12 +7160,19 @@ footer {
     max-width: 400px;
     width: 100%;
     padding: 0 24px;
-    animation: bloCardIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    animation: bloCardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes bloCardIn {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Ring */
@@ -7008,7 +7191,7 @@ footer {
 
 .blo-ring-track {
     fill: none;
-    stroke: rgba(172,150,106,0.12);
+    stroke: rgba(172, 150, 106, 0.12);
     stroke-width: 3;
 }
 
@@ -7019,11 +7202,13 @@ footer {
     stroke-linecap: round;
     stroke-dasharray: 213.6;
     stroke-dashoffset: 213.6;
-    animation: bloRingFill 2.5s cubic-bezier(0.4,0,0.2,1) 0.2s forwards;
+    animation: bloRingFill 2.5s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
 }
 
 @keyframes bloRingFill {
-    to { stroke-dashoffset: 32; }
+    to {
+        stroke-dashoffset: 32;
+    }
 }
 
 .blo-ring-icon {
@@ -7037,8 +7222,17 @@ footer {
 }
 
 @keyframes bloIconPulse {
-    0%, 100% { opacity: 0.7; transform: scale(1); }
-    50%       { opacity: 1;   transform: scale(1.08); }
+
+    0%,
+    100% {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
 }
 
 /* Title */
@@ -7048,7 +7242,7 @@ footer {
     color: #1a1610;
     letter-spacing: -0.01em;
     text-align: center;
-    animation: bloFadeUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.15s both;
+    animation: bloFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 
 .blo-subtitle {
@@ -7056,12 +7250,19 @@ footer {
     color: var(--text-secondary);
     text-align: center;
     margin-top: -12px;
-    animation: bloFadeUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+    animation: bloFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
 }
 
 @keyframes bloFadeUp {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Steps */
@@ -7071,7 +7272,7 @@ footer {
     gap: 0;
     width: 100%;
     background: #fff;
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
     border-radius: 16px;
     padding: 6px 0;
     overflow: hidden;
@@ -7085,14 +7286,32 @@ footer {
     opacity: 0;
 }
 
-.blo-step--1 { animation: bloStepIn 0.4s cubic-bezier(0.16,1,0.3,1) 0.35s both; }
-.blo-step--2 { animation: bloStepIn 0.4s cubic-bezier(0.16,1,0.3,1) 0.9s  both; }
-.blo-step--3 { animation: bloStepIn 0.4s cubic-bezier(0.16,1,0.3,1) 1.45s both; }
-.blo-step--4 { animation: bloStepIn 0.4s cubic-bezier(0.16,1,0.3,1) 2.0s  both; }
+.blo-step--1 {
+    animation: bloStepIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+.blo-step--2 {
+    animation: bloStepIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.9s both;
+}
+
+.blo-step--3 {
+    animation: bloStepIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) 1.45s both;
+}
+
+.blo-step--4 {
+    animation: bloStepIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) 2.0s both;
+}
 
 @keyframes bloStepIn {
-    from { opacity: 0; transform: translateX(-8px); }
-    to   { opacity: 1; transform: translateX(0); }
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 .blo-step-check {
@@ -7111,28 +7330,45 @@ footer {
 .blo-step--3 .blo-step-check {
     background: var(--text-primary);
     color: #fff;
-    animation: bloCheckPop 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+    animation: bloCheckPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-.blo-step--1 .blo-step-check { animation-delay: 0.65s; }
-.blo-step--2 .blo-step-check { animation-delay: 1.2s; }
-.blo-step--3 .blo-step-check { animation-delay: 1.75s; }
+.blo-step--1 .blo-step-check {
+    animation-delay: 0.65s;
+}
+
+.blo-step--2 .blo-step-check {
+    animation-delay: 1.2s;
+}
+
+.blo-step--3 .blo-step-check {
+    animation-delay: 1.75s;
+}
 
 @keyframes bloCheckPop {
-    from { transform: scale(0.4); opacity: 0; }
-    to   { transform: scale(1);   opacity: 1; }
+    from {
+        transform: scale(0.4);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 /* Spinner for step 4 */
 .blo-step-check--spin {
-    border: 1.5px solid rgba(172,150,106,0.25);
+    border: 1.5px solid rgba(172, 150, 106, 0.25);
     color: var(--text-secondary);
-    animation: bloCheckPop 0.35s cubic-bezier(0.34,1.56,0.64,1) 2.1s both,
-               bloSpinIcon 1.1s linear 2.1s infinite;
+    animation: bloCheckPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 2.1s both,
+        bloSpinIcon 1.1s linear 2.1s infinite;
 }
 
 @keyframes bloSpinIcon {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .blo-step-label {
@@ -7149,21 +7385,29 @@ footer {
     animation: bloLabelDone 0s both;
 }
 
-.blo-step--1 .blo-step-label { animation-delay: 0.65s; }
-.blo-step--2 .blo-step-label { animation-delay: 1.2s; }
-.blo-step--3 .blo-step-label { animation-delay: 1.75s; }
+.blo-step--1 .blo-step-label {
+    animation-delay: 0.65s;
+}
+
+.blo-step--2 .blo-step-label {
+    animation-delay: 1.2s;
+}
+
+.blo-step--3 .blo-step-label {
+    animation-delay: 1.75s;
+}
 
 /* Shimmer price preview */
 .blo-price-preview {
     width: 100%;
     background: #fff;
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
     border-radius: 16px;
     padding: 18px 24px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    animation: bloFadeUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.4s both;
+    animation: bloFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
 }
 
 .blo-price-label {
@@ -7177,19 +7421,22 @@ footer {
 .blo-price-shimmer {
     height: 36px;
     border-radius: 8px;
-    background: linear-gradient(
-        90deg,
-        rgba(172,150,106,0.08) 0%,
-        rgba(172,150,106,0.2)  40%,
-        rgba(172,150,106,0.08) 80%
-    );
+    background: linear-gradient(90deg,
+            rgba(172, 150, 106, 0.08) 0%,
+            rgba(172, 150, 106, 0.2) 40%,
+            rgba(172, 150, 106, 0.08) 80%);
     background-size: 200% 100%;
     animation: bloShimmer 1.4s ease-in-out infinite;
 }
 
 @keyframes bloShimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
 }
 
 /* ===========================
@@ -7270,6 +7517,7 @@ footer {
     .contact-form-grid {
         grid-template-columns: 1fr;
     }
+
     .contact-lead-block--standalone {
         padding: 24px;
     }
@@ -7294,6 +7542,25 @@ footer {
     border-top: none;
 }
 
+/* Thanks Mode: Hide header and footer completely */
+.wizard-container.thanks-mode .wizard-top-bar,
+.wizard-container.thanks-mode .wizard-header {
+    display: none !important;
+}
+
+.wizard-container.thanks-mode .wizard-body {
+    border-top: none;
+    padding-top: 0;
+}
+
+.wizard-container.thanks-mode {
+    padding-bottom: 0 !important;
+}
+
+.wizard-container.thanks-mode .wizard-main {
+    padding-bottom: 0;
+}
+
 /* Main vertical layout: hero on top, details/inventory below */
 .budget-layout {
     display: flex;
@@ -7310,7 +7577,7 @@ footer {
 .budget-hero {
     flex-shrink: 0;
     background: linear-gradient(135deg, #faf6ee 0%, #f5f0e4 100%);
-    border: 1px solid rgba(172,150,106,0.14);
+    border: 1px solid rgba(172, 150, 106, 0.14);
     border-radius: 14px;
     padding: 22px 20px 12px;
     display: flex;
@@ -7372,7 +7639,7 @@ footer {
 }
 
 .budget-meta-sep {
-    color: rgba(172,150,106,0.35);
+    color: rgba(172, 150, 106, 0.35);
     font-size: 1rem;
     line-height: 1;
     user-select: none;
@@ -7407,13 +7674,13 @@ footer {
 /* Shared card base */
 .budget-card {
     background: #fff;
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
     border-radius: 14px;
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.025);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.025);
 }
 
 .budget-card-title {
@@ -7427,7 +7694,7 @@ footer {
     align-items: center;
     gap: 8px;
     padding-bottom: 10px;
-    border-bottom: 1px solid rgba(172,150,106,0.1);
+    border-bottom: 1px solid rgba(172, 150, 106, 0.1);
 }
 
 /* ── Details card ── */
@@ -7447,7 +7714,7 @@ footer {
     align-items: center;
     gap: 12px;
     padding: 11px 0;
-    border-bottom: 1px solid rgba(0,0,0,0.04);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
 .budget-detail-item:last-child {
@@ -7521,9 +7788,18 @@ footer {
     min-height: 0;
 }
 
-.budget-inv-list::-webkit-scrollbar { width: 4px; }
-.budget-inv-list::-webkit-scrollbar-thumb { background: rgba(172,150,106,0.25); border-radius: 4px; }
-.budget-inv-list::-webkit-scrollbar-track { background: transparent; }
+.budget-inv-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.budget-inv-list::-webkit-scrollbar-thumb {
+    background: rgba(172, 150, 106, 0.25);
+    border-radius: 4px;
+}
+
+.budget-inv-list::-webkit-scrollbar-track {
+    background: transparent;
+}
 
 .binv-room {
     display: flex;
@@ -7568,7 +7844,7 @@ footer {
     align-items: center;
     gap: 5px;
     background: #f8f5ef;
-    border: 1px solid rgba(172,150,106,0.1);
+    border: 1px solid rgba(172, 150, 106, 0.1);
     border-radius: 8px;
     padding: 4px 10px;
     font-size: 0.75rem;
@@ -7581,7 +7857,7 @@ footer {
     font-size: 0.68rem;
     color: var(--text-secondary);
     font-weight: 500;
-    background: rgba(0,0,0,0.05);
+    background: rgba(0, 0, 0, 0.05);
     border-radius: 4px;
     padding: 0px 4px;
 }
@@ -7597,24 +7873,35 @@ footer {
     .budget-layout {
         overflow-y: auto;
     }
+
     .budget-hero {
         padding: 24px 20px 12px;
     }
+
     .budget-amount {
         font-size: 2.2rem;
     }
+
     .budget-bottom {
         flex-direction: column;
         overflow: visible;
     }
+
     .budget-card--details {
         width: 100%;
     }
+
     .budget-card--inventory {
         min-height: 160px;
     }
-    .budget-card {
-        border-radius: 14px;
-        padding: 16px 18px;
-    }
+}
+
+/* Ensure no translucent footer in thanks mode */
+.wizard-container.thanks-mode::after {
+    display: none !important;
+}
+
+/* Ensure background is clean */
+.wizard-container.thanks-mode {
+    background: white !important;
 }

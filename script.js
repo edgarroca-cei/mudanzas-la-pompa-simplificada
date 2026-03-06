@@ -568,6 +568,8 @@ const state = {
     dateMultiplier: 1,
     calMonth: new Date().getMonth(),
     calYear: new Date().getFullYear(),
+    currentSectionId: 'dormitorio',
+    isSearchActive: false,
     inventorySearch: '',
     openSidebarSections: new Set(), // Track which sections are expanded in the sidebar
     aplica_suplemento_fin_de_semana: false,
@@ -754,7 +756,72 @@ function updateDimDisplay(itemId) {
 // WIZARD FLOW
 // ===========================
 
+let _wizardLoadCount = 0;
+let _wizardLoadStart = 0;
+let _wizardHideTimer = null;
+
+function showWizardLoader() {
+    const loader = document.getElementById('wizard-loading');
+    if (loader) {
+        loader.classList.remove('hidden');
+        // force browser to acknowledge change so transition works
+        requestAnimationFrame(() => loader.classList.add('visible'));
+    }
+    _wizardLoadCount = 0;
+    _wizardLoadStart = Date.now();
+    if (_wizardHideTimer) {
+        clearTimeout(_wizardHideTimer);
+        _wizardHideTimer = null;
+    }
+}
+
+function hideWizardLoader() {
+    const loader = document.getElementById('wizard-loading');
+    if (!loader || loader.classList.contains('hidden')) return;
+
+    _wizardLoadCount++;
+    const elapsed = Date.now() - _wizardLoadStart;
+    const minWait = 2500; // Increased to be very safe and "premium"
+    const maxWait = 5000;
+
+    // We reached the necessary milestones (count >= 2) OR took too long (maxWait)
+    // AND we have waited at least minWait.
+    const milestonesMet = _wizardLoadCount >= 2;
+    const timeMet = elapsed >= minWait;
+    const failSafeMet = elapsed >= maxWait;
+
+    if (_wizardHideTimer) {
+        clearTimeout(_wizardHideTimer);
+        _wizardHideTimer = null;
+    }
+
+    if ((milestonesMet && timeMet) || failSafeMet) {
+        // Start fade-out
+        loader.classList.remove('visible');
+
+        // After transition ends, hide completely
+        const cleanup = () => {
+            loader.classList.add('hidden');
+            loader.removeEventListener('transitionend', cleanup);
+            _wizardLoadCount = 0; // Final reset
+        };
+        loader.addEventListener('transitionend', cleanup);
+    } else {
+        // Not ready yet: 
+        // If milestones are met, wait for the full minWait.
+        // Otherwise, wait a bit and check again for milestones.
+        let nextCheck = 150;
+        if (milestonesMet && !timeMet) {
+            nextCheck = minWait - elapsed;
+        }
+        _wizardHideTimer = setTimeout(hideWizardLoader, nextCheck);
+    }
+}
+
 function openWizard() {
+    // display loading screen until map tiles (and route) have rendered
+    showWizardLoader();
+
     const quoteWidget = document.querySelector('.quote-widget');
     const wizardOverlay = document.getElementById('wizard-overlay');
     const wizardContainer = wizardOverlay.querySelector('.wizard-container');
@@ -764,7 +831,17 @@ function openWizard() {
     // No setTimeout means no frame where the scrollbar flickers.
     document.documentElement.classList.add('wizard-open');
 
-    if (!quoteWidget || !wizardOverlay) return;
+    if (!wizardOverlay) {
+        console.error('Wizard overlay NOT found!');
+        return;
+    }
+    if (!wizardContainer) {
+        console.error('Wizard container NOT found!');
+        return;
+    }
+    if (!quoteWidget) {
+        console.warn('Quote widget not found (might be on a different page)');
+    }
 
     const o = document.getElementById('route-origin')?.value || 'La Vall d\'Uixó';
     const d = document.getElementById('route-dest')?.value || 'Pendiente';
@@ -879,7 +956,19 @@ function closeWizard() {
         cleanupStaggerClasses(wizardContainer);
 
         // ── Reset wizard state so it can be re-opened cleanly ──
-        wizardContainer.classList.remove('budget-mode');
+        // immediately kill any pending hide timer and make sure loader is gone
+        if (_wizardHideTimer) {
+            clearTimeout(_wizardHideTimer);
+            _wizardHideTimer = null;
+        }
+        _wizardLoadCount = 0;
+        const loader = document.getElementById('wizard-loading');
+        if (loader) {
+            loader.classList.remove('visible');
+            loader.classList.add('hidden');
+        }
+
+        wizardContainer.classList.remove('budget-mode', 'thanks-mode');
         wizardContainer.classList.remove('map-focus-mode');
         isOnboarding = false;
 
@@ -888,13 +977,22 @@ function closeWizard() {
         if (headerDiv) headerDiv.style.opacity = '';
 
         const progBar = document.querySelector('.wizard-progress');
-        if (progBar) progBar.style.display = '';
+        if (progBar) {
+            progBar.style.display = '';
+            progBar.style.opacity = '';
+        }
 
         const sidebar = document.querySelector('.wizard-sidebar');
-        if (sidebar) sidebar.style.display = '';
+        if (sidebar) {
+            sidebar.style.display = '';
+            sidebar.style.opacity = '';
+        }
 
         const closeBtn = document.querySelector('.wizard-close-btn');
-        if (closeBtn) closeBtn.style.display = '';
+        if (closeBtn) {
+            closeBtn.style.display = '';
+            closeBtn.style.opacity = '';
+        }
 
         // Hide thanks & step-7, reset all steps
         document.querySelectorAll('.step-content').forEach(el => {
@@ -904,6 +1002,12 @@ function closeWizard() {
             el.style.transform = '';
             el.style.transition = '';
         });
+
+        // If we were in "Thanks Mode", reset all form data for the next time
+        const wasThanks = wizardContainer.classList.contains('thanks-mode');
+        if (wasThanks) {
+            resetWizardFormData();
+        }
 
         if (quoteWidget) {
             const heroChildren = [
@@ -930,6 +1034,80 @@ function closeWizard() {
             });
         }
     }, 400);
+}
+
+/**
+ * Resets the entire wizard state and UI to its initial "zero" values.
+ * Used after a successful form submission so new sessions start clean.
+ */
+function resetWizardFormData() {
+    // 1. Reset global state object
+    state.inventory = {};
+    state.itemDimensions = {};
+    state.accesses = {
+        originPropType: 'Piso',
+        originFloor: 0,
+        originElevator: true,
+        destPropType: 'Piso',
+        destFloor: 0,
+        destElevator: true,
+        stairItems: {}
+    };
+    state.date = null;
+    state.totalBase = BASE_FEE;
+    state.dateMultiplier = 1;
+    state.plan = null;
+    state.planVariant = 'pie_calle';
+    state.inventorySearch = '';
+    state.isSearchActive = false;
+    state.openSidebarSections.clear();
+
+    // 2. Reset Route inputs to defaults
+    const originInp = document.getElementById('route-origin');
+    if (originInp) originInp.value = 'La Vall d\'Uixó';
+    const destInp = document.getElementById('route-dest');
+    if (destInp) destInp.value = 'Valencia';
+
+    // 3. Clear Lead/Contact inputs
+    const leadIds = ['lead-name', 'lead-email', 'lead-phone', 'lead-notes'];
+    leadIds.forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) inp.value = '';
+    });
+
+    // 4. Reset Calendar UI
+    const calendarGrid = document.getElementById('calendar-grid');
+    if (calendarGrid) {
+        calendarGrid.querySelectorAll('.cal-day').forEach(d => {
+            d.classList.remove('selected', 'in-range', 'range-start', 'range-end');
+        });
+    }
+
+    // 5. Clear Map Route & Markers
+    if (routingControl) {
+        routingControl.setWaypoints([]);
+    }
+    if (manualRouteLine) {
+        map.removeLayer(manualRouteLine);
+        manualRouteLine = null;
+    }
+    if (markerA) { map.removeLayer(markerA); markerA = null; }
+    if (markerB) { map.removeLayer(markerB); markerB = null; }
+    const statsPill = document.getElementById('map-stats');
+    if (statsPill) statsPill.classList.add('hidden');
+
+    // 6. Refresh UI components to reflect empty state
+    recalculate();
+    renderRouteSummary();
+    renderFurnitureTabs();
+    renderSidebarInventory();
+
+    // Reset to first room in step 3
+    state.currentSectionId = 'dormitorio';
+    const roomBtns = document.querySelectorAll('.room-btn');
+    roomBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.room === 'dormitorio');
+    });
 }
 
 function toggleSumAccordion(id) {
@@ -1085,6 +1263,9 @@ function showNewStep(stepNum) {
         sub.innerHTML = 'Añade el mobiliario y enseres de tu mudanza.';
         document.getElementById('step-3-main').classList.remove('hidden');
         document.getElementById('step-3-stairs').classList.add('hidden');
+        // Seleccionar dormitorio por defecto al entrar en step 3
+        state.currentSectionId = 'dormitorio';
+        renderFurnitureTabs(true);
     } else if (stepNum === 4) {
         title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
         sub.innerText = 'Nos pondremos en contacto contigo para confirmar la fecha.';
@@ -1444,28 +1625,33 @@ function validateAndShowBudget() {
 
     // After animation delay, reveal step-7
     setTimeout(() => {
-        renderStep6Summary();
+        try {
+            renderStep6Summary();
 
-        document.querySelectorAll('.step-content').forEach(el => {
-            el.classList.add('hidden');
-            el.classList.remove('active', 'step-entering');
-            el.style.opacity = '';
-            el.style.transform = '';
-            el.style.transition = '';
-        });
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('active', 'step-entering');
+                el.style.opacity = '';
+                el.style.transform = '';
+                el.style.transition = '';
+            });
 
-        overlay.classList.remove('visible');
-        overlay.classList.add('fade-out');
+            // Activate budget-mode to hide header/progress
+            const wizardContainer = document.querySelector('.wizard-container');
+            if (wizardContainer) wizardContainer.classList.add('budget-mode');
 
-        // Activate budget-mode to hide header/progress
-        const wizardContainer = document.querySelector('.wizard-container');
-        if (wizardContainer) wizardContainer.classList.add('budget-mode');
-
-        setTimeout(() => {
-            overlay.classList.add('hidden');
-            overlay.classList.remove('fade-out');
             showNewStep(7);
-        }, 450);
+        } catch (e) {
+            console.error('Error rendering budget summary:', e);
+            // Even if it fails, we MUST hide the overlay so the user isn't stuck
+        } finally {
+            overlay.classList.remove('visible');
+            overlay.classList.add('fade-out');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('fade-out');
+            }, 450);
+        }
     }, 2700);
 }
 
@@ -1485,11 +1671,19 @@ function initMap() {
             boxZoom: false,
             keyboard: false
         }).setView([39.8228, -0.2225], 8);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png').addTo(map);
+        const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png');
+        tiles.addTo(map);
+        tiles.on('load', () => {
+            // hide loader when base tiles have loaded
+            hideWizardLoader();
+        });
         // Apply Lab filters on first load
         setTimeout(applyMapLabFilters, 50);
     } else {
-        setTimeout(() => map.invalidateSize(), 100);
+        setTimeout(() => {
+            map.invalidateSize();
+            hideWizardLoader();
+        }, 100);
     }
 
     if (!isOnboarding && state.origin && state.dest && state.dest !== 'Pendiente') {
@@ -1598,6 +1792,9 @@ function startMapOnboarding() {
     overlay.classList.remove('hidden');
 
     renderAccessOnboarding('origin');
+
+    // Signal loader that onboarding UI is ready (Signal #2)
+    hideWizardLoader();
 }
 
 let currentPopupIcons = [];
@@ -1966,6 +2163,8 @@ function geocodeAndDrawRoute(originStr, destStr) {
                 }).addTo(map);
 
                 routingControl.on('routesfound', function (e) {
+                    // once route is calculated we also remove loader (if still visible)
+                    hideWizardLoader();
                     const statsPill = document.getElementById('map-stats');
                     if (!statsPill) return;
                     const routes = e.routes;
@@ -2108,7 +2307,7 @@ function renderInventoryControls() {
     if (!step3Main) return;
 
     let controlsContainer = document.getElementById('inv-controls-container');
-    const currentSectionId = state.currentSectionId || furnitureConfig.sections[0].id;
+    const currentSectionId = state.currentSectionId || 'dormitorio';
     const isSearching = (state.inventorySearch && state.inventorySearch.length > 0);
     const sectionName = furnitureConfig.sections.find(s => s.id === currentSectionId)?.name || '';
 
@@ -2135,14 +2334,18 @@ function renderInventoryControls() {
         controlsContainer.innerHTML = `
             <div class="inv-controls-row ${state.isSearchActive ? 'search-active' : ''}" id="inv-controls-row">
                 <div class="room-grid" id="room-grid-container">
-                    ${roomsHtml}
+                    <div class="rooms-wrapper ${state.isSearchActive ? 'hidden' : ''}" id="rooms-wrapper">
+                        ${roomsHtml}
+                    </div>
+                    <div class="inv-search-inner ${state.isSearchActive ? 'active' : ''}" id="inv-search-inner">
+                        <input type="text" id="inv-search-input"
+                               placeholder="Buscar mueble..."
+                               value="${state.inventorySearch || ''}"
+                               oninput="handleSearch(this.value)">
+                        <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" title="Limpiar búsqueda" onclick="clearInvSearch()">×</button>
+                    </div>
                 </div>
                 <div class="inv-search-bar ${state.isSearchActive ? 'expanded' : ''}" id="inv-search-bar-wrap">
-                    <input type="text" id="inv-search-input"
-                           placeholder="Buscar mueble..."
-                           value="${state.inventorySearch || ''}"
-                           oninput="handleSearch(this.value)">
-                    <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" title="Limpiar búsqueda" onclick="clearInvSearch()">×</button>
                     <button class="search-toggle-btn" id="search-toggle-btn" onclick="toggleInvSearch()">
                         ${state.isSearchActive
                 ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
@@ -2156,6 +2359,29 @@ function renderInventoryControls() {
             </div>
         `;
     } else {
+        // ALWAYS update visibility classes based on state
+        const controlsRow = document.getElementById('inv-controls-row');
+        const roomsWrapper = document.getElementById('rooms-wrapper');
+        const searchInner = document.getElementById('inv-search-inner');
+        const searchInput = document.getElementById('inv-search-input');
+        const searchWrap = document.getElementById('inv-search-bar-wrap');
+        const toggleBtn = document.getElementById('search-toggle-btn');
+
+        if (controlsRow) controlsRow.classList.toggle('search-active', state.isSearchActive);
+        if (roomsWrapper) roomsWrapper.classList.toggle('hidden', state.isSearchActive);
+        if (searchInner) searchInner.classList.toggle('active', state.isSearchActive);
+        if (searchWrap) searchWrap.classList.toggle('expanded', state.isSearchActive);
+
+        if (toggleBtn) {
+            toggleBtn.innerHTML = state.isSearchActive
+                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+        }
+
+        if (state.isSearchActive && searchInput) {
+            searchInput.value = state.inventorySearch || '';
+        }
+
         const btnContainer = document.getElementById('room-grid-container');
         if (btnContainer) {
             const btns = btnContainer.querySelectorAll('.room-sq-btn');
@@ -2179,17 +2405,6 @@ function renderInventoryControls() {
         if (clearBtn) {
             if (state.inventorySearch) clearBtn.classList.remove('hidden');
             else clearBtn.classList.add('hidden');
-        }
-
-        const controlsRow = document.getElementById('inv-controls-row');
-        const searchWrap = document.getElementById('inv-search-bar-wrap');
-        const searchBtn = document.getElementById('search-toggle-btn');
-        if (controlsRow && searchWrap && searchBtn) {
-            controlsRow.className = `inv-controls-row ${state.isSearchActive ? 'search-active' : ''}`;
-            searchWrap.className = `inv-search-bar ${state.isSearchActive ? 'expanded' : ''}`;
-            searchBtn.innerHTML = state.isSearchActive
-                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
-                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
         }
 
         if (currentInput && !isInputFocused && currentInput.value !== state.inventorySearch) {
@@ -2527,7 +2742,7 @@ function renderSidebarInventory() {
             <div class="empty-inv">
                 <div class="empty-inv-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
                         <line x1="12" y1="22.08" x2="12" y2="12"/>
                     </svg>
@@ -2682,11 +2897,13 @@ function calculateFinalPriceRange() {
         let itemVol = 0.5;
 
         if (state.itemDimensions[id] && state.itemDimensions[id].length > 0) {
+            // Sum each individual item using its own multiplier (now for all items)
             state.itemDimensions[id].forEach(dim => {
                 supplements += itemSupplement * dim.multiplier;
                 volM3 += itemVol * dim.multiplier;
             });
         } else {
+            // Fallback for any legacy item or just in case
             supplements += itemSupplement * qty;
             volM3 += itemVol * qty;
         }
@@ -2857,6 +3074,12 @@ function submitLeadForm() {
     localStorage.setItem('Presupuestos_Leads', JSON.stringify(leads));
 
     // Transition to Thank you screen
+    const wizardContainer = document.querySelector('.wizard-container');
+    if (wizardContainer) {
+        wizardContainer.classList.add('thanks-mode');
+        wizardContainer.classList.remove('budget-mode');
+    }
+
     document.getElementById('step-7').classList.add('hidden');
     document.getElementById('step-7').classList.remove('active');
 
@@ -2986,7 +3209,7 @@ function submitLeadForm() {
                 if (spHero) spHero.src = post.cover || '';
                 if (spTag) spTag.innerText = post.tag || 'Mudanzas';
                 if (spBody) spBody.innerHTML = post.body || '';
-                if (spMeta) spMeta.innerText = `${formatDate(post.date)} · ${post.readTime || '5 min'} `;
+                if (spMeta) spMeta.innerText = `${formatDate(post.date)} · ${post.readTime || '5 min'}`;
 
                 // Populate Recommended Posts
                 const recommendedContainer = document.getElementById('recommended-posts');
