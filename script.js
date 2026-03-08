@@ -321,6 +321,445 @@ const UI_ICONS = {
     arrowRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`
 };
 
+function isWizardMobileView() {
+    return window.innerWidth <= 768;
+}
+
+function formatRouteAddress(address, fallback = 'Pendiente', maxLength = 24) {
+    if (!address || address === 'Pendiente') return fallback;
+    const shortAddress = address.split(',')[0].trim();
+    if (shortAddress.length <= maxLength) return shortAddress;
+    return `${shortAddress.slice(0, Math.max(0, maxLength - 3)).trim()}...`;
+}
+
+function getPropertyTypeLabel(type) {
+    if (!type) return 'Pendiente';
+    const normalized = String(type).toLowerCase();
+    if (normalized.includes('piso') || normalized.includes('apartamento')) return 'Piso';
+    if (normalized.includes('casa') || normalized.includes('chalet')) return 'Casa';
+    if (normalized.includes('oficina') || normalized.includes('local')) return 'Oficina';
+    if (normalized.includes('trastero') || normalized.includes('guardamuebles')) return 'Trastero';
+    return type;
+}
+
+function getFloorLabel(floorVal) {
+    return Number(floorVal) === 0 ? 'Bajo' : `${floorVal}a`;
+}
+
+function getAccessSummaryText(type, floorVal, hasElevator) {
+    const parts = [getPropertyTypeLabel(type), getFloorLabel(floorVal)];
+    parts.push(Number(floorVal) === 0 ? 'Acceso directo' : (hasElevator ? 'Con ascensor' : 'Sin ascensor'));
+    return parts.join(' · ');
+}
+
+function getRouteStageConfig(stage = state.routeStepStage) {
+    const isDest = stage === 'dest';
+
+    return {
+        stage: isDest ? 'dest' : 'origin',
+        title: isDest ? 'Entrega' : 'Recogida',
+        pointLabel: isDest ? 'Punto de entrega' : 'Punto de recogida',
+        address: isDest ? state.dest : state.origin,
+        propType: isDest ? state.accesses.destPropType : state.accesses.originPropType,
+        floor: isDest ? state.accesses.destFloor : state.accesses.originFloor,
+        elevator: isDest ? state.accesses.destElevator : state.accesses.originElevator,
+        stepIndex: isDest ? 2 : 1,
+        intro: isDest
+            ? 'Confirma el acceso final para cerrar la maniobra de entrega.'
+            : 'Define primero la maniobra real en la recogida.',
+        floorQuestion: isDest ? 'Planta de entrega' : 'Planta de recogida',
+        propertySetter: isDest ? 'destPropType' : 'originPropType',
+        floorSetter: isDest ? 'destFloor' : 'originFloor',
+        elevatorSetter: isDest ? 'dest' : 'origin'
+    };
+}
+
+let mobileRouteSheetHideTimer = null;
+
+function setResponsiveButtonLabel(button, desktopLabel, mobileLabel) {
+    if (!button) return;
+    button.innerHTML = `
+        <span class="btn-label-desktop">${desktopLabel}</span>
+        <span class="btn-label-mobile">${mobileLabel}</span>
+    `;
+    button.setAttribute('aria-label', desktopLabel);
+}
+
+function ensureMobileRouteSheetScaffold() {
+    const container = document.querySelector('.wizard-container');
+    if (!container) return {};
+
+    let backdrop = document.getElementById('mobile-route-sheet-backdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'mobile-route-sheet-backdrop';
+        backdrop.className = 'mobile-route-sheet-backdrop hidden';
+        backdrop.addEventListener('click', () => closeMobileRouteSheet());
+        container.appendChild(backdrop);
+    }
+
+    let sheet = document.getElementById('mobile-route-sheet');
+    if (!sheet) {
+        sheet = document.createElement('div');
+        sheet.id = 'mobile-route-sheet';
+        sheet.className = 'mobile-route-sheet hidden';
+        sheet.setAttribute('aria-hidden', 'true');
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        sheet.setAttribute('aria-labelledby', 'mobile-route-sheet-title');
+        sheet.innerHTML = `
+            <div class="mobile-route-sheet-handle" aria-hidden="true"></div>
+            <div class="mobile-route-sheet-header">
+                <div class="mobile-route-sheet-header-copy">
+                    <span class="mobile-route-sheet-kicker">Mi ruta</span>
+                    <h3 id="mobile-route-sheet-title">Resumen del trayecto</h3>
+                </div>
+                <button class="mobile-route-sheet-close" type="button" aria-label="Cerrar Mi ruta">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-route-sheet-body" id="mobile-route-sheet-body"></div>
+        `;
+        sheet.querySelector('.mobile-route-sheet-close')?.addEventListener('click', () => closeMobileRouteSheet());
+        container.appendChild(sheet);
+    }
+
+    return {
+        backdrop,
+        sheet,
+        body: sheet.querySelector('#mobile-route-sheet-body')
+    };
+}
+
+function ensureRouteStepFooterScaffold() {
+    const footer = document.getElementById('footer-step-2');
+    if (!footer) return {};
+
+    footer.classList.add('wizard-footer-actions--route');
+
+    const backBtn = document.getElementById('btn-route-back') || footer.querySelector('.btn-secondary');
+    const nextBtn = document.getElementById('btn-route-next') || footer.querySelector('.btn-primary');
+
+    if (backBtn) {
+        backBtn.id = 'btn-route-back';
+        backBtn.setAttribute('onclick', 'handleRouteStepBack()');
+    }
+
+    if (nextBtn) {
+        nextBtn.id = 'btn-route-next';
+        nextBtn.setAttribute('onclick', 'handleRouteStepContinue()');
+    }
+
+    let sheetBtn = document.getElementById('btn-route-sheet');
+    if (!sheetBtn) {
+        sheetBtn = document.createElement('button');
+        sheetBtn.type = 'button';
+        sheetBtn.id = 'btn-route-sheet';
+        sheetBtn.className = 'btn route-sheet-toggle';
+        sheetBtn.setAttribute('aria-label', 'Abrir Mi ruta');
+        sheetBtn.setAttribute('aria-expanded', 'false');
+        sheetBtn.innerHTML = `
+            <span class="route-sheet-toggle-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 18h6"></path>
+                    <path d="M3 6h10"></path>
+                    <path d="M3 12h14"></path>
+                    <path d="M18 6l3 3-3 3"></path>
+                    <path d="M14 12l3 3-3 3"></path>
+                </svg>
+            </span>
+            <span class="route-sheet-toggle-label">Mi ruta</span>
+        `;
+        sheetBtn.addEventListener('click', () => toggleMobileRouteSheet());
+        if (nextBtn) {
+            footer.insertBefore(sheetBtn, nextBtn);
+        } else {
+            footer.appendChild(sheetBtn);
+        }
+    }
+
+    return { footer, backBtn, nextBtn, sheetBtn };
+}
+
+function getRouteSummaryMarkup(prefix, options = {}) {
+    const routeStats = getRouteStatsText();
+    const description = options.description ? `<p>${options.description}</p>` : '';
+
+    return `
+        <div class="route-summary-card ${options.className || ''}">
+            <div class="route-summary-card-head">
+                <div class="route-summary-card-copy">
+                    <span class="route-step-eyebrow">${options.eyebrow || 'Tu ruta'}</span>
+                    <h3>${options.title || 'Resumen del trayecto'}</h3>
+                    ${description}
+                </div>
+            </div>
+
+            <div class="route-summary-card-stops">
+                <div class="route-step-stop">
+                    <span class="route-step-stop-mark">A</span>
+                    <div class="route-step-stop-copy">
+                        <span class="route-step-stop-label">Recogida</span>
+                        <strong id="${prefix}-origin-lbl">${formatRouteAddress(state.origin, 'Pendiente', 40)}</strong>
+                        <span id="${prefix}-origin-meta">${getAccessSummaryText(state.accesses.originPropType, state.accesses.originFloor, state.accesses.originElevator)}</span>
+                    </div>
+                </div>
+
+                <div class="route-step-divider" aria-hidden="true">
+                    <span></span>
+                </div>
+
+                <div class="route-step-stop">
+                    <span class="route-step-stop-mark route-step-stop-mark--dest">B</span>
+                    <div class="route-step-stop-copy">
+                        <span class="route-step-stop-label">Entrega</span>
+                        <strong id="${prefix}-dest-lbl">${formatRouteAddress(state.dest, 'Pendiente', 40)}</strong>
+                        <span id="${prefix}-dest-meta">${getAccessSummaryText(state.accesses.destPropType, state.accesses.destFloor, state.accesses.destElevator)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="route-step-stats">
+                <span class="route-step-stat" id="${prefix}-distance">${routeStats.distance}</span>
+                <span class="route-step-stat route-step-stat--soft" id="${prefix}-time">${routeStats.time}</span>
+            </div>
+        </div>
+    `;
+}
+
+function renderMobileRouteSheet() {
+    const stage = getRouteStageConfig();
+    const existingBody = document.getElementById('mobile-route-sheet-body');
+    const isRouteStep = document.querySelector('.wizard-container')?.dataset.step === '2';
+    if (!existingBody && (!isWizardMobileView() || !isRouteStep)) return;
+
+    const { body } = existingBody
+        ? { body: existingBody }
+        : ensureMobileRouteSheetScaffold();
+    if (!body) return;
+
+    body.innerHTML = getRouteSummaryMarkup('route-sheet', {
+        className: 'route-summary-card--sheet',
+        eyebrow: 'Tu ruta',
+        title: 'Resumen del trayecto',
+        description: stage.stage === 'origin'
+            ? 'Revisa la recogida antes de pasar a la entrega.'
+            : 'Ya puedes pasar al inventario cuando lo veas claro.'
+    });
+}
+
+function isMobileRouteSheetOpen() {
+    return document.getElementById('mobile-route-sheet')?.classList.contains('active') || false;
+}
+
+function setMobileRouteSheetState(shouldOpen, immediate = false) {
+    const wizardContainer = document.querySelector('.wizard-container');
+    const currentStep = wizardContainer?.dataset.step;
+    const canOpen = isWizardMobileView() && currentStep === '2';
+    const nextState = Boolean(shouldOpen && canOpen);
+    const existingBackdrop = document.getElementById('mobile-route-sheet-backdrop');
+    const existingSheet = document.getElementById('mobile-route-sheet');
+    const { backdrop, sheet } = nextState
+        ? ensureMobileRouteSheetScaffold()
+        : { backdrop: existingBackdrop, sheet: existingSheet };
+    const toggleBtn = document.getElementById('btn-route-sheet');
+
+    if (!backdrop || !sheet) return;
+
+    if (mobileRouteSheetHideTimer) {
+        clearTimeout(mobileRouteSheetHideTimer);
+        mobileRouteSheetHideTimer = null;
+    }
+
+    if (nextState) {
+        renderMobileRouteSheet();
+        backdrop.classList.remove('hidden');
+        sheet.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            backdrop.classList.add('active');
+            sheet.classList.add('active');
+        });
+    } else {
+        backdrop.classList.remove('active');
+        sheet.classList.remove('active');
+
+        if (immediate) {
+            backdrop.classList.add('hidden');
+            sheet.classList.add('hidden');
+        } else {
+            mobileRouteSheetHideTimer = window.setTimeout(() => {
+                backdrop.classList.add('hidden');
+                sheet.classList.add('hidden');
+                mobileRouteSheetHideTimer = null;
+            }, 280);
+        }
+    }
+
+    sheet.setAttribute('aria-hidden', String(!nextState));
+    toggleBtn?.setAttribute('aria-expanded', String(nextState));
+    toggleBtn?.classList.toggle('active', nextState);
+    wizardContainer?.classList.toggle('mobile-route-sheet-open', nextState);
+}
+
+function toggleMobileRouteSheet() {
+    setMobileRouteSheetState(!isMobileRouteSheetOpen());
+}
+
+function closeMobileRouteSheet(immediate = false) {
+    setMobileRouteSheetState(false, immediate);
+}
+
+window.addEventListener('resize', () => {
+    if (!isWizardMobileView()) {
+        closeMobileRouteSheet(true);
+    }
+}, { passive: true });
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && isMobileRouteSheetOpen()) {
+        closeMobileRouteSheet();
+    }
+});
+
+function updateRouteStepChrome() {
+    const stage = getRouteStageConfig();
+    const title = document.getElementById('wiz-title');
+    const sub = document.getElementById('wiz-subtitle');
+    const { backBtn, nextBtn, sheetBtn } = ensureRouteStepFooterScaffold();
+    const wizardContainer = document.querySelector('.wizard-container');
+
+    if (title) title.innerText = stage.stage === 'origin' ? 'Configura la recogida' : 'Configura la entrega';
+    if (sub) {
+        sub.innerText = stage.stage === 'origin'
+            ? 'Indica inmueble, planta y ascensor para ajustar la maniobra en origen.'
+            : 'Cerramos la entrega con el mismo detalle antes de pasar al inventario.';
+    }
+
+    if (backBtn) {
+        setResponsiveButtonLabel(
+            backBtn,
+            stage.stage === 'origin' ? 'Cancelar' : 'Volver a la recogida',
+            stage.stage === 'origin' ? 'Cerrar' : 'Recogida'
+        );
+    }
+
+    if (nextBtn) {
+        setResponsiveButtonLabel(
+            nextBtn,
+            stage.stage === 'origin' ? 'Siguiente: entrega' : 'Continuar con el inventario',
+            stage.stage === 'origin' ? 'Entrega' : 'Inventario'
+        );
+    }
+
+    if (sheetBtn) {
+        sheetBtn.setAttribute('aria-expanded', String(isMobileRouteSheetOpen()));
+    }
+
+    if (wizardContainer) {
+        wizardContainer.dataset.routeStage = stage.stage;
+    }
+}
+
+function setRouteStepStage(stage) {
+    const nextStage = stage === 'dest' ? 'dest' : 'origin';
+    const container = document.getElementById('access-container');
+
+    if (state.routeStepStage === nextStage && container?.children.length) {
+        updateRouteStepChrome();
+        return;
+    }
+
+    closeMobileRouteSheet(true);
+    state.routeStepStage = nextStage;
+    renderAccesosStep();
+    renderRouteSummary();
+    updateRouteStepChrome();
+}
+
+function handleRouteStepContinue() {
+    if (state.routeStepStage === 'origin') {
+        setRouteStepStage('dest');
+        return;
+    }
+
+    goToWizardStep(3);
+}
+
+function handleRouteStepBack() {
+    if (state.routeStepStage === 'dest') {
+        setRouteStepStage('origin');
+        return;
+    }
+
+    closeWizard();
+}
+
+function formatRouteKm(km) {
+    return Number(km).toLocaleString('es-ES', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+    });
+}
+
+function getRouteStatsText() {
+    if (state.routeStats.loading) {
+        return {
+            distance: 'Calculando ruta',
+            time: 'Un momento'
+        };
+    }
+
+    if (typeof state.routeStats.km === 'number' && state.routeStats.durationLabel) {
+        return {
+            distance: `${formatRouteKm(state.routeStats.km)} km`,
+            time: state.routeStats.durationLabel
+        };
+    }
+
+    return {
+        distance: 'Ruta pendiente',
+        time: 'Sin calcular'
+    };
+}
+
+function syncRouteStatsFromText(text) {
+    const content = typeof text === 'string' ? text.trim() : '';
+
+    if (!content) {
+        state.routeStats.km = null;
+        state.routeStats.durationMinutes = null;
+        state.routeStats.durationLabel = '';
+        state.routeStats.loading = false;
+        renderRouteSummary();
+        return;
+    }
+
+    if (content.toLowerCase().includes('calculando')) {
+        state.routeStats.loading = true;
+        renderRouteSummary();
+        return;
+    }
+
+    const kmMatch = content.match(/([0-9]+(?:[.,][0-9]+)?)\s*km/i);
+    const hourMatch = content.match(/(\d+)\s*h/i);
+    const minMatch = content.match(/(\d+)\s*min/i);
+
+    if (!kmMatch || !minMatch) return;
+
+    const kmValue = parseFloat(kmMatch[1].replace(',', '.'));
+    const minutesValue = (hourMatch ? parseInt(hourMatch[1], 10) * 60 : 0) + parseInt(minMatch[1], 10);
+    const durationLabel = `${hourMatch ? `${hourMatch[1]}h ` : ''}${minMatch[1]}min`;
+
+    state.routeStats.km = kmValue;
+    state.routeStats.durationMinutes = minutesValue;
+    state.routeStats.durationLabel = durationLabel;
+    state.routeStats.loading = false;
+    renderRouteSummary();
+}
+
 let map = null;
 let routingControl = null;
 let manualRouteLine = null;
@@ -406,6 +845,23 @@ function setupAutocomplete(inputId, dropdownId, timeoutVar) {
 document.addEventListener('DOMContentLoaded', () => {
     setupAutocomplete('route-origin', 'dropdown-origin', originTimeout);
     setupAutocomplete('route-dest', 'dropdown-dest', destTimeout);
+
+    const statsPill = document.getElementById('map-stats');
+    if (statsPill) {
+        syncRouteStatsFromText(statsPill.innerText);
+
+        if (window.MutationObserver) {
+            const statsObserver = new MutationObserver(() => {
+                syncRouteStatsFromText(statsPill.innerText);
+            });
+
+            statsObserver.observe(statsPill, {
+                childList: true,
+                subtree: true,
+                characterData: true
+            });
+        }
+    }
 
     // Clear validation errors on input
     ['route-origin', 'route-dest'].forEach(id => {
@@ -555,10 +1011,10 @@ const state = {
     inventory: {},
     itemDimensions: {}, // { itemId: [{label, multiplier}] }
     accesses: {
-        originPropType: 'Piso',
+        originPropType: 'Piso/Apartamento',
         originFloor: 0,
         originElevator: true,
-        destPropType: 'Piso',
+        destPropType: 'Piso/Apartamento',
         destFloor: 0,
         destElevator: true,
         stairItems: {} // itemId_dimIdx -> count
@@ -572,6 +1028,13 @@ const state = {
     isSearchActive: false,
     inventorySearch: '',
     openSidebarSections: new Set(), // Track which sections are expanded in the sidebar
+    routeStats: {
+        km: null,
+        durationMinutes: null,
+        durationLabel: '',
+        loading: false
+    },
+    routeStepStage: 'origin',
     aplica_suplemento_fin_de_semana: false,
     weekendSurchargePercent: 15,
     plan: null,
@@ -736,10 +1199,17 @@ function updateDimDisplay(itemId) {
     if (!displayEl) return;
 
     const dims = state.itemDimensions[itemId] || [];
+    const itemCard = document.getElementById(`item-${itemId}`);
+    const helperEl = itemCard ? itemCard.querySelector('.inv-helper') : null;
     if (dims.length === 0) {
         displayEl.innerHTML = '';
+        if (itemCard) itemCard.classList.remove('has-items');
+        if (helperEl) helperEl.innerText = '';
         return;
     }
+
+    if (itemCard) itemCard.classList.add('has-items');
+    if (helperEl) helperEl.innerText = `${dims.length} ${dims.length === 1 ? 'seleccionado' : 'seleccionados'}`;
 
     // Group by label to show "2x King Size" if same added twice
     const grouped = {};
@@ -781,8 +1251,8 @@ function hideWizardLoader() {
 
     _wizardLoadCount++;
     const elapsed = Date.now() - _wizardLoadStart;
-    const minWait = 2500; // Increased to be very safe and "premium"
-    const maxWait = 5000;
+    const minWait = isWizardMobileView() ? 900 : 2500;
+    const maxWait = isWizardMobileView() ? 2200 : 5000;
 
     // We reached the necessary milestones (count >= 2) OR took too long (maxWait)
     // AND we have waited at least minWait.
@@ -880,9 +1350,10 @@ function openWizard() {
                     const debugSkipToInventory = false; // Temporary debug flag
 
                     if (!debugSkipToInventory && typeof initMap === 'function') {
-                        isOnboarding = true; // Set flag BEFORE initMap triggers geocode
+                        isOnboarding = false;
                         initMap();
-                        startMapOnboarding();
+                        setMapInteractionEnabled(true);
+                        hideWizardLoader();
                     }
 
                     if (debugSkipToInventory) {
@@ -928,10 +1399,46 @@ function showWizardFooter(id) {
     document.querySelectorAll('.wizard-footer-actions').forEach(el => {
         el.classList.remove('active');
     });
+    if (id !== 'footer-step-2') {
+        closeMobileRouteSheet(true);
+    }
     if (id) {
         const footer = document.getElementById(id);
         if (footer) footer.classList.add('active');
     }
+}
+
+const WIZARD_STEP_META = {
+    2: { kicker: 'Paso 1 de 5 · Ruta' },
+    3: { kicker: 'Paso 2 de 5 · Inventario' },
+    4: { kicker: 'Paso 3 de 5 · Fecha' },
+    5: { kicker: 'Paso 4 de 5 · Servicio' },
+    6: { kicker: 'Paso 5 de 5 · Contacto' },
+    7: { kicker: 'Resumen final' }
+};
+
+function updateWizardChrome(stepNum) {
+    const wizardContainer = document.querySelector('.wizard-container');
+    const kicker = document.getElementById('wiz-step-kicker');
+    const meta = WIZARD_STEP_META[stepNum];
+
+    if (wizardContainer) {
+        wizardContainer.dataset.step = String(stepNum);
+    }
+
+    if (kicker) {
+        kicker.textContent = meta ? meta.kicker : 'Paso a paso';
+    }
+}
+
+function resetWizardViewport() {
+    const main = document.querySelector('.wizard-main');
+    const sidebar = document.querySelector('.wizard-sidebar');
+    const inventoryStep = document.getElementById('step-3-main');
+
+    if (main) main.scrollTop = 0;
+    if (sidebar) sidebar.scrollTop = 0;
+    if (inventoryStep) inventoryStep.scrollTop = 0;
 }
 
 function closeWizard() {
@@ -941,6 +1448,7 @@ function closeWizard() {
 
     if (!wizardContainer || !wizardOverlay) return;
 
+    closeMobileRouteSheet(true);
     wizardContainer.classList.add('closing');
     wizardContainer.classList.remove('visible');
 
@@ -968,9 +1476,12 @@ function closeWizard() {
             loader.classList.add('hidden');
         }
 
+        const wasThanks = wizardContainer.classList.contains('thanks-mode');
+
         wizardContainer.classList.remove('budget-mode', 'thanks-mode');
         wizardContainer.classList.remove('map-focus-mode');
         isOnboarding = false;
+        updateWizardChrome(2);
 
         // Restore header, progress & sidebar inline styles set by submitLeadForm
         const headerDiv = document.querySelector('.wizard-header > div');
@@ -1004,7 +1515,6 @@ function closeWizard() {
         });
 
         // If we were in "Thanks Mode", reset all form data for the next time
-        const wasThanks = wizardContainer.classList.contains('thanks-mode');
         if (wasThanks) {
             resetWizardFormData();
         }
@@ -1045,10 +1555,10 @@ function resetWizardFormData() {
     state.inventory = {};
     state.itemDimensions = {};
     state.accesses = {
-        originPropType: 'Piso',
+        originPropType: 'Piso/Apartamento',
         originFloor: 0,
         originElevator: true,
-        destPropType: 'Piso',
+        destPropType: 'Piso/Apartamento',
         destFloor: 0,
         destElevator: true,
         stairItems: {}
@@ -1061,6 +1571,14 @@ function resetWizardFormData() {
     state.inventorySearch = '';
     state.isSearchActive = false;
     state.openSidebarSections.clear();
+    state.routeStats = {
+        km: null,
+        durationMinutes: null,
+        durationLabel: '',
+        loading: false
+    };
+    state.routeStepStage = 'origin';
+    closeMobileRouteSheet(true);
 
     // 2. Reset Route inputs to defaults
     const originInp = document.getElementById('route-origin');
@@ -1217,6 +1735,8 @@ function showNewStep(stepNum) {
     // Show the matching footer bar immediately (before animations begin)
     const footerMap = { 2: 'footer-step-2', 3: 'footer-step-3-main', 4: 'footer-step-4', 5: 'footer-step-5', 6: 'footer-step-6', 7: 'footer-step-7' };
     showWizardFooter(footerMap[stepNum] || null);
+    updateWizardChrome(stepNum);
+    resetWizardViewport();
 
     const target = document.getElementById(`step-${stepNum}`);
     if (target) {
@@ -1255,36 +1775,46 @@ function showNewStep(stepNum) {
     const sub = document.getElementById('wiz-subtitle');
 
     if (stepNum === 2) {
-        title.innerText = 'Nuestra ruta';
-        sub.innerText = 'Cuéntanos más detalles sobre el origen y el destino.';
+        state.routeStepStage = 'origin';
         renderAccesosStep();
+        renderRouteSummary();
+        updateRouteStepChrome();
     } else if (stepNum === 3) {
-        title.innerText = '¿Qué estás trasladando?';
-        sub.innerHTML = 'Añade el mobiliario y enseres de tu mudanza.';
+        title.innerText = 'Qué te llevas';
+        sub.innerText = 'Añade solo lo importante. Puedes buscar por estancia o por mueble.';
         document.getElementById('step-3-main').classList.remove('hidden');
         document.getElementById('step-3-stairs').classList.add('hidden');
+        const inventoryBackBtn = document.querySelector('#footer-step-3-main .btn-secondary');
+        if (inventoryBackBtn) {
+            inventoryBackBtn.setAttribute('onclick', 'goToWizardStep(2)');
+            inventoryBackBtn.innerText = 'Volver a la ruta';
+        }
         // Seleccionar dormitorio por defecto al entrar en step 3
         state.currentSectionId = 'dormitorio';
         renderFurnitureTabs(true);
+        if (typeof window.switchSidebarTab === 'function') {
+            window.switchSidebarTab('tab-summary');
+        }
     } else if (stepNum === 4) {
-        title.innerText = '¿Cuándo te gustaría realizar la mudanza?';
-        sub.innerText = 'Nos pondremos en contacto contigo para confirmar la fecha.';
+        title.innerText = 'Fecha preferida';
+        sub.innerText = 'Elige un día orientativo y te confirmaremos la disponibilidad real.';
     } else if (stepNum === 5) {
-        title.innerText = 'Elige tu Nivel de Servicio';
-        sub.innerText = 'Selecciona el plan que mejor se adapte a tus necesidades.';
+        title.innerText = 'Nivel de servicio';
+        sub.innerText = 'Compara las opciones y elige la ayuda que necesitas en esta mudanza.';
     } else if (stepNum === 6) {
-        title.innerText = 'Tus datos de contacto';
-        sub.innerText = 'Introduce tu información para que podamos enviarte y confirmar tu presupuesto personalizado.';
+        title.innerText = 'Tus datos';
+        sub.innerText = 'Te enviaremos la estimación y te llamaremos para cerrar el presupuesto final.';
     } else if (stepNum === 7) {
         title.innerText = 'Tu presupuesto estimado';
-        sub.innerText = 'Aquí tienes tu estimación. El precio real definitivo será el que acordemos contigo cuando nuestro equipo se ponga en contacto.';
+        sub.innerText = 'Es un rango orientativo antes de la confirmación final con nuestro equipo.';
     }
 
     // Toggle sidebar visibility: hidden in steps 4, 5, 6, 7; visible in others
     const wizardBody = document.querySelector('.wizard-body');
     if (wizardBody) {
         const stepsWithoutSidebar = [4, 5, 6, 7];
-        wizardBody.classList.toggle('no-sidebar', stepsWithoutSidebar.includes(stepNum));
+        const isCompactRouteStep = stepNum === 2;
+        wizardBody.classList.toggle('no-sidebar', stepsWithoutSidebar.includes(stepNum) || isCompactRouteStep);
     }
 }
 
@@ -1292,16 +1822,51 @@ function showNewStep(stepNum) {
 // ACCESOS LOGIC (STEP 3)
 // ===========================
 
-function renderAccesosStep() {
+function renderAccesosStepLegacy() {
     const container = document.getElementById('access-container');
     if (!container) return;
 
-    let itemsForStairsHtml = '';
-
-    // Check if we show voluminous only or all
-    const showAll = state.accessShowAllItems;
+    const routeStats = getRouteStatsText();
 
     container.innerHTML = `
+        <div class="route-step-hero">
+                <div class="route-step-hero-head">
+                    <div class="route-step-hero-copy">
+                        <span class="route-step-eyebrow">Tu ruta</span>
+                        <h3>Recogida y entrega</h3>
+                    </div>
+                </div>
+
+            <div class="route-step-stops">
+                <div class="route-step-stop">
+                    <span class="route-step-stop-mark">A</span>
+                    <div class="route-step-stop-copy">
+                        <span class="route-step-stop-label">Recogida</span>
+                        <strong id="route-step-origin-lbl">${formatRouteAddress(state.origin, 'Pendiente', 40)}</strong>
+                        <span id="route-step-origin-meta">${getAccessSummaryText(state.accesses.originPropType, state.accesses.originFloor, state.accesses.originElevator)}</span>
+                    </div>
+                </div>
+
+                <div class="route-step-divider" aria-hidden="true">
+                    <span></span>
+                </div>
+
+                <div class="route-step-stop">
+                    <span class="route-step-stop-mark route-step-stop-mark--dest">B</span>
+                    <div class="route-step-stop-copy">
+                        <span class="route-step-stop-label">Entrega</span>
+                        <strong id="route-step-dest-lbl">${formatRouteAddress(state.dest, 'Pendiente', 40)}</strong>
+                        <span id="route-step-dest-meta">${getAccessSummaryText(state.accesses.destPropType, state.accesses.destFloor, state.accesses.destElevator)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="route-step-stats">
+                <span class="route-step-stat" id="route-step-distance">${routeStats.distance}</span>
+                <span class="route-step-stat route-step-stat--soft" id="route-step-time">${routeStats.time}</span>
+            </div>
+        </div>
+
         <div class="access-cards-flex">
             <div class="access-card">
                 <h4>Origen</h4>
@@ -1366,6 +1931,72 @@ function renderAccesosStep() {
             </div>
         </div>
     `;
+}
+
+function renderAccesosStep() {
+    const container = document.getElementById('access-container');
+    if (!container) return;
+
+    const stage = getRouteStageConfig();
+    const currentSummary = getAccessSummaryText(stage.propType, stage.floor, stage.elevator);
+
+    container.innerHTML = `
+        <div class="route-step-shell">
+            <aside class="route-step-summary">
+                ${getRouteSummaryMarkup('route-step', {
+                    className: 'route-summary-card--desktop',
+                    eyebrow: 'Tu ruta',
+                    title: 'Resumen del trayecto',
+                    description: 'Mientras completas el acceso, aqui ves el estado real de la recogida y la entrega.'
+                })}
+            </aside>
+
+            <div class="access-card route-stage-card">
+                <div class="route-stage-card-head">
+                    <div class="route-stage-card-copy">
+                        <h4>${stage.title}</h4>
+                        <strong class="route-stage-address">${formatRouteAddress(stage.address, 'Pendiente', 68)}</strong>
+                        <span class="route-stage-current-meta">${currentSummary}</span>
+                        <p>${stage.intro}</p>
+                    </div>
+                </div>
+
+                <div class="route-stage-form-grid">
+                    <div class="input-group mt-2 mb-3">
+                        <label>Tipo de inmueble</label>
+                        <select onchange="state.accesses.${stage.propertySetter} = this.value; renderAccesosStep(); renderRouteSummary(); recalculate();">
+                            <option value="Piso/Apartamento" ${stage.propType === 'Piso/Apartamento' ? 'selected' : ''}>Piso / Apartamento</option>
+                            <option value="Casa/Chalet" ${stage.propType === 'Casa/Chalet' ? 'selected' : ''}>Casa / Chalet / Adosado</option>
+                            <option value="Oficina/Local" ${stage.propType === 'Oficina/Local' ? 'selected' : ''}>Oficina / Local Comercial</option>
+                            <option value="Trastero/Guardamuebles" ${stage.propType === 'Trastero/Guardamuebles' ? 'selected' : ''}>Trastero / Guardamuebles</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group mt-2">
+                        <label>${stage.floorQuestion}</label>
+                        <select onchange="state.accesses.${stage.floorSetter} = parseInt(this.value, 10); renderAccesosStep(); renderRouteSummary(); recalculate();">
+                            <option value="0" ${stage.floor === 0 ? 'selected' : ''}>Bajo / Planta calle</option>
+                            <option value="1" ${stage.floor === 1 ? 'selected' : ''}>1a planta</option>
+                            <option value="2" ${stage.floor === 2 ? 'selected' : ''}>2a planta</option>
+                            <option value="3" ${stage.floor === 3 ? 'selected' : ''}>3a planta</option>
+                            <option value="4" ${stage.floor === 4 ? 'selected' : ''}>4a planta</option>
+                            <option value="5" ${stage.floor === 5 ? 'selected' : ''}>5a planta o mas</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group mt-2 route-stage-elevator">
+                        <label>Hay ascensor</label>
+                        <div class="toggle-group">
+                            <button class="toggle-btn ${stage.elevator ? 'active' : ''}" onclick="setElevator('${stage.elevatorSetter}', true)">Si</button>
+                            <button class="toggle-btn ${!stage.elevator ? 'active' : ''}" onclick="setElevator('${stage.elevatorSetter}', false)">No</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    renderMobileRouteSheet();
 }
 
 // ===========================
@@ -1658,6 +2289,20 @@ function validateAndShowBudget() {
 // ===========================
 // MAP
 // ===========================
+
+function setMapInteractionEnabled(enabled) {
+    if (!map) return;
+
+    const action = enabled ? 'enable' : 'disable';
+    map.dragging[action]();
+    map.touchZoom[action]();
+    map.scrollWheelZoom[action]();
+    map.doubleClickZoom[action]();
+    map.boxZoom[action]();
+    if (map.keyboard && typeof map.keyboard[action] === 'function') {
+        map.keyboard[action]();
+    }
+}
 
 function initMap() {
     if (!map) {
@@ -2079,11 +2724,14 @@ function finishOnboarding() {
 }
 
 function renderRouteSummary() {
+    const routeStats = getRouteStatsText();
+    renderMobileRouteSheet();
+
     // Labels
     const oLbl = document.getElementById('sum-origin-lbl');
     const dLbl = document.getElementById('sum-dest-lbl');
-    if (oLbl) oLbl.innerText = state.origin.split(',')[0].substring(0, 18);
-    if (dLbl) dLbl.innerText = (state.dest && state.dest !== 'Pendiente') ? state.dest.split(',')[0].substring(0, 18) : 'Pendiente';
+    if (oLbl) oLbl.innerText = formatRouteAddress(state.origin, 'Pendiente', 24);
+    if (dLbl) dLbl.innerText = formatRouteAddress(state.dest, 'Pendiente', 24);
 
     // Property Types
     const oTypeIcon = document.getElementById('sum-type-icon');
@@ -2105,6 +2753,28 @@ function renderRouteSummary() {
     // Floors
     updateFloorBadge('sum-origin-floor', 'sum-origin-floor-box', state.accesses.originFloor, 'sum-origin-elev-box', state.accesses.originElevator);
     updateFloorBadge('sum-dest-floor', 'sum-dest-floor-box', state.accesses.destFloor, 'sum-dest-elev-box', state.accesses.destElevator);
+
+    const routeDistancePill = document.getElementById('route-distance-pill');
+    const routeTimePill = document.getElementById('route-time-pill');
+
+    ['route-step', 'route-sheet'].forEach(prefix => {
+        const routeOriginStep = document.getElementById(`${prefix}-origin-lbl`);
+        const routeDestStep = document.getElementById(`${prefix}-dest-lbl`);
+        const routeOriginMeta = document.getElementById(`${prefix}-origin-meta`);
+        const routeDestMeta = document.getElementById(`${prefix}-dest-meta`);
+        const routeStepDistance = document.getElementById(`${prefix}-distance`);
+        const routeStepTime = document.getElementById(`${prefix}-time`);
+
+        if (routeOriginStep) routeOriginStep.innerText = formatRouteAddress(state.origin, 'Pendiente', 40);
+        if (routeDestStep) routeDestStep.innerText = formatRouteAddress(state.dest, 'Pendiente', 40);
+        if (routeOriginMeta) routeOriginMeta.innerText = getAccessSummaryText(state.accesses.originPropType, state.accesses.originFloor, state.accesses.originElevator);
+        if (routeDestMeta) routeDestMeta.innerText = getAccessSummaryText(state.accesses.destPropType, state.accesses.destFloor, state.accesses.destElevator);
+        if (routeStepDistance) routeStepDistance.innerText = routeStats.distance;
+        if (routeStepTime) routeStepTime.innerText = routeStats.time;
+    });
+
+    if (routeDistancePill) routeDistancePill.innerText = routeStats.distance;
+    if (routeTimePill) routeTimePill.innerText = routeStats.time;
 }
 
 function updateFloorBadge(valId, boxId, floorVal, elevBoxId, hasElevator) {
@@ -2124,10 +2794,11 @@ function updateFloorBadge(valId, boxId, floorVal, elevBoxId, hasElevator) {
     if (elevBox) {
         if (floorVal === 0) {
             elevBox.classList.add('hidden');
+            elevBox.classList.remove('no-elevator');
         } else {
             if (!hasElevator) {
-                elevBox.classList.add('hidden');
-                elevBox.classList.remove('no-elevator');
+                elevBox.classList.remove('hidden');
+                elevBox.classList.add('no-elevator');
             } else {
                 elevBox.classList.remove('hidden', 'no-elevator');
             }
@@ -2137,6 +2808,12 @@ function updateFloorBadge(valId, boxId, floorVal, elevBoxId, hasElevator) {
 
 function geocodeAndDrawRoute(originStr, destStr) {
     const statsPill = document.getElementById('map-stats');
+    state.routeStats.km = null;
+    state.routeStats.durationMinutes = null;
+    state.routeStats.durationLabel = '';
+    state.routeStats.loading = true;
+    renderRouteSummary();
+
     if (statsPill) {
         statsPill.innerText = "Calculando ruta...";
         statsPill.classList.remove('hidden');
@@ -2223,10 +2900,12 @@ function geocodeAndDrawRoute(originStr, destStr) {
                 routingControl.setWaypoints([originLatLng, destLatLng]);
             }
         } else {
+            syncRouteStatsFromText('');
             if (statsPill) statsPill.classList.add('hidden');
         }
     }).catch(err => {
         console.error("Geocoding error", err);
+        syncRouteStatsFromText('');
         if (statsPill) statsPill.classList.add('hidden');
     });
 }
@@ -2309,7 +2988,13 @@ function renderInventoryControls() {
     let controlsContainer = document.getElementById('inv-controls-container');
     const currentSectionId = state.currentSectionId || 'dormitorio';
     const isSearching = (state.inventorySearch && state.inventorySearch.length > 0);
+    const isMobileInventory = window.innerWidth <= 768;
+    const showSearchInline = isMobileInventory || state.isSearchActive;
+    const showRooms = isMobileInventory || !state.isSearchActive;
     const sectionName = furnitureConfig.sections.find(s => s.id === currentSectionId)?.name || '';
+    const totalItems = furnitureConfig.sections.reduce((acc, section) => {
+        return acc + section.items.reduce((sectionAcc, item) => sectionAcc + (state.inventory[item.id] || 0), 0);
+    }, 0);
 
     const roomsHtml = `<div class="room-grid-indicator" id="room-grid-indicator"></div>` + furnitureConfig.sections.map(section => `
         <button class="room-sq-btn ${state.currentSectionId === section.id ? 'active' : ''}"
@@ -2332,21 +3017,25 @@ function renderInventoryControls() {
 
     if (controlsContainer.innerHTML.trim() === '') {
         controlsContainer.innerHTML = `
-            <div class="inv-controls-row ${state.isSearchActive ? 'search-active' : ''}" id="inv-controls-row">
-                <div class="room-grid" id="room-grid-container">
-                    <div class="rooms-wrapper ${state.isSearchActive ? 'hidden' : ''}" id="rooms-wrapper">
+            <div class="inv-mobile-shell ${isMobileInventory ? 'is-mobile' : ''}">
+                <div class="inv-controls-row ${state.isSearchActive ? 'search-active' : ''}" id="inv-controls-row">
+                    <div class="room-grid ${showSearchInline ? 'search-open' : ''}" id="room-grid-container">
+                        <div class="rooms-wrapper ${showRooms ? '' : 'hidden'}" id="rooms-wrapper">
                         ${roomsHtml}
                     </div>
-                    <div class="inv-search-inner ${state.isSearchActive ? 'active' : ''}" id="inv-search-inner">
+                    <div class="inv-search-inner ${showSearchInline ? 'active' : ''}" id="inv-search-inner">
+                        <span class="inv-search-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
                         <input type="text" id="inv-search-input"
-                               placeholder="Buscar mueble..."
+                               placeholder="${isMobileInventory ? 'Busca un mueble o una estancia' : 'Buscar mueble...'}"
                                value="${state.inventorySearch || ''}"
                                oninput="handleSearch(this.value)">
                         <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" title="Limpiar búsqueda" onclick="clearInvSearch()">×</button>
                     </div>
                 </div>
                 <div class="inv-search-bar ${state.isSearchActive ? 'expanded' : ''}" id="inv-search-bar-wrap">
-                    <button class="search-toggle-btn" id="search-toggle-btn" onclick="toggleInvSearch()">
+                    <button class="search-toggle-btn" id="search-toggle-btn" onclick="toggleInvSearch()" aria-label="${state.isSearchActive ? 'Cerrar búsqueda' : 'Abrir búsqueda'}">
                         ${state.isSearchActive
                 ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
                 : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
@@ -2354,8 +3043,11 @@ function renderInventoryControls() {
                     </button>
                 </div>
             </div>
-            <div class="current-room-label" id="current-room-lbl">
-                ${isSearching ? `Resultados para: <strong>"${state.inventorySearch}"</strong>` : ''}
+            <div class="current-room-label ${isSearching ? 'searching' : ''}" id="current-room-lbl">
+                <span class="current-room-chip">${isSearching ? 'Buscando' : 'Estancia'}</span>
+                <span class="current-room-text">${isSearching ? `Resultados para "${state.inventorySearch}"` : sectionName}</span>
+                <span class="current-room-total">${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'}</span>
+            </div>
             </div>
         `;
     } else {
@@ -2368,22 +3060,25 @@ function renderInventoryControls() {
         const toggleBtn = document.getElementById('search-toggle-btn');
 
         if (controlsRow) controlsRow.classList.toggle('search-active', state.isSearchActive);
-        if (roomsWrapper) roomsWrapper.classList.toggle('hidden', state.isSearchActive);
-        if (searchInner) searchInner.classList.toggle('active', state.isSearchActive);
+        if (roomsWrapper) roomsWrapper.classList.toggle('hidden', !showRooms);
+        if (searchInner) searchInner.classList.toggle('active', showSearchInline);
         if (searchWrap) searchWrap.classList.toggle('expanded', state.isSearchActive);
 
         if (toggleBtn) {
             toggleBtn.innerHTML = state.isSearchActive
                 ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
                 : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+            toggleBtn.setAttribute('aria-label', state.isSearchActive ? 'Cerrar búsqueda' : 'Abrir búsqueda');
         }
 
-        if (state.isSearchActive && searchInput) {
+        if (showSearchInline && searchInput) {
             searchInput.value = state.inventorySearch || '';
+            searchInput.placeholder = isMobileInventory ? 'Busca un mueble o una estancia' : 'Buscar mueble...';
         }
 
         const btnContainer = document.getElementById('room-grid-container');
         if (btnContainer) {
+            btnContainer.classList.toggle('search-open', showSearchInline);
             const btns = btnContainer.querySelectorAll('.room-sq-btn');
             btns.forEach(btn => {
                 if (btn.dataset.id === state.currentSectionId || (!state.currentSectionId && btn.dataset.id === furnitureConfig.sections[0].id)) {
@@ -2396,9 +3091,12 @@ function renderInventoryControls() {
 
         const lbl = document.getElementById('current-room-lbl');
         if (lbl) {
-            lbl.innerHTML = isSearching
-                ? `Resultados para: <strong>"${state.inventorySearch}"</strong>`
-                : '';
+            lbl.innerHTML = `
+                <span class="current-room-chip">${isSearching ? 'Buscando' : 'Estancia'}</span>
+                <span class="current-room-text">${isSearching ? `Resultados para "${state.inventorySearch}"` : sectionName}</span>
+                <span class="current-room-total">${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'}</span>
+            `;
+            lbl.classList.toggle('searching', isSearching);
         }
 
         const clearBtn = document.getElementById('search-clear-btn');
@@ -2427,6 +3125,15 @@ function updateRoomIndicator() {
     const indicator = document.getElementById('room-grid-indicator');
     const container = document.getElementById('room-grid-container');
     const activeBtn = container ? container.querySelector('.room-sq-btn.active') : null;
+    const isMobileInventory = window.innerWidth <= 768;
+
+    if (isMobileInventory) {
+        if (indicator) indicator.style.opacity = '0';
+        if (activeBtn) {
+            activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        }
+        return;
+    }
 
     if (indicator && activeBtn && container) {
         const left = activeBtn.offsetLeft;
@@ -2453,6 +3160,14 @@ function updateRoomIndicator() {
 }
 
 function toggleInvSearch() {
+    if (window.innerWidth <= 768) {
+        setTimeout(() => {
+            const input = document.getElementById('inv-search-input');
+            if (input) input.focus();
+        }, 50);
+        return;
+    }
+
     state.isSearchActive = !state.isSearchActive;
     if (!state.isSearchActive) {
         state.inventorySearch = '';
@@ -2541,7 +3256,8 @@ function renderFurnitureTabs(updateControls = true) {
 
 function createFurnitureItemElement(item) {
     const itemDiv = document.createElement('div');
-    itemDiv.className = 'inv-item';
+    const itemQty = state.inventory[item.id] || 0;
+    itemDiv.className = `inv-item ${itemQty > 0 ? 'has-items' : ''}`;
     itemDiv.id = `item-${item.id}`;
 
     // Now all items show a div where selected sizes will be listed dynamically
@@ -2553,14 +3269,22 @@ function createFurnitureItemElement(item) {
     itemDiv.innerHTML = `
         <div class="inv-info">
             <span class="inv-name">${item.name}</span>
+            <span class="inv-helper">${itemQty > 0 ? `${itemQty} ${itemQty === 1 ? 'seleccionado' : 'seleccionados'}` : ''}</span>
             ${detailHtml}
         </div>
         <div class="counter">
             <button class="cnt-btn" onclick="updateInv('${item.id}', -1)">−</button>
-            <span id="qty-${item.id}" class="qty">${state.inventory[item.id] || 0}</span>
-            <button class="cnt-btn" onclick="updateInv('${item.id}', 1)">+</button>
+            <span id="qty-${item.id}" class="qty">${itemQty}</span>
+            <button class="cnt-btn cnt-plus" aria-label="Añadir ${item.name}" onclick="updateInv('${item.id}', 1)">+</button>
         </div>
     `;
+
+    const minusBtn = itemDiv.querySelector('.cnt-btn');
+    if (minusBtn) {
+        minusBtn.classList.add('cnt-minus');
+        minusBtn.setAttribute('aria-label', `Quitar ${item.name}`);
+        minusBtn.textContent = '-';
+    }
 
     // Restore dim display from state
     if (state.itemDimensions[item.id]?.length > 0) {
@@ -2652,6 +3376,10 @@ function recalculate() {
     const btnToStep3Stairs = document.getElementById('btn-to-step3-stairs');
     if (btnToStep3Stairs) {
         btnToStep3Stairs.disabled = (totalItemsCount === 0);
+    }
+
+    if (document.getElementById('inv-controls-container')) {
+        renderInventoryControls();
     }
 
     renderSidebarInventory();
