@@ -343,7 +343,7 @@ function getPropertyTypeLabel(type) {
 }
 
 function getFloorLabel(floorVal) {
-    return Number(floorVal) === 0 ? 'Bajo' : `${floorVal}a`;
+    return Number(floorVal) === 0 ? 'Bajo' : `${floorVal}ª`;
 }
 
 function getAccessSummaryText(type, floorVal, hasElevator) {
@@ -626,6 +626,7 @@ document.addEventListener('keydown', event => {
 
 function updateRouteStepChrome() {
     const stage = getRouteStageConfig();
+    ensureWizardHeaderShell();
     const title = document.getElementById('wiz-title');
     const sub = document.getElementById('wiz-subtitle');
     const { backBtn, nextBtn, sheetBtn } = ensureRouteStepFooterScaffold();
@@ -658,6 +659,8 @@ function updateRouteStepChrome() {
         sheetBtn.setAttribute('aria-expanded', String(isMobileRouteSheetOpen()));
     }
 
+    updateWizardChrome(2);
+
     if (wizardContainer) {
         wizardContainer.dataset.routeStage = stage.stage;
     }
@@ -673,10 +676,62 @@ function setRouteStepStage(stage) {
     }
 
     closeMobileRouteSheet(true);
-    state.routeStepStage = nextStage;
-    renderAccesosStep();
-    renderRouteSummary();
-    updateRouteStepChrome();
+
+    if (!container?.children.length || isRouteStageAnimating || shouldReduceMotion()) {
+        state.routeStepStage = nextStage;
+        renderAccesosStep();
+        renderRouteSummary();
+        updateRouteStepChrome();
+        return;
+    }
+
+    animateRouteStageChange(nextStage);
+}
+
+function shouldReduceMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function animateRouteStageChange(nextStage) {
+    const container = document.getElementById('access-container');
+    if (!container) return;
+
+    const direction = nextStage === 'dest' ? 'forward' : 'backward';
+    const animatedPanels = container.querySelectorAll('.route-stage-card');
+
+    isRouteStageAnimating = true;
+    container.classList.add('route-stage-transitioning', `route-stage-transitioning--${direction}`);
+    animatedPanels.forEach(panel => panel.classList.add('route-stage-panel--leaving'));
+
+    window.setTimeout(() => {
+        state.routeStepStage = nextStage;
+        renderAccesosStep();
+        renderRouteSummary();
+        updateRouteStepChrome();
+
+        const nextContainer = document.getElementById('access-container');
+        if (!nextContainer) {
+            isRouteStageAnimating = false;
+            return;
+        }
+
+        nextContainer.classList.add('route-stage-transitioning', `route-stage-transitioning--${direction}`);
+        nextContainer
+            .querySelectorAll('.route-stage-card')
+            .forEach(panel => panel.classList.add('route-stage-panel--entering'));
+
+        window.setTimeout(() => {
+            nextContainer.classList.remove(
+                'route-stage-transitioning',
+                'route-stage-transitioning--forward',
+                'route-stage-transitioning--backward'
+            );
+            nextContainer
+                .querySelectorAll('.route-stage-panel--entering, .route-stage-panel--leaving')
+                .forEach(panel => panel.classList.remove('route-stage-panel--entering', 'route-stage-panel--leaving'));
+            isRouteStageAnimating = false;
+        }, ROUTE_STAGE_ENTER_MS);
+    }, ROUTE_STAGE_EXIT_MS);
 }
 
 function handleRouteStepContinue() {
@@ -1041,6 +1096,10 @@ const state = {
     planVariant: 'pie_calle'
 };
 
+const ROUTE_STAGE_EXIT_MS = 170;
+const ROUTE_STAGE_ENTER_MS = 280;
+let isRouteStageAnimating = false;
+
 // ===========================
 // DIMENSION MODAL LOGIC
 // ===========================
@@ -1300,6 +1359,7 @@ function openWizard() {
     // the same task as the click, so the browser applies it before the next paint.
     // No setTimeout means no frame where the scrollbar flickers.
     document.documentElement.classList.add('wizard-open');
+    document.body.classList.add('wizard-open');
 
     if (!wizardOverlay) {
         console.error('Wizard overlay NOT found!');
@@ -1319,9 +1379,13 @@ function openWizard() {
     state.origin = o;
     state.dest = d || 'Pendiente';
 
-    renderRouteSummary();
-    renderFurnitureTabs();
-    renderSidebarInventory();
+    try {
+        renderRouteSummary();
+        renderFurnitureTabs();
+        renderSidebarInventory();
+    } catch (error) {
+        console.error('Wizard pre-render failed:', error);
+    }
 
     const widgetChildren = [
         quoteWidget.querySelector('.widget-header'),
@@ -1408,26 +1472,86 @@ function showWizardFooter(id) {
     }
 }
 
-const WIZARD_STEP_META = {
-    2: { kicker: 'Paso 1 de 5 · Ruta' },
-    3: { kicker: 'Paso 2 de 5 · Inventario' },
-    4: { kicker: 'Paso 3 de 5 · Fecha' },
-    5: { kicker: 'Paso 4 de 5 · Servicio' },
-    6: { kicker: 'Paso 5 de 5 · Contacto' },
-    7: { kicker: 'Resumen final' }
-};
-
 function updateWizardChrome(stepNum) {
     const wizardContainer = document.querySelector('.wizard-container');
-    const kicker = document.getElementById('wiz-step-kicker');
-    const meta = WIZARD_STEP_META[stepNum];
 
     if (wizardContainer) {
         wizardContainer.dataset.step = String(stepNum);
     }
 
-    if (kicker) {
-        kicker.textContent = meta ? meta.kicker : 'Paso a paso';
+    ensureWizardHeaderShell();
+
+    const stepLabel = document.getElementById('wiz-step-label');
+
+    if (stepLabel) {
+        stepLabel.innerText = getWizardStepLabel(stepNum);
+    }
+
+    updateWizardProgress(stepNum);
+}
+
+function ensureWizardHeaderShell() {
+    const headerCopy = document.querySelector('.wizard-header > div');
+    if (!headerCopy || headerCopy.querySelector('.wizard-heading-row')) return;
+
+    headerCopy.innerHTML = `
+        <div class="wizard-mobile-progress" aria-hidden="true">
+            <div class="wizard-mobile-progress-track">
+                <span class="wizard-mobile-progress-fill" id="wiz-mobile-progress-fill"></span>
+            </div>
+        </div>
+        <span class="wizard-kicker">
+            <span class="wizard-kicker-dot" aria-hidden="true"></span>
+            <span id="wiz-step-label">Paso 1 de 5</span>
+        </span>
+        <div class="wizard-heading-row">
+            <div class="wizard-heading-copy">
+                <h2 class="wizard-title" id="wiz-title">Cuéntanos, ¿qué vamos a mudar hoy?</h2>
+                <p class="wizard-subtitle" id="wiz-subtitle">Selecciona los muebles que quieres que cuidemos y ajustaremos la estimación a tu caso.</p>
+            </div>
+        </div>
+    `;
+}
+
+function getWizardStepLabel(stepNum) {
+    const progressIndex = Math.min(Math.max(stepNum - 1, 1), 5);
+    return stepNum === 7 ? 'Resultado final' : `Paso ${progressIndex} de 5`;
+}
+
+function getWizardProgressMarkup() {
+    const steps = [
+        { num: '01', label: 'Ruta' },
+        { num: '02', label: 'Inventario' },
+        { num: '03', label: 'Fecha' },
+        { num: '04', label: 'Servicio' },
+        { num: '05', label: 'Datos' }
+    ];
+
+    return steps.map(step => `
+        <div class="prog-step" data-step-label="${step.label}">
+            <span class="prog-num">${step.num}</span>
+            <span class="prog-label">${step.label}</span>
+        </div>
+    `).join('');
+}
+
+function updateWizardProgress(stepNum) {
+    const progPos = Math.min(Math.max(stepNum - 1, 1), 5);
+
+    document.querySelectorAll('.prog-step').forEach((el, index) => {
+        el.classList.remove('active', 'completed');
+        if (index + 1 < progPos) el.classList.add('completed');
+        else if (index + 1 === progPos) el.classList.add('active');
+    });
+
+    document.querySelectorAll('.prog-line').forEach((el, index) => {
+        el.classList.remove('completed');
+        if (index + 1 < progPos) el.classList.add('completed');
+    });
+
+    const mobileFill = document.getElementById('wiz-mobile-progress-fill');
+    if (mobileFill) {
+        mobileFill.style.width = `${(progPos / 5) * 100}%`;
     }
 }
 
@@ -1459,6 +1583,7 @@ function closeWizard() {
     setTimeout(() => {
         wizardOverlay.style.display = 'none';
         document.documentElement.classList.remove('wizard-open');
+        document.body.classList.remove('wizard-open');
         showWizardFooter(null); // hide all footer bars
         wizardContainer.classList.remove('closing');
         cleanupStaggerClasses(wizardContainer);
@@ -1758,18 +1883,6 @@ function showNewStep(stepNum) {
 
     // Map internal step numbers to progress bar position (step 2 was removed)
     // Internal: 2→1(ruta), 3→2(cosas), 4→3(cuándo), 5→4(plan), 6→5(datos)
-    const progPos = stepNum - 1;
-    document.querySelectorAll('.prog-step').forEach((el, index) => {
-        el.classList.remove('active', 'completed');
-        if (index + 1 < progPos) el.classList.add('completed');
-        else if (index + 1 === progPos) el.classList.add('active');
-    });
-
-    document.querySelectorAll('.prog-line').forEach((el, index) => {
-        el.classList.remove('completed');
-        if (index + 1 < progPos) el.classList.add('completed');
-    });
-
     // Update title and subtitle text instantly (CSS forces them always visible)
     const title = document.getElementById('wiz-title');
     const sub = document.getElementById('wiz-subtitle');
@@ -2981,9 +3094,56 @@ function applyMapLabFilters() {
 // INVENTORY CONTROLS
 // ===========================
 
-function renderInventoryControls() {
+function ensureInventoryLayout() {
     const step3Main = document.getElementById('step-3-main');
-    if (!step3Main) return;
+    if (!step3Main) return {};
+
+    let controlsHost = document.getElementById('inventory-controls-host');
+    if (!controlsHost) {
+        controlsHost = document.createElement('div');
+        controlsHost.id = 'inventory-controls-host';
+        controlsHost.className = 'inventory-controls-host';
+    }
+
+    let listShell = document.getElementById('inventory-list-shell');
+    if (!listShell) {
+        listShell = document.createElement('div');
+        listShell.id = 'inventory-list-shell';
+        listShell.className = 'inventory-list-shell';
+    }
+
+    let listViewport = document.getElementById('inventory-list-viewport');
+    if (!listViewport) {
+        listViewport = document.createElement('div');
+        listViewport.id = 'inventory-list-viewport';
+        listViewport.className = 'inventory-list-viewport';
+    }
+
+    if (!listViewport.parentElement || listViewport.parentElement !== listShell) {
+        listShell.appendChild(listViewport);
+    }
+
+    const tabsHeader = step3Main.querySelector('.tabs-header');
+    if (tabsHeader) {
+        tabsHeader.insertAdjacentElement('afterend', controlsHost);
+    } else if (!controlsHost.parentElement) {
+        step3Main.prepend(controlsHost);
+    }
+
+    if (!listShell.parentElement || listShell.parentElement !== step3Main) {
+        step3Main.appendChild(listShell);
+    }
+
+    if (controlsHost.parentElement !== step3Main) {
+        step3Main.prepend(controlsHost);
+    }
+
+    return { step3Main, controlsHost, listShell, listViewport };
+}
+
+function renderInventoryControls() {
+    const { controlsHost } = ensureInventoryLayout();
+    if (!controlsHost) return;
 
     let controlsContainer = document.getElementById('inv-controls-container');
     const currentSectionId = state.currentSectionId || 'dormitorio';
@@ -3012,7 +3172,9 @@ function renderInventoryControls() {
         controlsContainer = document.createElement('div');
         controlsContainer.className = 'inv-controls-container';
         controlsContainer.id = 'inv-controls-container';
-        step3Main.insertBefore(controlsContainer, step3Main.firstChild);
+        controlsHost.appendChild(controlsContainer);
+    } else if (controlsContainer.parentElement !== controlsHost) {
+        controlsHost.appendChild(controlsContainer);
     }
 
     if (controlsContainer.innerHTML.trim() === '') {
@@ -3020,7 +3182,6 @@ function renderInventoryControls() {
             <div class="inv-mobile-shell ${isMobileInventory ? 'is-mobile' : ''}">
                 <div class="inv-controls-row ${state.isSearchActive ? 'search-active' : ''}" id="inv-controls-row">
                     <div class="room-grid ${showSearchInline ? 'search-open' : ''}" id="room-grid-container">
-                        <div class="rooms-wrapper ${showRooms ? '' : 'hidden'}" id="rooms-wrapper">
                         ${roomsHtml}
                     </div>
                     <div class="inv-search-inner ${showSearchInline ? 'active' : ''}" id="inv-search-inner">
@@ -3033,14 +3194,14 @@ function renderInventoryControls() {
                                oninput="handleSearch(this.value)">
                         <button class="search-clear ${state.inventorySearch ? '' : 'hidden'}" id="search-clear-btn" title="Limpiar búsqueda" onclick="clearInvSearch()">×</button>
                     </div>
-                </div>
-                <div class="inv-search-bar ${state.isSearchActive ? 'expanded' : ''}" id="inv-search-bar-wrap">
-                    <button class="search-toggle-btn" id="search-toggle-btn" onclick="toggleInvSearch()" aria-label="${state.isSearchActive ? 'Cerrar búsqueda' : 'Abrir búsqueda'}">
-                        ${state.isSearchActive
+                    <div class="inv-search-bar ${state.isSearchActive ? 'expanded' : ''}" id="inv-search-bar-wrap">
+                        <button class="search-toggle-btn" id="search-toggle-btn" onclick="toggleInvSearch()" aria-label="${state.isSearchActive ? 'Cerrar búsqueda' : 'Abrir búsqueda'}">
+                            ${state.isSearchActive
                 ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
                 : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
             }
-                    </button>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="current-room-label ${isSearching ? 'searching' : ''}" id="current-room-lbl">
@@ -3048,19 +3209,18 @@ function renderInventoryControls() {
                 <span class="current-room-text">${isSearching ? `Resultados para "${state.inventorySearch}"` : sectionName}</span>
                 <span class="current-room-total">${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'}</span>
             </div>
-            </div>
         `;
     } else {
         // ALWAYS update visibility classes based on state
         const controlsRow = document.getElementById('inv-controls-row');
-        const roomsWrapper = document.getElementById('rooms-wrapper');
+        const roomGrid = document.getElementById('room-grid-container');
         const searchInner = document.getElementById('inv-search-inner');
         const searchInput = document.getElementById('inv-search-input');
         const searchWrap = document.getElementById('inv-search-bar-wrap');
         const toggleBtn = document.getElementById('search-toggle-btn');
 
         if (controlsRow) controlsRow.classList.toggle('search-active', state.isSearchActive);
-        if (roomsWrapper) roomsWrapper.classList.toggle('hidden', !showRooms);
+        if (roomGrid) roomGrid.classList.toggle('hidden', !showRooms);
         if (searchInner) searchInner.classList.toggle('active', showSearchInline);
         if (searchWrap) searchWrap.classList.toggle('expanded', state.isSearchActive);
 
@@ -3214,13 +3374,17 @@ function renderFurnitureTabs(updateControls = true) {
 
     const tabsHeader = document.querySelector('.tabs-header');
     const mainArea = document.querySelector('.wizard-main');
+    const { listViewport } = ensureInventoryLayout();
 
     if (tabsHeader) tabsHeader.style.display = 'none';
 
     const isSearching = (state.inventorySearch && state.inventorySearch.length > 0);
     const currentSectionId = state.currentSectionId || furnitureConfig.sections[0].id;
 
-    document.querySelectorAll('.tab-content').forEach(el => el.remove());
+    const contentRoot = listViewport || document.getElementById('step-3-main') || mainArea;
+    if (!contentRoot) return;
+
+    contentRoot.querySelectorAll('.tab-content').forEach(el => el.remove());
 
     const content = document.createElement('div');
     content.className = `tab-content active ${isSearching ? 'search-results-active' : ''}`;
@@ -3246,12 +3410,7 @@ function renderFurnitureTabs(updateControls = true) {
         });
     }
 
-    const step3Main = document.getElementById('step-3-main');
-    if (step3Main) {
-        step3Main.appendChild(content);
-    } else if (mainArea) {
-        mainArea.appendChild(content);
-    }
+    contentRoot.appendChild(content);
 }
 
 function createFurnitureItemElement(item) {
@@ -4097,3 +4256,7 @@ function stopReviewsAutoScroll() {
     // Initial start
     startReviewsAutoScroll();
 })();
+
+
+
+
