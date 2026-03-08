@@ -7958,7 +7958,7 @@ footer {
     background: transparent !important;
 }
 
-.wizard-header > div {
+.wizard-header>div {
     max-width: min(780px, 100%);
 }
 
@@ -8627,7 +8627,7 @@ footer {
         display: flex;
     }
 
-    .route-step-summary > .route-summary-card,
+    .route-step-summary>.route-summary-card,
     .route-stage-card {
         height: 100%;
     }
@@ -8787,7 +8787,7 @@ footer {
     margin: 0 0 22px;
     padding: 0 0 18px;
     top: 0;
-    background: linear-gradient(180deg, #fcfaf5 0%, #fcfaf5 80%, rgba(252, 250, 245, 0));
+    background: transparent;
     border-bottom: none;
 }
 
@@ -8850,6 +8850,7 @@ footer {
     min-height: 112px;
     padding: 18px;
     border-radius: 20px;
+    background: rgba(255, 255, 255, 0.8);
     border-color: rgba(95, 77, 48, 0.12);
     box-shadow: 0 10px 24px rgba(68, 50, 26, 0.04);
 }
@@ -9092,9 +9093,25 @@ footer {
 
 @media (max-width: 768px) {
     .wizard-container {
+        --wizard-footer-space: 104px;
         background:
             radial-gradient(circle at top left, rgba(172, 150, 106, 0.16), transparent 28%),
             linear-gradient(180deg, #fbf7f0 0%, #f2e8d9 100%);
+        min-height: 100dvh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .wizard-body {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .wizard-main {
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
     }
 
     .wizard-top-bar {
@@ -9629,7 +9646,7 @@ footer {
 }
 
 .current-room-label {
-    display: flex;
+    display: none !important;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
@@ -9692,7 +9709,7 @@ footer {
     height: 36px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.94);
-    box-shadow: 0 8px 16px rgba(68, 50, 26, 0.08);
+    box-shadow: none;
 }
 
 .cnt-btn.cnt-minus:hover {
@@ -9717,25 +9734,89 @@ footer {
 }
 
 @media (max-width: 768px) {
-    .wizard-container[data-step="3"] .wizard-main {
-        padding-top: 10px;
+    .wizard-container[data-step="3"] .wizard-top-bar {
+        gap: 8px;
+        padding-bottom: 6px !important;
     }
 
-    #step-3-main {
+    .wizard-container[data-step="3"] .wizard-kicker {
+        margin-bottom: 6px;
+    }
+
+    .wizard-container[data-step="3"] .wizard-title {
+        margin-bottom: 4px;
+    }
+
+    .wizard-container[data-step="3"] .wizard-subtitle {
+        margin-bottom: 0;
+        line-height: 1.35;
+    }
+
+    .wizard-container[data-step="3"] .wizard-body {
+        margin-top: -26px !important;
+    }
+
+    .wizard-container[data-step="3"] #step-3 {
+        gap: 0;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .wizard-container[data-step="3"] .wizard-main {
+        padding-top: 0 !important;
+    }
+
+    .wizard-container[data-step="3"] .step-content.active {
+        margin-top: 0;
+    }
+
+    .wizard-container[data-step="3"] #step-3-main {
         display: flex;
         flex-direction: column;
         gap: 12px;
+        margin-top: 0;
+        padding-top: 0;
+        padding-bottom: calc(var(--wizard-footer-space) + 18px);
+        transform: translateY(-7px);
+    }
+
+    .wizard-container[data-step="3"] #step-3-main::after {
+        content: "";
+        display: block;
+        flex: 0 0 36px;
+        margin-top: -8px;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(251, 247, 240, 0) 0%, rgba(251, 247, 240, 0.92) 100%);
+    }
+
+    #step-3-main>.tabs-header {
+        display: none;
+        margin: 0;
+        border: 0;
+        padding: 0;
+        min-height: 0;
+        height: 0;
+        overflow: hidden;
     }
 
     .inv-controls-container {
-        margin: 0 0 10px;
+        margin: -10px 0 10px;
         padding: 0 0 14px;
         position: sticky;
-        top: calc(84px + env(safe-area-inset-top));
+        top: calc(72px + env(safe-area-inset-top));
         z-index: 30;
-        background: linear-gradient(180deg, rgba(252, 250, 245, 0.96) 0%, rgba(252, 250, 245, 0.96) 82%, rgba(252, 250, 245, 0) 100%);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .wizard-container[data-step="3"] #step-3-main>.inv-controls-container {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+
+    .wizard-container[data-step="3"] #step-3-main>.inv-controls-container::before {
+        content: none;
     }
 
     .inv-controls-row {
@@ -9759,6 +9840,10 @@ footer {
         box-shadow: none;
     }
 
+    #room-grid-container.room-grid {
+        margin-top: 0;
+    }
+
     .room-grid.search-open {
         gap: 10px;
     }
@@ -9770,6 +9855,8 @@ footer {
         padding: 4px 2px 2px;
         scrollbar-width: none;
         scroll-snap-type: x proximity;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black 18px, black calc(100% - 18px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, black 18px, black calc(100% - 18px), transparent 100%);
     }
 
     .rooms-wrapper::-webkit-scrollbar {
@@ -9792,14 +9879,14 @@ footer {
         scroll-snap-align: start;
         gap: 8px;
         opacity: 1;
-        box-shadow: 0 8px 18px rgba(68, 50, 26, 0.05);
+        box-shadow: none;
     }
 
     .room-sq-btn.active {
         background: #2f2415;
         border-color: #2f2415;
         color: #f8f3ea;
-        box-shadow: 0 14px 26px rgba(47, 36, 21, 0.18);
+        box-shadow: none;
     }
 
     .room-sq-btn::after {
@@ -9821,7 +9908,15 @@ footer {
         border-radius: 18px;
         background: rgba(255, 255, 255, 0.92);
         border: 1px solid rgba(95, 77, 48, 0.12);
-        box-shadow: 0 14px 28px rgba(68, 50, 26, 0.06);
+        box-shadow: none;
+    }
+
+    .search-toggle-btn {
+        box-shadow: none;
+    }
+
+    .search-toggle-btn:hover {
+        box-shadow: none;
     }
 
     .inv-search-inner input {
@@ -9843,11 +9938,29 @@ footer {
         align-items: center;
         gap: 10px;
         padding: 0 2px;
+        margin-top: 8px;
     }
 
     .tab-content {
         grid-template-columns: 1fr;
         gap: 10px;
+        margin-top: 44px;
+        padding-top: 8px;
+        padding-bottom: 118px;
+        position: relative;
+    }
+
+    .tab-content::after {
+        content: "";
+        position: sticky;
+        left: 0;
+        bottom: 0;
+        display: block;
+        width: 100%;
+        height: 52px;
+        margin-top: -40px;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(242, 232, 217, 0) 0%, rgba(242, 232, 217, 0.96) 100%);
     }
 
     .inv-item {
@@ -9859,13 +9972,13 @@ footer {
         border-radius: 22px;
         border: 1px solid rgba(95, 77, 48, 0.12);
         background: rgba(255, 255, 255, 0.9);
-        box-shadow: 0 16px 30px rgba(68, 50, 26, 0.06);
+        box-shadow: none;
     }
 
     .inv-item.has-items {
         border-color: rgba(106, 87, 55, 0.34);
         background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(245, 235, 216, 0.96));
-        box-shadow: 0 18px 34px rgba(106, 87, 55, 0.12);
+        box-shadow: none;
     }
 
     .inv-info {
@@ -9905,6 +10018,21 @@ footer {
 }
 
 @media (max-width: 480px) {
+    .wizard-container {
+        --wizard-footer-space: 96px;
+        min-height: 100dvh;
+        height: 100dvh;
+    }
+
+    .wizard-container[data-step="3"] .wizard-body {
+        margin-top: -30px !important;
+    }
+
+    .wizard-container[data-step="3"] #step-3-main {
+        padding-bottom: calc(var(--wizard-footer-space) + 26px);
+        transform: translateY(-8px);
+    }
+
     .wizard-footer-actions {
         grid-template-columns: minmax(78px, 1fr) minmax(92px, 1fr);
         gap: 8px;
@@ -9912,7 +10040,16 @@ footer {
     }
 
     .inv-controls-container {
-        top: calc(74px + env(safe-area-inset-top));
+        top: calc(64px + env(safe-area-inset-top));
+    }
+
+    #room-grid-container.room-grid {
+        margin-top: 0;
+    }
+
+    .wizard-container[data-step="3"] #step-3-main>.inv-controls-container {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
     }
 
     .current-room-label {
