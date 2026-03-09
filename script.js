@@ -435,24 +435,10 @@ function ensureMobileRouteSheetScaffold() {
 }
 
 function ensureRouteStepFooterScaffold() {
-    const footer = document.getElementById('footer-step-2');
+    const footer = document.getElementById('wizard-footer');
     if (!footer) return {};
 
-    footer.classList.add('wizard-footer-actions--route');
-
-    const backBtn = document.getElementById('btn-route-back') || footer.querySelector('.btn-secondary');
-    const nextBtn = document.getElementById('btn-route-next') || footer.querySelector('.btn-primary');
-
-    if (backBtn) {
-        backBtn.id = 'btn-route-back';
-        backBtn.setAttribute('onclick', 'handleRouteStepBack()');
-    }
-
-    if (nextBtn) {
-        nextBtn.id = 'btn-route-next';
-        nextBtn.setAttribute('onclick', 'handleRouteStepContinue()');
-    }
-
+    const nextBtn = document.getElementById('btn-footer-next');
     let sheetBtn = document.getElementById('btn-route-sheet');
     if (!sheetBtn) {
         sheetBtn = document.createElement('button');
@@ -481,6 +467,7 @@ function ensureRouteStepFooterScaffold() {
         }
     }
 
+    const backBtn = document.getElementById('btn-footer-back');
     return { footer, backBtn, nextBtn, sheetBtn };
 }
 
@@ -639,20 +626,13 @@ function updateRouteStepChrome() {
             : 'Cerramos la entrega con el mismo detalle antes de pasar al inventario.';
     }
 
-    if (backBtn) {
-        setResponsiveButtonLabel(
-            backBtn,
-            stage.stage === 'origin' ? 'Cancelar' : 'Volver a la recogida',
-            stage.stage === 'origin' ? 'Cerrar' : 'Recogida'
-        );
+    const backBtnEl = document.getElementById('btn-footer-back');
+    const nextBtnEl = document.getElementById('btn-footer-next');
+    if (backBtnEl) {
+        setResponsiveButtonLabel(backBtnEl, '← Atrás', 'Atrás');
     }
-
-    if (nextBtn) {
-        setResponsiveButtonLabel(
-            nextBtn,
-            stage.stage === 'origin' ? 'Siguiente: entrega' : 'Continuar con el inventario',
-            stage.stage === 'origin' ? 'Entrega' : 'Inventario'
-        );
+    if (nextBtnEl) {
+        setResponsiveButtonLabel(nextBtnEl, 'Siguiente →', 'Siguiente');
     }
 
     if (sheetBtn) {
@@ -1288,6 +1268,8 @@ function updateDimDisplay(itemId) {
 let _wizardLoadCount = 0;
 let _wizardLoadStart = 0;
 let _wizardHideTimer = null;
+/** When opening wizard on mobile we fix body; store scroll to restore on close */
+let _wizardScrollY = 0;
 
 function showWizardLoader() {
     const loader = document.getElementById('wizard-loading');
@@ -1355,6 +1337,8 @@ function openWizard() {
     const wizardOverlay = document.getElementById('wizard-overlay');
     const wizardContainer = wizardOverlay.querySelector('.wizard-container');
 
+    // On mobile we fix body position so the page behind doesn't scroll; save scroll to restore on close.
+    if (isWizardMobileView()) _wizardScrollY = window.scrollY;
     // Kill the page scrollbar + reserved gutter SYNCHRONOUSLY — this runs in
     // the same task as the click, so the browser applies it before the next paint.
     // No setTimeout means no frame where the scrollbar flickers.
@@ -1455,20 +1439,90 @@ function cleanupStaggerClasses(container) {
 }
 
 /**
- * Hides all wizard footer bars and shows the one matching `id`.
- * Footers live as direct children of .wizard-container (outside any
- * animated element) so position:fixed is always relative to the viewport.
+ * Muestra u oculta el footer único del wizard y lo configura para el paso actual.
+ * stepNum: 2–7 o null para ocultar.
  */
-function showWizardFooter(id) {
-    document.querySelectorAll('.wizard-footer-actions').forEach(el => {
-        el.classList.remove('active');
-    });
-    if (id !== 'footer-step-2') {
+function showWizardFooter(stepNum) {
+    const footer = document.getElementById('wizard-footer');
+    if (!footer) return;
+
+    if (stepNum == null) {
+        footer.classList.remove('active', 'wizard-footer-actions--route');
         closeMobileRouteSheet(true);
+        const sheetBtn = document.getElementById('btn-route-sheet');
+        if (sheetBtn && sheetBtn.parentNode === footer) sheetBtn.remove();
+        return;
     }
-    if (id) {
-        const footer = document.getElementById(id);
-        if (footer) footer.classList.add('active');
+
+    footer.classList.add('active');
+    if (stepNum === 2) {
+        footer.classList.add('wizard-footer-actions--route');
+        ensureRouteStepFooterScaffold();
+    } else {
+        footer.classList.remove('wizard-footer-actions--route');
+        closeMobileRouteSheet(true);
+        const sheetBtn = document.getElementById('btn-route-sheet');
+        if (sheetBtn && sheetBtn.parentNode === footer) sheetBtn.remove();
+    }
+
+    updateWizardFooterForStep(stepNum);
+}
+
+/**
+ * Configura los botones Atrás y Siguiente del footer único según el paso actual.
+ */
+function updateWizardFooterForStep(stepNum) {
+    const backBtn = document.getElementById('btn-footer-back');
+    const nextBtn = document.getElementById('btn-footer-next');
+    if (!backBtn || !nextBtn) return;
+
+    backBtn.removeAttribute('disabled');
+    nextBtn.removeAttribute('disabled');
+
+    if (stepNum === 2) {
+        backBtn.setAttribute('onclick', 'handleRouteStepBack()');
+        nextBtn.setAttribute('onclick', 'handleRouteStepContinue()');
+        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        return;
+    }
+    if (stepNum === 3) {
+        backBtn.setAttribute('onclick', 'goToWizardStep(2)');
+        nextBtn.setAttribute('onclick', 'showInventoryStairsView()');
+        nextBtn.disabled = true;
+        backBtn.textContent = '← Atrás';
+        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        return;
+    }
+    if (stepNum === 4) {
+        backBtn.setAttribute('onclick', 'goToWizardStep(3)');
+        nextBtn.setAttribute('onclick', 'goToWizardStep(5)');
+        nextBtn.disabled = true;
+        backBtn.textContent = '← Atrás';
+        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        return;
+    }
+    if (stepNum === 5) {
+        backBtn.setAttribute('onclick', 'goToWizardStep(4)');
+        nextBtn.setAttribute('onclick', 'goToWizardStep(6)');
+        nextBtn.disabled = true;
+        backBtn.textContent = '← Atrás';
+        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        return;
+    }
+    if (stepNum === 6) {
+        backBtn.setAttribute('onclick', 'goToWizardStep(5)');
+        nextBtn.setAttribute('onclick', 'validateAndShowBudget()');
+        backBtn.textContent = '← Atrás';
+        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        return;
+    }
+    if (stepNum === 7) {
+        backBtn.setAttribute('onclick', 'goToWizardStep(6)');
+        nextBtn.setAttribute('onclick', 'submitLeadForm()');
+        backBtn.textContent = '← Atrás';
+        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        return;
     }
 }
 
@@ -1584,6 +1638,9 @@ function closeWizard() {
         wizardOverlay.style.display = 'none';
         document.documentElement.classList.remove('wizard-open');
         document.body.classList.remove('wizard-open');
+        if (isWizardMobileView() && _wizardScrollY > 0) {
+            window.scrollTo(0, _wizardScrollY);
+        }
         showWizardFooter(null); // hide all footer bars
         wizardContainer.classList.remove('closing');
         cleanupStaggerClasses(wizardContainer);
@@ -1857,9 +1914,7 @@ function goToWizardStep(stepNum) {
 }
 
 function showNewStep(stepNum) {
-    // Show the matching footer bar immediately (before animations begin)
-    const footerMap = { 2: 'footer-step-2', 3: 'footer-step-3-main', 4: 'footer-step-4', 5: 'footer-step-5', 6: 'footer-step-6', 7: 'footer-step-7' };
-    showWizardFooter(footerMap[stepNum] || null);
+    showWizardFooter(stepNum);
     updateWizardChrome(stepNum);
     resetWizardViewport();
 
@@ -1897,11 +1952,6 @@ function showNewStep(stepNum) {
         sub.innerText = 'Añade solo lo importante. Puedes buscar por estancia o por mueble.';
         document.getElementById('step-3-main').classList.remove('hidden');
         document.getElementById('step-3-stairs').classList.add('hidden');
-        const inventoryBackBtn = document.querySelector('#footer-step-3-main .btn-secondary');
-        if (inventoryBackBtn) {
-            inventoryBackBtn.setAttribute('onclick', 'goToWizardStep(2)');
-            inventoryBackBtn.innerText = 'Volver a la ruta';
-        }
         // Seleccionar dormitorio por defecto al entrar en step 3
         state.currentSectionId = 'dormitorio';
         renderFurnitureTabs(true);
@@ -1916,7 +1966,7 @@ function showNewStep(stepNum) {
         sub.innerText = 'Compara las opciones y elige la ayuda que necesitas en esta mudanza.';
     } else if (stepNum === 6) {
         title.innerText = 'Tus datos';
-        sub.innerText = 'Te enviaremos la estimación y te llamaremos para cerrar el presupuesto final.';
+        sub.innerText = 'Indica cómo quieres que te contactemos y te enviamos la estimación al instante.';
     } else if (stepNum === 7) {
         title.innerText = 'Tu presupuesto estimado';
         sub.innerText = 'Es un rango orientativo antes de la confirmación final con nuestro equipo.';
@@ -2317,7 +2367,7 @@ function selectPlan(plan) {
         }
     }
 
-    document.getElementById('btn-to-step6').disabled = false;
+    document.getElementById('btn-footer-next').disabled = false;
 }
 
 function selectPlanVariant(plan, variant) {
@@ -3275,13 +3325,30 @@ function renderInventoryControls() {
             requestAnimationFrame(updateRoomIndicator);
         });
         const grid = document.getElementById('room-grid-container');
-        if (grid) window.roomGridObserver.observe(grid);
+        if (grid) {
+            window.roomGridObserver.observe(grid);
+            // Solo actualizar el indicador cuando termina el scroll, para no bloquear el deslizamiento
+            let scrollEndTimer = null;
+            grid.addEventListener('scroll', () => {
+                if (scrollEndTimer) clearTimeout(scrollEndTimer);
+                scrollEndTimer = setTimeout(() => {
+                    scrollEndTimer = null;
+                    updateRoomIndicator(false); // solo recolocar indicador, no mover el scroll
+                }, 120);
+            }, { passive: true });
+        }
     }
 
-    requestAnimationFrame(updateRoomIndicator);
+    // Al cambiar de estancia sí queremos centrar el botón activo en la vista
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => updateRoomIndicator(true));
+    });
 }
 
-function updateRoomIndicator() {
+/**
+ * @param {boolean} scrollToActive - Si true, hace scroll del contenedor para que el botón activo se vea. Si false, solo actualiza la posición del indicador (para no deshacer el scroll del usuario).
+ */
+function updateRoomIndicator(scrollToActive = false) {
     const indicator = document.getElementById('room-grid-indicator');
     const container = document.getElementById('room-grid-container');
     const activeBtn = container ? container.querySelector('.room-sq-btn.active') : null;
@@ -3289,9 +3356,8 @@ function updateRoomIndicator() {
 
     if (isMobileInventory) {
         if (indicator) indicator.style.opacity = '0';
-        if (activeBtn) {
-            activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-        }
+        // En móvil no desplazamos automáticamente la lista de estancias:
+        // al cambiar de estancia solo se marca como activa, sin animaciones ni scroll programático.
         return;
     }
 
@@ -3300,19 +3366,23 @@ function updateRoomIndicator() {
         const top = activeBtn.offsetTop;
         const width = activeBtn.offsetWidth;
         const height = activeBtn.offsetHeight;
+        const scrollLeft = container.scrollLeft || 0;
+        const scrollTop = container.scrollTop || 0;
 
-        indicator.style.transform = `translateX(${left}px) translateY(${top}px)`;
+        indicator.style.transform = `translateX(${left - scrollLeft}px) translateY(${top - scrollTop}px)`;
         indicator.style.width = `${width}px`;
         indicator.style.height = `${height}px`;
         indicator.style.opacity = '1';
 
-        // Auto-scroll logic if needed
-        const containerRect = container.getBoundingClientRect();
-        const activeRect = activeBtn.getBoundingClientRect();
-        if (activeRect.right > containerRect.right) {
-            container.scrollBy({ left: activeRect.right - containerRect.right + 20, behavior: 'smooth' });
-        } else if (activeRect.left < containerRect.left) {
-            container.scrollBy({ left: activeRect.left - containerRect.left - 20, behavior: 'smooth' });
+        // Solo mover el scroll al activo cuando el usuario acaba de elegir otra estancia, no cuando ha hecho scroll manual
+        if (scrollToActive) {
+            const containerRect = container.getBoundingClientRect();
+            const activeRect = activeBtn.getBoundingClientRect();
+            if (activeRect.right > containerRect.right) {
+                container.scrollBy({ left: activeRect.right - containerRect.right + 20, behavior: 'smooth' });
+            } else if (activeRect.left < containerRect.left) {
+                container.scrollBy({ left: activeRect.left - containerRect.left - 20, behavior: 'smooth' });
+            }
         }
     } else if (indicator) {
         indicator.style.opacity = '0';
@@ -3348,11 +3418,23 @@ function handleSearch(value) {
 }
 
 function switchRoom(sectionId) {
+    // Guardar la posición de scroll horizontal de la barra de estancias para no "volver al principio" tras cambiar
+    const roomGrid = document.getElementById('room-grid-container');
+    const prevScrollLeft = roomGrid ? roomGrid.scrollLeft : null;
+
     state.currentSectionId = sectionId;
     state.inventorySearch = '';
     const input = document.getElementById('inv-search-input');
     if (input) input.value = '';
     renderFurnitureTabs(true);
+
+    // Restaurar la posición de scroll si existía
+    if (prevScrollLeft !== null) {
+        const newRoomGrid = document.getElementById('room-grid-container');
+        if (newRoomGrid) {
+            newRoomGrid.scrollLeft = prevScrollLeft;
+        }
+    }
 }
 
 function clearInvSearch() {
@@ -3411,6 +3493,9 @@ function renderFurnitureTabs(updateControls = true) {
     }
 
     contentRoot.appendChild(content);
+
+    // Al cambiar de sección o buscar, mostrar desde el primer mueble
+    contentRoot.scrollTop = 0;
 }
 
 function createFurnitureItemElement(item) {
@@ -3532,9 +3617,10 @@ function recalculate() {
     }
 
     // Enable or disable Next button in Step 3 based on items
-    const btnToStep3Stairs = document.getElementById('btn-to-step3-stairs');
-    if (btnToStep3Stairs) {
-        btnToStep3Stairs.disabled = (totalItemsCount === 0);
+    const wizardContainer = document.querySelector('.wizard-container');
+    const nextBtn = document.getElementById('btn-footer-next');
+    if (nextBtn && wizardContainer && wizardContainer.dataset.step === '3') {
+        nextBtn.disabled = (totalItemsCount === 0);
     }
 
     if (document.getElementById('inv-controls-container')) {
@@ -3761,7 +3847,7 @@ function selectDate(element, day, priceMod, fullDateString, isWeekend) {
 
     const sumDateEl = document.getElementById('sum-date');
     if (sumDateEl) sumDateEl.innerText = state.date;
-    document.getElementById('btn-to-step5').disabled = false;
+    document.getElementById('btn-footer-next').disabled = false;
 
     recalculate();
 }

@@ -200,30 +200,44 @@
 
                         </div>
 
-                        <!-- STEP 6: CONTACT FORM -->
-                        <div id="step-6" class="step-content hidden">
-                            <div class="contact-lead-block contact-lead-block--standalone">
-                                <div class="contact-form-grid">
-                                    <div class="input-group">
-                                        <label>Nombre Completo *</label>
-                                        <input type="text" id="lead-name" placeholder="Ej. María García" required
-                                            autocomplete="name">
+                        <!-- STEP 6: TUS DATOS (Contact form) -->
+                        <div id="step-6" class="step-content step-content--datos hidden">
+                            <div class="datos-card">
+                                <div class="datos-form">
+                                    <div class="datos-form-grid">
+                                        <div class="input-group datos-input-group">
+                                            <label for="lead-name">
+                                                <i class="fi fi-rr-user" aria-hidden="true"></i>
+                                                Nombre completo <span class="required">*</span>
+                                            </label>
+                                            <input type="text" id="lead-name" placeholder="Ej. María García" required
+                                                autocomplete="name">
+                                        </div>
+                                        <div class="input-group datos-input-group">
+                                            <label for="lead-email">
+                                                <i class="fi fi-rr-envelope" aria-hidden="true"></i>
+                                                Correo electrónico <span class="required">*</span>
+                                            </label>
+                                            <input type="email" id="lead-email" placeholder="Ej. maria@correo.com" required
+                                                autocomplete="email">
+                                        </div>
+                                        <div class="input-group datos-input-group datos-input-group--full">
+                                            <label for="lead-phone">
+                                                <i class="fi fi-rr-phone-call" aria-hidden="true"></i>
+                                                Teléfono <span class="required">*</span>
+                                            </label>
+                                            <input type="tel" id="lead-phone" placeholder="+34 600 123 456" required
+                                                autocomplete="tel">
+                                        </div>
+                                        <div class="input-group datos-input-group datos-input-group--full">
+                                            <label for="lead-notes">
+                                                <i class="fi fi-rr-document" aria-hidden="true"></i>
+                                                Observaciones <span class="datos-optional">(opcional)</span>
+                                            </label>
+                                            <textarea id="lead-notes" class="special-textarea" rows="3"
+                                                placeholder="Ej. escaleras estrechas, muebles delicados, horario preferido…"></textarea>
+                                        </div>
                                     </div>
-                                    <div class="input-group">
-                                        <label>Correo electrónico *</label>
-                                        <input type="email" id="lead-email" placeholder="Ej. maria@correo.com" required
-                                            autocomplete="email">
-                                    </div>
-                                    <div class="input-group">
-                                        <label>Teléfono *</label>
-                                        <input type="tel" id="lead-phone" placeholder="+34 600 123 456" required
-                                            autocomplete="tel">
-                                    </div>
-                                </div>
-                                <div class="input-group contact-form-notes">
-                                    <label>Observaciones / Dudas (Opcional)</label>
-                                    <textarea id="lead-notes" class="special-textarea" rows="3"
-                                        placeholder="¿Tienes algún mueble especial, escaleras estrechas, etc.?"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -447,35 +461,12 @@
                     </div>
                 </div>
 
-                <!-- WIZARD FOOTER BARS
+                <!-- WIZARD FOOTER (único para todos los pasos)
                      Placed here as DIRECT CHILDREN of .wizard-container so they
-                     are never inside an element that receives a CSS transform.
-                     (position:fixed inside a transformed ancestor loses viewport
-                     anchoring — that caused the button-jump on open.) -->
-                <div class="wizard-footer-actions" id="footer-step-2">
-                    <button class="btn btn-secondary" id="btn-route-back" onclick="handleRouteStepBack()">Cancelar</button>
-                    <button class="btn btn-primary" id="btn-route-next" onclick="handleRouteStepContinue()">Siguiente: destino →</button>
-                </div>
-                <div class="wizard-footer-actions" id="footer-step-3-main">
-                    <button class="btn btn-secondary" onclick="closeWizard()">← Atrás</button>
-                    <button class="btn btn-primary" id="btn-to-step3-stairs" disabled onclick="showInventoryStairsView()">Siguiente paso →</button>
-                </div>
-                <div class="wizard-footer-actions" id="footer-step-3-stairs" style="display:none"></div>
-                <div class="wizard-footer-actions" id="footer-step-4">
-                    <button class="btn btn-secondary" onclick="goToWizardStep(3)">← Atrás</button>
-                    <button class="btn btn-primary" id="btn-to-step5" disabled onclick="goToWizardStep(5)">Siguiente paso →</button>
-                </div>
-                <div class="wizard-footer-actions" id="footer-step-5">
-                    <button class="btn btn-secondary" onclick="goToWizardStep(4)">← Atrás</button>
-                    <button class="btn btn-primary btn-large" id="btn-to-step6" disabled onclick="goToWizardStep(6)">Siguiente paso →</button>
-                </div>
-                <div class="wizard-footer-actions" id="footer-step-6">
-                    <button class="btn btn-secondary" onclick="goToWizardStep(5)">← Atrás</button>
-                    <button class="btn btn-primary btn-large" onclick="validateAndShowBudget()">Ver mi presupuesto estimado →</button>
-                </div>
-                <div class="wizard-footer-actions" id="footer-step-7">
-                    <button class="btn btn-secondary" onclick="goToWizardStep(6)">← Atrás</button>
-                    <button class="btn btn-primary btn-large" onclick="submitLeadForm()">Confirmar presupuesto</button>
+                     are never inside an element that receives a CSS transform. -->
+                <div class="wizard-footer-actions" id="wizard-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-footer-back">← Atrás</button>
+                    <button type="button" class="btn btn-primary" id="btn-footer-next">Siguiente →</button>
                 </div>
 
                 <!-- BUDGET LOADING OVERLAY -->
