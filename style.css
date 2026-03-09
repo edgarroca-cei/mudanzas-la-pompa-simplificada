@@ -8400,25 +8400,82 @@ footer {
 }
 
 /* ===========================
-   STEP 6 — TUS DATOS (rediseño)
+   STEP 6 — TUS DATOS (alineado con wizard)
 =========================== */
 .step-content--datos {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
     width: 100%;
     max-width: 100%;
-    padding: 0 20px 100px;
+    padding: 24px 20px;
+    gap: 20px;
+}
+
+.datos-step-wrapper {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.datos-step-intro {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 42ch;
+    margin: 0;
 }
 
 .datos-card {
     width: 100%;
-    max-width: 520px;
     background: #fff;
-    padding: 32px 28px;
-    border-radius: 20px;
-    border: 1px solid rgba(95, 77, 48, 0.08);
-    box-shadow: 0 12px 40px rgba(68, 50, 26, 0.06);
+    padding: 28px 24px;
+    border-radius: 24px;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 8px 24px rgba(68, 50, 26, 0.06);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.datos-card:hover {
+    border-color: rgba(172, 150, 106, 0.4);
+    box-shadow: 0 12px 28px rgba(68, 50, 26, 0.08);
+}
+
+.datos-card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(95, 77, 48, 0.08);
+}
+
+.datos-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(172, 150, 106, 0.12);
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
+
+.datos-card-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.datos-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--text-primary);
+    margin: 0;
+    font-weight: 400;
 }
 
 .datos-form {
@@ -8435,7 +8492,7 @@ footer {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 500;
     color: #493a25;
     margin-bottom: 8px;
@@ -8466,7 +8523,7 @@ footer {
     border-radius: 14px;
     border: 1px solid rgba(95, 77, 48, 0.14);
     font-family: var(--font-family);
-    font-size: 0.95rem;
+    font-size: 1rem;
     background: #faf9f7;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     box-sizing: border-box;
@@ -8507,21 +8564,44 @@ footer {
     }
 
     .datos-card {
-        padding: 36px 32px;
+        padding: 32px 28px;
+    }
+
+    .datos-step-intro {
+        text-align: center;
+        margin: 0 auto;
     }
 }
 
-/* PC: más aire y ancho controlado */
+/* Desktop: más aire y consistencia con plan cards — sin padding-bottom extra (contenido centrado) */
 @media (min-width: 1024px) {
     .step-content--datos {
-        padding: 0 32px 120px;
+        padding: 24px 32px;
+        gap: 24px;
+    }
+
+    .datos-step-wrapper {
+        max-width: 600px;
+        gap: 24px;
     }
 
     .datos-card {
-        max-width: 560px;
-        padding: 40px 40px;
+        padding: 36px 36px;
         border-radius: 24px;
-        box-shadow: 0 16px 48px rgba(68, 50, 26, 0.08);
+        box-shadow: 0 12px 32px rgba(68, 50, 26, 0.06);
+    }
+
+    .datos-card:hover {
+        box-shadow: 0 16px 40px rgba(68, 50, 26, 0.08);
+    }
+
+    .datos-card-head {
+        margin-bottom: 28px;
+        padding-bottom: 24px;
+    }
+
+    .datos-card-title {
+        font-size: 1.5rem;
     }
 
     .datos-form-grid {
@@ -8539,15 +8619,37 @@ footer {
     }
 }
 
-/* Móvil: objetivos táctiles cómodos */
+/* Móvil: touch targets 44px+, espaciado cómodo */
 @media (max-width: 599px) {
     .step-content--datos {
         padding: 0 16px 100px;
+        gap: 16px;
+    }
+
+    .datos-step-wrapper {
+        max-width: 100%;
+    }
+
+    .datos-step-intro {
+        font-size: 0.95rem;
+        text-align: left;
     }
 
     .datos-card {
         padding: 24px 20px;
-        border-radius: 18px;
+        border-radius: 20px;
+    }
+
+    .datos-card-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+    }
+
+    .datos-card-title {
+        font-size: 1.2rem;
     }
 
     .datos-form-grid {
@@ -8558,10 +8660,61 @@ footer {
     .datos-input-group textarea {
         min-height: 48px;
         padding: 14px 16px;
+        font-size: 16px; /* evita zoom en iOS */
     }
 
     .datos-input-group textarea {
-        min-height: 88px;
+        min-height: 100px;
+    }
+}
+
+/* Layout específico para step 6: centrado vertical/horizontal, sin scroll en PC */
+.wizard-container[data-step="6"] .wizard-body {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.wizard-container[data-step="6"] .wizard-body.no-sidebar .wizard-main {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.wizard-container[data-step="6"] .wizard-main {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.wizard-container[data-step="6"] #step-6.step-content.active {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* En móvil el paso 6 puede hacer scroll si hace falta (teclado, etc.) */
+@media (max-width: 767px) {
+    .wizard-container[data-step="6"] .wizard-main {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .wizard-container[data-step="6"] #step-6.step-content.active {
+        justify-content: flex-start;
+        align-items: center;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-bottom: 100px;
+    }
+
+    .step-content--datos {
+        justify-content: flex-start;
+        padding: 24px 16px 80px;
     }
 }
 
