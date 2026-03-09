@@ -1161,10 +1161,7 @@ function openAddDimModal(itemId, itemName) {
     }
 
     modal.classList.add('active');
-    setTimeout(() => {
-        const inp = modal.querySelector('#dim-w');
-        if (inp) inp.focus();
-    }, 150);
+    /* No automatic focus to prevent "pre-selected" feel */
 }
 
 function addCustomDim(itemId) {
@@ -1250,15 +1247,26 @@ function updateDimDisplay(itemId) {
     if (itemCard) itemCard.classList.add('has-items');
     if (helperEl) helperEl.innerText = `${dims.length} ${dims.length === 1 ? 'seleccionado' : 'seleccionados'}`;
 
-    // Group by label to show "2x King Size" if same added twice
     const grouped = {};
     dims.forEach(d => {
         grouped[d.label] = (grouped[d.label] || 0) + 1;
     });
 
-    displayEl.innerHTML = Object.entries(grouped)
+    const entries = Object.entries(grouped);
+    const maxVisible = 2;
+    const visible = entries.slice(0, maxVisible);
+    const hiddenCount = entries.length - maxVisible;
+    const hiddenTotal = entries.slice(maxVisible).reduce((sum, [, c]) => sum + c, 0);
+
+    let html = visible
         .map(([label, count]) => `<span class="inv-dim-tag">${count > 1 ? count + '× ' : ''}${label}</span>`)
         .join('');
+
+    if (hiddenCount > 0) {
+        html += `<span class="inv-dim-tag inv-dim-tag--more">+${hiddenTotal} más</span>`;
+    }
+
+    displayEl.innerHTML = html;
 }
 
 // ===========================
@@ -1796,7 +1804,11 @@ function resetWizardFormData() {
     const statsPill = document.getElementById('map-stats');
     if (statsPill) statsPill.classList.add('hidden');
 
-    // 6. Refresh UI components to reflect empty state
+    // 6. Reset plan card UI
+    resetEsencialCard();
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+
+    // 7. Refresh UI components to reflect empty state
     recalculate();
     renderRouteSummary();
     renderFurnitureTabs();
@@ -2107,11 +2119,11 @@ function renderAccesosStep() {
         <div class="route-step-shell">
             <aside class="route-step-summary">
                 ${getRouteSummaryMarkup('route-step', {
-                    className: 'route-summary-card--desktop',
-                    eyebrow: 'Tu ruta',
-                    title: 'Resumen del trayecto',
-                    description: 'Mientras completas el acceso, aqui ves el estado real de la recogida y la entrega.'
-                })}
+        className: 'route-summary-card--desktop',
+        eyebrow: 'Tu ruta',
+        title: 'Resumen del trayecto',
+        description: 'Mientras completas el acceso, aqui ves el estado real de la recogida y la entrega.'
+    })}
             </aside>
 
             <div class="access-card route-stage-card">
@@ -2181,6 +2193,12 @@ function showInventoryStairsView() {
 
     // Open popup
     const popup = document.getElementById('stairs-popup');
+    if (!popup.dataset.overlayListener) {
+        popup.dataset.overlayListener = '1';
+        popup.addEventListener('click', (e) => {
+            if (e.target === popup) hideInventoryStairsView();
+        });
+    }
     popup.classList.remove('hidden');
     requestAnimationFrame(() => popup.classList.add('active'));
 
@@ -2255,14 +2273,19 @@ function renderInventoryStairs() {
                 itemsForStairsHtml += `<div class="stair-items-grid">`;
                 voluminousItems.forEach(item => {
                     const key = `${item.id}_${item.dimIdx}`;
-                    const isChecked = state.accesses.stairItems[key] ? 'selected' : '';
+                    const isSelected = state.accesses.stairItems[key] ? 'selected' : '';
                     itemsForStairsHtml += `
-                        <label class="stair-item-check ${isChecked}" onclick="toggleStairItem('${key}', this)">
-                            <div class="stair-item-details">
+                        <button class="stair-item-check ${isSelected}" onclick="toggleStairItem('${key}', this)">
+                            <div class="stair-item-content">
                                 <span class="stair-item-name">${item.name}</span>
                                 <span class="stair-item-dim">${item.label}</span>
                             </div>
-                        </label>
+                            <span class="stair-item-arrow">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </span>
+                        </button>
                     `;
                 });
                 itemsForStairsHtml += `</div>`;
@@ -2296,14 +2319,19 @@ function renderInventoryStairs() {
                 itemsForStairsHtml += `<div class="stair-items-grid mb-4">`;
                 items.forEach(item => {
                     const key = `${item.id}_${item.dimIdx}`;
-                    const isChecked = state.accesses.stairItems[key] ? 'selected' : '';
+                    const isSelected = state.accesses.stairItems[key] ? 'selected' : '';
                     itemsForStairsHtml += `
-                        <label class="stair-item-check ${isChecked}" onclick="toggleStairItem('${key}', this)">
-                            <div class="stair-item-details">
+                        <button class="stair-item-check ${isSelected}" onclick="toggleStairItem('${key}', this)">
+                            <div class="stair-item-content">
                                 <span class="stair-item-name">${item.name}</span>
                                 <span class="stair-item-dim">${item.label}</span>
                             </div>
-                        </label>
+                            <span class="stair-item-arrow">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </span>
+                        </button>
                     `;
                 });
                 itemsForStairsHtml += `</div>`;
@@ -2350,34 +2378,86 @@ function toggleStairItem(key, el) {
 // ===========================
 
 function selectPlan(plan) {
-    state.plan = plan;
+    resetEsencialCard();
 
-    // Update visual state
     document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('active'));
     const selectedCard = document.getElementById(`plan-${plan}`);
-    if (selectedCard) {
-        selectedCard.classList.add('active');
+
+    if (plan === 'esencial') {
+        state.plan = plan;
+        if (selectedCard) selectedCard.classList.add('active');
+        showEsencialBack();
+        return;
     }
 
-    // Auto-select pie_calle if esencial is clicked explicitly (not via variant)
-    if (plan === 'esencial') {
-        const checkedVariant = document.querySelector('input[name="esencial_variant"]:checked');
-        if (checkedVariant) {
-            state.planVariant = checkedVariant.value;
-        }
-    }
+    state.plan = plan;
+    if (selectedCard) selectedCard.classList.add('active');
+    document.getElementById('btn-footer-next').disabled = false;
+}
+
+function showEsencialBack() {
+    const card = document.getElementById('plan-esencial');
+    if (!card) return;
+    const front = card.querySelector('.plan-card-front');
+    const back = card.querySelector('.plan-card-back');
+    if (front) front.classList.add('hidden');
+    if (back) back.classList.remove('hidden');
+    document.getElementById('btn-footer-next').disabled = true;
+}
+
+function selectEsencialVariant(variant) {
+    state.plan = 'esencial';
+    state.planVariant = variant;
+
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+    const card = document.getElementById('plan-esencial');
+    if (card) card.classList.add('active');
+
+    card.querySelectorAll('.plan-variant-btn').forEach(btn => btn.classList.remove('selected'));
+    const btns = card.querySelectorAll('.plan-variant-btn');
+    const idx = variant === 'pie_calle' ? 0 : 1;
+    if (btns[idx]) btns[idx].classList.add('selected');
 
     document.getElementById('btn-footer-next').disabled = false;
 }
 
-function selectPlanVariant(plan, variant) {
-    if (plan === 'esencial') {
-        state.planVariant = variant;
-        const radio = document.querySelector(`input[name="esencial_variant"][value="${variant}"]`);
-        if (radio) radio.checked = true;
-    }
-    selectPlan(plan);
+function resetEsencialCard() {
+    const card = document.getElementById('plan-esencial');
+    if (!card) return;
+    const front = card.querySelector('.plan-card-front');
+    const back = card.querySelector('.plan-card-back');
+    if (front) front.classList.remove('hidden');
+    if (back) back.classList.add('hidden');
+    card.querySelectorAll('.plan-variant-btn').forEach(btn => btn.classList.remove('selected'));
 }
+
+// ===========================
+// PLAN CAROUSEL (MOBILE DOTS)
+// ===========================
+
+(function initPlanCarousel() {
+    const container = document.getElementById('plan-cards-container');
+    if (!container) return;
+
+    function scrollToEstandar() {
+        if (window.innerWidth > 767) return;
+        const cards = container.querySelectorAll('.plan-card');
+        if (cards[1]) {
+            setTimeout(() => {
+                cards[1].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }, 150);
+        }
+    }
+
+    const observer = new MutationObserver(() => {
+        const step5 = document.getElementById('step-5');
+        if (step5 && step5.classList.contains('active') && !step5.classList.contains('hidden')) {
+            scrollToEstandar();
+        }
+    });
+    const step5 = document.getElementById('step-5');
+    if (step5) observer.observe(step5, { attributes: true, attributeFilter: ['class'] });
+})();
 
 // ===========================
 // BUDGET REVEAL (STEP 6 → 7)
@@ -3790,8 +3870,8 @@ function generateCalendar() {
         }
 
         div.innerHTML = `
+            ${isWeekend ? '<span class="c-lbl c-lbl--bg" title="Sujeto a suplemento" aria-label="Sujeto a suplemento"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>' : ''}
             <span class="c-date">${day}</span>
-            ${isWeekend ? '<span class="c-lbl">Sujeto a suplemento</span>' : ''}
         `;
 
         div.onclick = () => selectDate(div, day, priceMod, targetDateStr, isWeekend);
