@@ -11127,14 +11127,14 @@ footer {
         display: grid;
         place-items: center;
         gap: 6px;
-        width: 78px;
-        max-width: 78px;
-        min-width: 78px;
-        height: 78px;
-        min-height: 78px;
+        width: 60px;
+        max-width: 60px;
+        min-width: 60px;
+        height: 60px;
+        min-height: 60px;
         padding: 12px;
         border: 1px solid rgba(95, 77, 48, 0.12);
-        border-radius: 22px;
+        border-radius: 18px;
         background:
             linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 236, 223, 0.96));
         color: #3d301f;
@@ -11339,17 +11339,17 @@ footer {
     }
 
     #wizard-footer.wizard-footer-actions--route {
-        grid-template-columns: minmax(78px, 1fr) 72px minmax(92px, 1fr);
+        grid-template-columns: minmax(78px, 1fr) 60px minmax(92px, 1fr);
         gap: 8px;
         padding: 10px;
     }
 
     #wizard-footer.wizard-footer-actions--route .route-sheet-toggle {
-        width: 72px;
-        max-width: 72px;
-        min-width: 72px;
-        height: 72px;
-        min-height: 72px;
+        width: 60px;
+        max-width: 60px;
+        min-width: 60px;
+        height: 60px;
+        min-height: 60px;
         border-radius: 20px;
     }
 

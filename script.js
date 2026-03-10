@@ -450,14 +450,12 @@ function ensureRouteStepFooterScaffold() {
         sheetBtn.innerHTML = `
             <span class="route-sheet-toggle-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 18h6"></path>
-                    <path d="M3 6h10"></path>
-                    <path d="M3 12h14"></path>
-                    <path d="M18 6l3 3-3 3"></path>
-                    <path d="M14 12l3 3-3 3"></path>
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
                 </svg>
             </span>
-            <span class="route-sheet-toggle-label">Mi ruta</span>
         `;
         sheetBtn.addEventListener('click', () => toggleMobileRouteSheet());
         if (nextBtn) {
