@@ -1773,6 +1773,19 @@ footer {
     margin: 0;
 }
 
+@supports (height: 100dvh) {
+    .wizard-container {
+        height: 100dvh;
+    }
+}
+
+/* Step 6 specific: allow scrolling */
+.wizard-container[data-step="6"] {
+    overflow: auto;
+    height: auto;
+    max-height: 100vh;
+}
+
 /* on ultrawide layouts (at least 1600px wide and wider than twice the height)
    shrink slightly so we see margins around the popup. */
 @media (min-width: 1600px) and (min-aspect-ratio: 2/1) {
@@ -1789,6 +1802,7 @@ footer {
         width: 100vw;
         height: 100vh;
         margin: 0;
+        padding-bottom: 60px;
     }
 }
 
@@ -8402,6 +8416,19 @@ footer {
 /* ===========================
    STEP 6 — TUS DATOS (alineado con wizard)
 =========================== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 .step-content--datos {
     display: flex;
     flex-direction: column;
@@ -8576,17 +8603,17 @@ footer {
 /* Desktop: más aire y consistencia con plan cards — sin padding-bottom extra (contenido centrado) */
 @media (min-width: 1024px) {
     .step-content--datos {
-        padding: 24px 32px;
+        padding: 16px 24px;
         gap: 24px;
     }
 
     .datos-step-wrapper {
-        max-width: 600px;
+        max-width: 700px;
         gap: 24px;
     }
 
     .datos-card {
-        padding: 36px 36px;
+        padding: 28px 32px;
         border-radius: 24px;
         box-shadow: 0 12px 32px rgba(68, 50, 26, 0.06);
     }
@@ -8616,6 +8643,17 @@ footer {
 
     .datos-input-group textarea {
         min-height: 120px;
+    }
+}
+
+/* Larger screens: even more space */
+@media (min-width: 1440px) {
+    .datos-step-wrapper {
+        max-width: 800px;
+    }
+
+    .wizard-container[data-step="6"] .wizard-body.no-sidebar .wizard-main {
+        max-width: 850px;
     }
 }
 
@@ -8671,18 +8709,20 @@ footer {
 /* Layout específico para step 6: centrado vertical/horizontal, sin scroll en PC */
 .wizard-container[data-step="6"] .wizard-body {
     min-height: 0;
-    display: flex;
-    flex-direction: column;
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .wizard-container[data-step="6"] .wizard-body.no-sidebar .wizard-main {
-    max-width: 640px;
+    max-width: 750px;
     margin-left: auto;
     margin-right: auto;
 }
 
 .wizard-container[data-step="6"] .wizard-main {
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -8692,9 +8732,9 @@ footer {
     flex: 1;
     min-height: 0;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    overflow: hidden;
+    overflow: visible;
 }
 
 /* En móvil el paso 6 puede hacer scroll si hace falta (teclado, etc.) */
