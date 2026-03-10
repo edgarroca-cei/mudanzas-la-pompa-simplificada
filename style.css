@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     --bg-color: #f5f2ec;
     --text-primary: #AC966A;
     --text-secondary: #7d756a;
@@ -2311,17 +2311,21 @@ footer {
     scrollbar-width: thin;
     scrollbar-color: rgba(61, 48, 31, 0.45) transparent;
 }
+
 .wizard-container[data-step="5"] .wizard-main::-webkit-scrollbar {
     width: 6px;
 }
+
 .wizard-container[data-step="5"] .wizard-main::-webkit-scrollbar-track {
     background: transparent;
 }
+
 .wizard-container[data-step="5"] .wizard-main::-webkit-scrollbar-thumb {
     background: rgba(61, 48, 31, 0.45);
     border-radius: 999px;
     border: none;
 }
+
 .wizard-container[data-step="5"] .wizard-main::-webkit-scrollbar-thumb:hover {
     background: rgba(61, 48, 31, 0.6);
 }
@@ -8698,7 +8702,8 @@ footer {
     .datos-input-group textarea {
         min-height: 48px;
         padding: 14px 16px;
-        font-size: 16px; /* evita zoom en iOS */
+        font-size: 16px;
+        /* evita zoom en iOS */
     }
 
     .datos-input-group textarea {
@@ -8777,6 +8782,18 @@ footer {
     border-top: none;
 }
 
+.wizard-container.budget-mode .wizard-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.wizard-container.budget-mode #step-7.step-content.active {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+
 /* Thanks Mode: Hide header and footer completely */
 .wizard-container.thanks-mode .wizard-top-bar,
 .wizard-container.thanks-mode .wizard-header {
@@ -8800,11 +8817,12 @@ footer {
 .budget-layout {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     flex: 1;
     min-height: 0;
     gap: 12px;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
+    /* Changed from overflow-y: auto to let children handle scroll */
     padding-bottom: 48px;
 }
 
@@ -8842,7 +8860,7 @@ footer {
     font-size: 2.4rem;
     line-height: 1.05;
     letter-spacing: -0.025em;
-    color: var(--text-primary);
+    color: #2f2415;
     font-weight: 400;
     margin: 2px 0 4px;
 }
@@ -8901,9 +8919,25 @@ footer {
 .budget-bottom {
     display: flex;
     gap: 14px;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
+    position: relative;
+    /* Al quitar flex: 1 se ajusta al contenido. La columna dcha absoluta no sumará altura. */
+}
+
+.budget-left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: calc(50% - 7px);
+}
+
+.budget-right-column {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: calc(50% - 7px);
 }
 
 /* Shared card base */
@@ -8935,7 +8969,6 @@ footer {
 /* ── Details card ── */
 .budget-card--details {
     flex: 0 0 auto;
-    width: 340px;
 }
 
 .budget-detail-grid {
@@ -9107,6 +9140,7 @@ footer {
 @media (max-width: 720px) {
     .budget-layout {
         overflow-y: auto;
+        justify-content: flex-start;
     }
 
     .budget-hero {
@@ -9120,6 +9154,16 @@ footer {
     .budget-bottom {
         flex-direction: column;
         overflow: visible;
+        position: static;
+    }
+
+    .budget-left-column {
+        width: 100%;
+    }
+
+    .budget-right-column {
+        position: static;
+        width: 100%;
     }
 
     .budget-card--details {
@@ -10524,7 +10568,8 @@ footer {
 }
 
 /* Pantalla estrecha O baja: diseño tablet/móvil para que las tarjetas no queden bajo el footer */
-@media (max-width: 1120px), (max-height: 760px) {
+@media (max-width: 1120px),
+(max-height: 760px) {
     .wizard-container {
         width: 100vw;
         height: 100vh;
@@ -10551,14 +10596,14 @@ footer {
     }
 
     .wizard-header,
-    .wizard-header > div {
+    .wizard-header>div {
         overflow: visible;
     }
 }
 
 /* Tablet o altura baja: extra espacio para que la última tarjeta no quede bajo el footer */
 @media (min-width: 769px) and (max-width: 1120px),
-       (min-width: 769px) and (max-height: 760px) {
+(min-width: 769px) and (max-height: 760px) {
     .wizard-container[data-step="5"] .wizard-main {
         padding-bottom: 280px;
     }
@@ -12134,7 +12179,8 @@ footer {
 }
 
 /* Wizard en pantalla completa o altura baja: tarjetas en columna (se puede hacer scroll) */
-@media (max-width: 1120px), (max-height: 760px) {
+@media (max-width: 1120px),
+(max-height: 760px) {
     .plan-cards-container {
         width: 100%;
     }
