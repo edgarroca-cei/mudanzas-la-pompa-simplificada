@@ -9881,6 +9881,9 @@ footer {
 .wizard-container[data-step="2"] #step-2 {
     max-width: 1080px;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .wizard-container[data-step="2"] .wizard-main .step-content.active {
@@ -9895,7 +9898,7 @@ footer {
     .wizard-container[data-step="2"] .wizard-main {
         display: flex;
         flex-direction: column;
-        padding-bottom: calc(var(--wizard-footer-space) + 56px);
+        padding-bottom: var(--wizard-footer-space);
     }
 
     .wizard-container[data-step="2"] .step-content,
@@ -9909,7 +9912,6 @@ footer {
 
     .wizard-container[data-step="2"] #step-2 {
         flex: 1;
-        justify-content: center;
     }
 
     .wizard-container[data-step="2"] .route-step-shell {
@@ -9949,7 +9951,7 @@ footer {
     display: grid;
     grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     gap: 24px;
-    align-items: start;
+    align-items: center;
 }
 
 .access-grid-container.route-stage-transitioning {
