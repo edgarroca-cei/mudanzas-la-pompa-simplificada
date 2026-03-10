@@ -385,6 +385,92 @@ function setResponsiveButtonLabel(button, desktopLabel, mobileLabel) {
     button.setAttribute('aria-label', desktopLabel);
 }
 
+function initSwipeToClose(sheet) {
+    let startY = 0;
+    let currentY = 0;
+    let isDragging = false;
+    let isClosing = false;
+    
+    const handle = sheet.querySelector('.mobile-route-sheet-handle');
+    const threshold = 100; // Distancia mínima para cerrar
+    const opacityThreshold = 50; // Distancia para empezar a desvanecer
+    
+    function startDrag(e) {
+        if (isClosing) return;
+        
+        isDragging = true;
+        startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+        sheet.classList.add('dragging');
+        sheet.style.transition = 'none';
+    }
+    
+    function drag(e) {
+        if (!isDragging || isClosing) return;
+        
+        e.preventDefault();
+        currentY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+        const deltaY = currentY - startY;
+        
+        if (deltaY > 0) { // Solo permitir arrastrar hacia abajo
+            const percentage = Math.min(deltaY / window.innerHeight, 0.5);
+            const transform = `translateY(${deltaY}px)`;
+            const opacity = Math.max(1 - (deltaY / 200), 0.3);
+            
+            sheet.style.transform = transform;
+            sheet.style.opacity = opacity;
+            
+            // Cambiar cursor del handle
+            if (handle) {
+                handle.style.cursor = deltaY > 10 ? 'grabbing' : 'grab';
+            }
+        }
+    }
+    
+    function endDrag() {
+        if (!isDragging || isClosing) return;
+        
+        isDragging = false;
+        const deltaY = currentY - startY;
+        
+        sheet.classList.remove('dragging');
+        sheet.style.transition = '';
+        
+        if (deltaY > threshold) {
+            // Cerrar el panel
+            isClosing = true;
+            closeMobileRouteSheet(true);
+        } else {
+            // Volver a la posición original
+            sheet.style.transform = '';
+            sheet.style.opacity = '';
+        }
+        
+        if (handle) {
+            handle.style.cursor = '';
+        }
+        
+        currentY = 0;
+        startY = 0;
+    }
+    
+    // Eventos para mouse
+    handle.addEventListener('mousedown', startDrag);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', endDrag);
+    
+    // Eventos para touch
+    handle.addEventListener('touchstart', startDrag, { passive: false });
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('touchend', endDrag);
+    
+    // Prevenir scroll mientras se arrastra
+    handle.addEventListener('touchmove', (e) => {
+        if (isDragging) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+}
+
 function ensureMobileRouteSheetScaffold() {
     const container = document.querySelector('.wizard-container');
     if (!container) return {};
@@ -409,22 +495,13 @@ function ensureMobileRouteSheetScaffold() {
         sheet.setAttribute('aria-labelledby', 'mobile-route-sheet-title');
         sheet.innerHTML = `
             <div class="mobile-route-sheet-handle" aria-hidden="true"></div>
-            <div class="mobile-route-sheet-header">
-                <div class="mobile-route-sheet-header-copy">
-                    <span class="mobile-route-sheet-kicker">Mi ruta</span>
-                    <h3 id="mobile-route-sheet-title">Resumen del trayecto</h3>
-                </div>
-                <button class="mobile-route-sheet-close" type="button" aria-label="Cerrar Mi ruta">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-            </div>
             <div class="mobile-route-sheet-body" id="mobile-route-sheet-body"></div>
         `;
         sheet.querySelector('.mobile-route-sheet-close')?.addEventListener('click', () => closeMobileRouteSheet());
         container.appendChild(sheet);
+        
+        // Agregar funcionalidad de swipe para cerrar
+        initSwipeToClose(sheet);
     }
 
     return {
@@ -456,6 +533,7 @@ function ensureRouteStepFooterScaffold() {
                     <circle cx="18.5" cy="18.5" r="2.5"/>
                 </svg>
             </span>
+            <span class="route-sheet-badge" id="route-sheet-count"></span>
         `;
         sheetBtn.addEventListener('click', () => toggleMobileRouteSheet());
         if (nextBtn) {
@@ -515,11 +593,119 @@ function getRouteSummaryMarkup(prefix, options = {}) {
     `;
 }
 
+function getInventorySectionMarkup() {
+    let totalItems = 0;
+    for (const qty of Object.values(state.inventory)) {
+        if (qty > 0) totalItems += qty;
+    }
+    if (totalItems === 0) return '';
+
+    let html = '<div class="mobile-inventory-section">';
+    html += '<div class="mobile-inventory-header">';
+    html += '<span class="route-step-eyebrow">Inventario</span>';
+    html += `<span class="mobile-inventory-count">${totalItems} ${totalItems === 1 ? 'objeto' : 'objetos'}</span>`;
+    html += '</div>';
+    
+    const grouped = {};
+    furnitureConfig.sections.forEach(section => {
+        section.items.forEach(item => {
+            // Check if item has dimensions and entries
+            if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
+                const room = section.name;
+                if (!grouped[room]) grouped[room] = [];
+                
+                // Add each dimension entry as a separate item
+                state.itemDimensions[item.id].forEach((dim, dimIdx) => {
+                    grouped[room].push({ 
+                        id: item.id, 
+                        name: item.name, 
+                        qty: 1, // Each dimension entry is 1 item
+                        section: section.id,
+                        dimIdx: dimIdx,
+                        dimLabel: dim.label,
+                        dimMultiplier: dim.multiplier
+                    });
+                });
+            } else {
+                // Handle items without dimensions (legacy or non-dimensional items)
+                const qty = state.inventory[item.id] || 0;
+                if (qty > 0) {
+                    const room = section.name;
+                    if (!grouped[room]) grouped[room] = [];
+                    grouped[room].push({ 
+                        id: item.id, 
+                        name: item.name, 
+                        qty: qty, 
+                        section: section.id,
+                        dimIdx: null,
+                        dimLabel: null,
+                        dimMultiplier: null
+                    });
+                }
+            }
+        });
+    });
+    
+    for (const [room, items] of Object.entries(grouped)) {
+        html += `<div class="mobile-inventory-room">`;
+        html += `<div class="mobile-inventory-room-header">`;
+        html += `<h5 class="mobile-inventory-room-title">${room}</h5>`;
+        html += `<span class="mobile-inventory-room-count">${items.length} ${items.length === 1 ? 'objeto' : 'objetos'}</span>`;
+        html += `</div>`;
+        html += '<div class="mobile-inventory-items">';
+        items.forEach(item => {
+            const icon = SECTION_ICONS[item.section] || SECTION_ICONS.box;
+            
+            let sizeInfo = '';
+            if (item.dimLabel) {
+                sizeInfo = item.dimLabel;
+            } else {
+                const itemHasDimensions = hasDimensions(item.id);
+                if (itemHasDimensions) {
+                    const defaultOption = DIMENSION_OPTIONS[item.id]?.find(opt => opt.multiplier === 1.0);
+                    sizeInfo = defaultOption ? defaultOption.label : 'Especificar tamaño';
+                }
+            }
+            
+            // Create unique identifier for deletion
+            const deleteId = item.dimIdx !== null ? `${item.id}_${item.dimIdx}` : item.id;
+            const deleteLabel = item.dimIdx !== null ? 
+                `Eliminar ${item.name} (${item.dimLabel})` : 
+                `Eliminar ${item.name}`;
+            
+            html += `
+                <div class="mobile-inventory-item">
+                    <div class="mobile-inventory-item-icon">${icon}</div>
+                    <div class="mobile-inventory-item-info">
+                        <div class="mobile-inventory-item-name">${item.name}</div>
+                        <div class="mobile-inventory-item-details">
+                            <span class="mobile-inventory-item-qty">×${item.qty}</span>
+                            ${sizeInfo ? `<span class="mobile-inventory-item-size">${sizeInfo}</span>` : ''}
+                        </div>
+                    </div>
+                    <button class="mobile-inventory-delete" data-id="${deleteId}" data-item-id="${item.id}" data-dim-idx="${item.dimIdx || ''}" aria-label="${deleteLabel}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                </div>
+            `;
+        });
+        html += '</div>';
+        html += '</div>';
+    }
+    html += '</div>';
+    return html;
+}
+
 function renderMobileRouteSheet() {
     const stage = getRouteStageConfig();
     const existingBody = document.getElementById('mobile-route-sheet-body');
     const isRouteStep = document.querySelector('.wizard-container')?.dataset.step === '2';
-    if (!existingBody && (!isWizardMobileView() || !isRouteStep)) return;
+    if (!existingBody && !isWizardMobileView()) return;
 
     const { body } = existingBody
         ? { body: existingBody }
@@ -530,9 +716,44 @@ function renderMobileRouteSheet() {
         className: 'route-summary-card--sheet',
         eyebrow: 'Tu ruta',
         title: 'Resumen del trayecto',
-        description: stage.stage === 'origin'
-            ? 'Revisa la recogida antes de pasar a la entrega.'
-            : 'Ya puedes pasar al inventario cuando lo veas claro.'
+        description: ''
+    }) + getInventorySectionMarkup();
+
+    // Add event listeners for delete buttons
+    body.querySelectorAll('.mobile-inventory-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const button = e.currentTarget;
+            const deleteId = button.dataset.id;
+            const itemId = button.dataset.itemId;
+            const dimIdx = button.dataset.dimIdx;
+            
+            console.log('Delete clicked:', { deleteId, itemId, dimIdx }); // Debug log
+            
+            // Validate required data
+            if (!itemId) {
+                console.error('No itemId found for delete operation');
+                return;
+            }
+            
+            if (dimIdx !== '' && dimIdx !== null && dimIdx !== undefined) {
+                // Remove specific dimension
+                const dimIndex = parseInt(dimIdx);
+                if (!isNaN(dimIndex) && state.itemDimensions[itemId] && state.itemDimensions[itemId][dimIndex]) {
+                    console.log('Removing dimension:', itemId, dimIndex);
+                    removeItemWithDim(itemId, dimIndex);
+                } else {
+                    console.error('Invalid dimension index:', itemId, dimIndex);
+                }
+            } else {
+                // Remove entire item
+                console.log('Removing item:', itemId);
+                removeInventoryItem(itemId);
+            }
+            renderMobileRouteSheet(); // re-render the sheet
+        });
     });
 }
 
@@ -543,7 +764,7 @@ function isMobileRouteSheetOpen() {
 function setMobileRouteSheetState(shouldOpen, immediate = false) {
     const wizardContainer = document.querySelector('.wizard-container');
     const currentStep = wizardContainer?.dataset.step;
-    const canOpen = isWizardMobileView() && currentStep === '2';
+    const canOpen = isWizardMobileView();
     const nextState = Boolean(shouldOpen && canOpen);
     const existingBackdrop = document.getElementById('mobile-route-sheet-backdrop');
     const existingSheet = document.getElementById('mobile-route-sheet');
@@ -559,10 +780,20 @@ function setMobileRouteSheetState(shouldOpen, immediate = false) {
         mobileRouteSheetHideTimer = null;
     }
 
+    // Clear any existing animation states
+    sheet.style.transition = '';
+    backdrop.style.transition = '';
+
     if (nextState) {
         renderMobileRouteSheet();
-        backdrop.classList.remove('hidden');
-        sheet.classList.remove('hidden');
+        
+        // Ensure clean state before opening
+        backdrop.classList.remove('hidden', 'active');
+        sheet.classList.remove('hidden', 'active');
+        
+        // Force reflow to ensure clean state
+        sheet.offsetHeight;
+        
         requestAnimationFrame(() => {
             backdrop.classList.add('active');
             sheet.classList.add('active');
@@ -1217,15 +1448,36 @@ function addItemWithDim(itemId, dimLabel, dimMultiplier) {
 }
 
 function removeItemWithDim(itemId, index) {
-    if (!state.itemDimensions[itemId]) return;
+    console.log('removeItemWithDim called:', itemId, index);
+    
+    if (!state.itemDimensions[itemId]) {
+        console.error('No dimensions found for item:', itemId);
+        return;
+    }
+    
+    if (index < 0 || index >= state.itemDimensions[itemId].length) {
+        console.error('Invalid index for item dimensions:', itemId, index);
+        return;
+    }
+    
+    const removedDim = state.itemDimensions[itemId][index];
+    console.log('Removing dimension:', removedDim);
+    
     state.itemDimensions[itemId].splice(index, 1);
     state.inventory[itemId] = state.itemDimensions[itemId].length;
+
+    // Clean up if no dimensions left
+    if (state.itemDimensions[itemId].length === 0) {
+        delete state.itemDimensions[itemId];
+        state.inventory[itemId] = 0;
+    }
 
     const qtyEl = document.getElementById(`qty-${itemId}`);
     if (qtyEl) qtyEl.innerText = state.inventory[itemId];
 
     updateDimDisplay(itemId);
     recalculate();
+    console.log('Item dimension removed successfully');
 }
 
 function updateDimDisplay(itemId) {
@@ -1461,15 +1713,8 @@ function showWizardFooter(stepNum) {
     }
 
     footer.classList.add('active');
-    if (stepNum === 2) {
-        footer.classList.add('wizard-footer-actions--route');
-        ensureRouteStepFooterScaffold();
-    } else {
-        footer.classList.remove('wizard-footer-actions--route');
-        closeMobileRouteSheet(true);
-        const sheetBtn = document.getElementById('btn-route-sheet');
-        if (sheetBtn && sheetBtn.parentNode === footer) sheetBtn.remove();
-    }
+    footer.classList.add('wizard-footer-actions--route');
+    ensureRouteStepFooterScaffold();
 
     updateWizardFooterForStep(stepNum);
 }
@@ -1496,38 +1741,38 @@ function updateWizardFooterForStep(stepNum) {
         backBtn.setAttribute('onclick', 'goToWizardStep(2)');
         nextBtn.setAttribute('onclick', 'showInventoryStairsView()');
         nextBtn.disabled = true;
-        backBtn.textContent = '← Atrás';
-        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
         return;
     }
     if (stepNum === 4) {
         backBtn.setAttribute('onclick', 'goToWizardStep(3)');
         nextBtn.setAttribute('onclick', 'goToWizardStep(5)');
         nextBtn.disabled = true;
-        backBtn.textContent = '← Atrás';
-        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
         return;
     }
     if (stepNum === 5) {
         backBtn.setAttribute('onclick', 'goToWizardStep(4)');
         nextBtn.setAttribute('onclick', 'goToWizardStep(6)');
         nextBtn.disabled = true;
-        backBtn.textContent = '← Atrás';
-        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
         return;
     }
     if (stepNum === 6) {
         backBtn.setAttribute('onclick', 'goToWizardStep(5)');
         nextBtn.setAttribute('onclick', 'validateAndShowBudget()');
-        backBtn.textContent = '← Atrás';
-        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
         return;
     }
     if (stepNum === 7) {
         backBtn.setAttribute('onclick', 'goToWizardStep(6)');
         nextBtn.setAttribute('onclick', 'submitLeadForm()');
-        backBtn.textContent = '← Atrás';
-        nextBtn.innerHTML = '<span class="btn-label-desktop">Siguiente →</span><span class="btn-label-mobile">Siguiente</span>';
+        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
         return;
     }
 }
@@ -3694,6 +3939,18 @@ function recalculate() {
         }
     }
 
+    // Update route sheet badge
+    const routeBadge = document.getElementById('route-sheet-count');
+    if (routeBadge) {
+        if (totalItemsCount > 0) {
+            routeBadge.innerText = totalItemsCount;
+            routeBadge.classList.add('visible');
+        } else {
+            routeBadge.classList.remove('visible');
+            routeBadge.innerText = '';
+        }
+    }
+
     // Enable or disable Next button in Step 3 based on items
     const wizardContainer = document.querySelector('.wizard-container');
     const nextBtn = document.getElementById('btn-footer-next');
@@ -3712,6 +3969,14 @@ function recalculate() {
     if (priceEl) {
         priceEl.innerText = `${Math.round(finalPrice)} €`;
     }
+}
+
+function removeInventoryItem(itemId) {
+    state.inventory[itemId] = 0;
+    if (state.itemDimensions[itemId]) {
+        delete state.itemDimensions[itemId];
+    }
+    recalculate();
 }
 
 function renderSidebarInventory() {

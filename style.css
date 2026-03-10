@@ -10149,18 +10149,7 @@ footer {
     font-weight: 600;
 }
 
-.btn-label-mobile {
-    display: none;
-}
-
-.wizard-footer-actions--route .route-sheet-toggle {
-    display: none;
-}
-
-.mobile-route-sheet-backdrop,
-.mobile-route-sheet {
-    display: none;
-}
+/* Mobile route sheet display is handled in media queries */
 
 .access-card h4 {
     margin-bottom: 18px;
@@ -11185,7 +11174,7 @@ footer {
         background: rgba(37, 27, 14, 0.24);
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.26s ease;
+        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         z-index: 10010;
     }
 
@@ -11199,18 +11188,16 @@ footer {
         left: 0;
         right: 0;
         bottom: 0;
-        padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
-        border-radius: 28px 28px 0 0;
-        background:
-            linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(246, 240, 229, 0.97));
-        box-shadow: 0 -24px 48px rgba(68, 50, 26, 0.22);
-        transform: translateY(calc(100% + 24px));
+        background: white;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+        transform: translateY(100%);
         opacity: 0;
         pointer-events: none;
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
-        z-index: 10011;
-        max-height: min(72vh, 560px);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        max-height: 85vh;
         overflow-y: auto;
+        z-index: 10011;
     }
 
     .mobile-route-sheet.active {
@@ -11224,7 +11211,27 @@ footer {
         height: 4px;
         margin: 0 auto 14px;
         border-radius: 999px;
-        background: rgba(47, 36, 21, 0.15);
+        background: rgba(47, 36, 21, 0.25);
+        cursor: grab;
+        transition: background 0.2s ease, transform 0.2s ease;
+        touch-action: pan-y;
+    }
+
+    .mobile-route-sheet-handle:hover {
+        background: rgba(47, 36, 21, 0.35);
+    }
+
+    .mobile-route-sheet-handle:active {
+        cursor: grabbing;
+        transform: scaleY(1.2);
+    }
+
+    .mobile-route-sheet.dragging {
+        transition: none;
+    }
+
+    .mobile-route-sheet.dragging .mobile-route-sheet-handle {
+        background: rgba(47, 36, 21, 0.4);
     }
 
     .mobile-route-sheet-header {
@@ -11278,20 +11285,206 @@ footer {
         box-shadow: none;
     }
 
-    .mobile-route-sheet .route-summary-card-head {
-        margin-bottom: 18px;
-    }
+        .mobile-route-sheet .route-summary-card-head {
+            margin-bottom: 18px;
+        }
 
     .mobile-route-sheet .route-summary-card-copy p {
         font-size: 0.9rem;
     }
-}
 
-@media (max-width: 480px) {
-    .wizard-top-bar {
-        padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-        padding-right: 50px;
-        gap: 6px 0;
+    .mobile-inventory-section {
+        margin-top: 24px;
+        padding: 0 2px;
+    }
+
+    .mobile-inventory-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(47, 36, 21, 0.1);
+    }
+
+    .mobile-inventory-count {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #667085;
+        background: rgba(47, 36, 21, 0.05);
+        padding: 4px 8px;
+        border-radius: 12px;
+    }
+
+    .mobile-inventory-room {
+        margin-bottom: 20px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid rgba(47, 36, 21, 0.08);
+        overflow: hidden;
+    }
+
+    .mobile-inventory-room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: rgba(47, 36, 21, 0.02);
+        border-bottom: 1px solid rgba(47, 36, 21, 0.06);
+    }
+
+    .mobile-inventory-room-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #2f2415;
+    }
+
+    .mobile-inventory-room-count {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #667085;
+    }
+
+    .mobile-inventory-items {
+        padding: 8px;
+    }
+
+    .mobile-inventory-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        margin-bottom: 4px;
+        background: white;
+        border: 1px solid rgba(47, 36, 21, 0.06);
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .mobile-inventory-item:hover {
+        border-color: rgba(47, 36, 21, 0.12);
+        background: rgba(47, 36, 21, 0.01);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(47, 36, 21, 0.08);
+    }
+
+    .mobile-inventory-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .mobile-inventory-item-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: rgba(47, 36, 21, 0.06);
+        border-radius: 6px;
+        color: #3d301f;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    .mobile-inventory-item-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        gap: 2px;
+    }
+
+    .mobile-inventory-item-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #2f2415;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+    }
+
+    .mobile-inventory-item-details {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .mobile-inventory-item-qty {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #667085;
+        background: rgba(47, 36, 21, 0.05);
+        padding: 2px 6px;
+        border-radius: 8px;
+        flex-shrink: 0;
+    }
+
+    .mobile-inventory-item-size {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #8c7d63;
+        background: rgba(172, 150, 106, 0.1);
+        padding: 2px 6px;
+        border-radius: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-shrink: 0;
+        max-width: 120px;
+    }
+
+    .mobile-inventory-delete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        color: #667085;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-left: 8px;
+        flex-shrink: 0;
+    }
+
+    .mobile-inventory-delete:hover {
+        background: rgba(217, 83, 79, 0.1);
+        color: #d9534f;
+        transform: scale(1.05);
+    }
+
+    .mobile-inventory-delete:active {
+        transform: scale(0.95);
+    }
+
+    .route-sheet-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: #d9534f;
+        color: white;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 700;
+        min-width: 16px;
+        height: 16px;
+        line-height: 16px;
+        text-align: center;
+        padding: 0 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: scale(0.8);
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .route-sheet-badge.visible {
+        opacity: 1;
+        transform: scale(1);
     }
 
     .wizard-header>div {
