@@ -4027,7 +4027,6 @@ function renderStep6Summary() {
     document.getElementById('final-sum-plan').innerText = planText;
 
     const countEl = document.getElementById('sum-items-count');
-    document.getElementById('final-sum-items').innerText = countEl ? countEl.innerText + ' bultos' : '0 bultos';
 
     renderBudgetInventory();
 }
