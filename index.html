@@ -29,14 +29,22 @@
             <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img">
             <img src="texto-logo.png" alt="La Pompa" class="logo-text-img">
         </div>
-        <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">Nosotros</a></li>
-            <li><a href="#services">Servicios</a></li>
-            <li><a href="#blog">Blog</a></li>
-            <li><a href="#contact">Contacto</a></li>
-        </ul>
-        <button class="nav-btn nav-btn--hidden" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">Nosotros</a></li>
+                <li><a href="#services">Servicios</a></li>
+                <li><a href="#blog">Blog</a></li>
+                <li><a href="#contact">Contacto</a></li>
+            </ul>
+            <button class="nav-btn nav-btn--hidden" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
+        </div>
+        <div class="nav-backdrop" id="nav-backdrop"></div>
+        <button class="hamburger" id="hamburger-menu" aria-label="Abrir menú">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
     </nav>
 
     <main id="home-view" class="page-view active">

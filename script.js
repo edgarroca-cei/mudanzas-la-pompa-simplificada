@@ -4702,6 +4702,60 @@ function stopReviewsAutoScroll() {
     startReviewsAutoScroll();
 })();
 
+/* ── Mobile Menu Toggle ── */
+(function initMobileMenu() {
+    const hamburger = document.getElementById('hamburger-menu');
+    const navContainer = document.querySelector('.nav-container');
+    const navBackdrop = document.getElementById('nav-backdrop');
+    const navLinks = document.querySelectorAll('.nav-links a, .nav-btn');
+
+    if (!hamburger || !navContainer || !navBackdrop) return;
+
+    function toggleMenu() {
+        const isActive = navContainer.classList.toggle('active');
+        hamburger.classList.toggle('active');
+        navBackdrop.classList.toggle('active');
+        document.body.classList.toggle('menu-open');
+    }
+
+    function closeMenu() {
+        hamburger.classList.remove('active');
+        navContainer.classList.remove('active');
+        navBackdrop.classList.remove('active');
+        document.body.classList.remove('menu-open');
+    }
+
+    hamburger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu();
+    });
+
+    navBackdrop.addEventListener('click', closeMenu);
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', closeMenu);
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (navContainer.classList.contains('active')) {
+            const isClickInsideMenu = navContainer.contains(e.target);
+            const isClickOnHamburger = hamburger.contains(e.target);
+            
+            if (!isClickInsideMenu && !isClickOnHamburger) {
+                closeMenu();
+            }
+        }
+    });
+
+    // Close menu on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navContainer.classList.contains('active')) {
+            closeMenu();
+        }
+    });
+})();
+
 
 
 
