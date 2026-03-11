@@ -4578,22 +4578,40 @@ function submitLeadForm() {
         }
     }
 
-    window.switchPageView = function (viewId) {
+    window.switchPageView = function (viewId, scrollToTop = true) {
         document.querySelectorAll('.page-view').forEach(v => {
             v.classList.toggle('active', v.id === viewId);
             v.classList.toggle('hidden', v.id !== viewId);
         });
-        window.scrollTo(0, 0);
+        if (scrollToTop) {
+            window.scrollTo(0, 0);
+        }
     };
 
     renderBlog();
 
     // Global navigation handlers
     document.addEventListener('click', (e) => {
-        const link = e.target.closest('a[href="#blog"]');
+        const link = e.target.closest('a[href^="#"]');
         if (link) {
             e.preventDefault();
-            switchPageView('blog-archive-view');
+            const href = link.getAttribute('href');
+            
+            // Handle SPA navigation
+            if (href === '#blog') {
+                switchPageView('blog-archive-view');
+            } else if (href === '#home') {
+                switchPageView('home-view');
+            } else {
+                // For other sections, switch view first (without scroll to top), then scroll to section
+                switchPageView('home-view', false);
+                const target = document.querySelector(href);
+                if (target) {
+                    const headerHeight = document.querySelector('.navbar')?.offsetHeight || 0;
+                    const targetPosition = target.offsetTop - headerHeight - 20;
+                    window.scrollTo(0, targetPosition);
+                }
+            }
         }
 
         const logo = e.target.closest('.logo');
@@ -4705,55 +4723,164 @@ function stopReviewsAutoScroll() {
 /* ── Mobile Menu Toggle ── */
 (function initMobileMenu() {
     const hamburger = document.getElementById('hamburger-menu');
-    const navContainer = document.querySelector('.nav-container');
-    const navBackdrop = document.getElementById('nav-backdrop');
-    const navLinks = document.querySelectorAll('.nav-links a, .nav-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+    const mobileMenuClose = document.getElementById('mobile-menu-close');
+    const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+    const mobileMenuCta = document.querySelector('.mobile-menu-cta');
 
-    if (!hamburger || !navContainer || !navBackdrop) return;
+    if (!hamburger || !mobileMenu || !mobileMenuOverlay) return;
 
-    function toggleMenu() {
-        const isActive = navContainer.classList.toggle('active');
-        hamburger.classList.toggle('active');
-        navBackdrop.classList.toggle('active');
-        document.body.classList.toggle('menu-open');
+    let isMenuOpen = false;
+
+    function openMenu() {
+        isMenuOpen = true;
+        hamburger.classList.add('active');
+        hamburger.setAttribute('aria-expanded', 'true');
+        mobileMenu.classList.add('active');
+        mobileMenu.setAttribute('aria-hidden', 'false');
+        mobileMenuOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.body.classList.add('menu-open');
+        
+        // Focus first link for accessibility
+        setTimeout(() => {
+            mobileMenuLinks[0]?.focus();
+        }, 100);
     }
 
     function closeMenu() {
+        isMenuOpen = false;
         hamburger.classList.remove('active');
-        navContainer.classList.remove('active');
-        navBackdrop.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+        mobileMenu.classList.remove('active');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+        mobileMenuOverlay.classList.remove('active');
+        document.body.style.overflow = '';
         document.body.classList.remove('menu-open');
     }
 
+    function toggleMenu() {
+        if (isMenuOpen) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
+    }
+
+    // Hamburger click
     hamburger.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleMenu();
     });
 
-    navBackdrop.addEventListener('click', closeMenu);
+    // Close button click
+    if (mobileMenuClose) {
+        mobileMenuClose.addEventListener('click', closeMenu);
+    }
 
-    navLinks.forEach(link => {
+    // Overlay click
+    mobileMenuOverlay.addEventListener('click', closeMenu);
+
+    // Close on link click
+    mobileMenuLinks.forEach(link => {
         link.addEventListener('click', closeMenu);
     });
 
-    // Close menu when clicking outside
-    document.addEventListener('click', (e) => {
-        if (navContainer.classList.contains('active')) {
-            const isClickInsideMenu = navContainer.contains(e.target);
-            const isClickOnHamburger = hamburger.contains(e.target);
-            
-            if (!isClickInsideMenu && !isClickOnHamburger) {
-                closeMenu();
-            }
+    // Close on CTA click
+    if (mobileMenuCta) {
+        mobileMenuCta.addEventListener('click', closeMenu);
+    }
+
+    // Close on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMenuOpen) {
+            closeMenu();
+            hamburger.focus();
         }
     });
 
-    // Close menu on escape key
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && navContainer.classList.contains('active')) {
-            closeMenu();
+    // Trap focus inside menu when open
+    mobileMenu.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && isMenuOpen) {
+            const focusableElements = mobileMenu.querySelectorAll(
+                'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+
+            if (e.shiftKey && document.activeElement === firstElement) {
+                e.preventDefault();
+                lastElement.focus();
+            } else if (!e.shiftKey && document.activeElement === lastElement) {
+                e.preventDefault();
+                firstElement.focus();
+            }
         }
     });
+})();
+
+/* ── Floating Quote Button Logic ── */
+(function initFloatingQuoteButton() {
+    const originalBtn = document.querySelector('.nav-btn.nav-btn--hidden');
+    const heroSection = document.getElementById('home');
+    
+    if (!originalBtn || !heroSection) return;
+    
+    // Force hide the original button but maintain space
+    originalBtn.style.visibility = 'hidden';
+    originalBtn.style.opacity = '0';
+    originalBtn.style.pointerEvents = 'none';
+    // Don't set display: none to maintain layout
+    
+    // Create floating button clone
+    const floatingBtn = originalBtn.cloneNode(true);
+    floatingBtn.classList.remove('nav-btn--hidden');
+    floatingBtn.classList.add('nav-btn--floating');
+    floatingBtn.id = 'floating-quote-btn';
+    
+    // Reset floating button styles
+    floatingBtn.style.display = '';
+    floatingBtn.style.visibility = '';
+    floatingBtn.style.opacity = '';
+    floatingBtn.style.pointerEvents = '';
+    
+    // Add to body
+    document.body.appendChild(floatingBtn);
+    
+    function updateFloatingButtonVisibility() {
+        // Only show on desktop (992px and above)
+        // hide when the hamburger menu is active (<=992px)
+        if (window.innerWidth <= 992) {
+            floatingBtn.classList.remove('visible');
+            // also hide via inline style in case CSS specificity fails
+            floatingBtn.style.display = 'none';
+            return;
+        } else {
+            // restore default display when above threshold
+            floatingBtn.style.display = '';
+        }
+        
+        const heroRect = heroSection.getBoundingClientRect();
+        const heroBottom = heroRect.bottom;
+        const headerHeight = document.querySelector('.navbar')?.offsetHeight || 88;
+        
+        // Show button when hero section is no longer visible
+        if (heroBottom <= headerHeight) {
+            floatingBtn.classList.add('visible');
+        } else {
+            floatingBtn.classList.remove('visible');
+        }
+    }
+    
+    // Check on scroll
+    window.addEventListener('scroll', updateFloatingButtonVisibility);
+    
+    // Check on resize
+    window.addEventListener('resize', updateFloatingButtonVisibility);
+    
+    // Initial check
+    updateFloatingButtonVisibility();
 })();
 
 

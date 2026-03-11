@@ -29,23 +29,48 @@
             <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img">
             <img src="texto-logo.png" alt="La Pompa" class="logo-text-img">
         </div>
-        <div class="nav-container">
-            <ul class="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">Nosotros</a></li>
-                <li><a href="#services">Servicios</a></li>
-                <li><a href="#blog">Blog</a></li>
-                <li><a href="#contact">Contacto</a></li>
-            </ul>
-            <button class="nav-btn nav-btn--hidden" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
-        </div>
-        <div class="nav-backdrop" id="nav-backdrop"></div>
-        <button class="hamburger" id="hamburger-menu" aria-label="Abrir menú">
-            <span></span>
-            <span></span>
-            <span></span>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">Nosotros</a></li>
+            <li><a href="#services">Servicios</a></li>
+            <li><a href="#blog">Blog</a></li>
+            <li><a href="#contact">Contacto</a></li>
+        </ul>
+        <button class="nav-btn nav-btn--hidden" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
+        <button class="hamburger" id="hamburger-menu" aria-label="Abrir menú" aria-expanded="false">
+            <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line class="line-top" x1="3" y1="6" x2="21" y2="6"></line>
+                <line class="line-middle" x1="3" y1="12" x2="21" y2="12"></line>
+                <line class="line-bottom" x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
         </button>
     </nav>
+    
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+        <div class="mobile-menu-header">
+            <div class="mobile-menu-logo">
+                <img src="logo.png" alt="Mudanzas La Pompa" class="mobile-logo-img">
+            </div>
+            <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Cerrar menú">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <nav class="mobile-menu-nav">
+            <a href="#home" class="mobile-menu-link">Home</a>
+            <a href="#about" class="mobile-menu-link">Nosotros</a>
+            <a href="#services" class="mobile-menu-link">Servicios</a>
+            <a href="#blog" class="mobile-menu-link">Blog</a>
+            <a href="#contact" class="mobile-menu-link">Contacto</a>
+            <button class="mobile-menu-link mobile-menu-cta" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
+        </nav>
+        <div class="mobile-menu-footer">
+        </div>
+    </div>
 
     <main id="home-view" class="page-view active">
         <header id="home" class="hero-section">
@@ -660,7 +685,7 @@
                 </div>
                 <div class="services-accordion-right">
                     <div class="srv-accordion">
-                        <div class="srv-accordion-item active" onclick="toggleServiceAccordion(this)">
+                        <div class="srv-accordion-item" onclick="toggleServiceAccordion(this)">
                             <div class="srv-acc-header">
                                 <div class="srv-acc-left">
                                     <span class="srv-acc-num">01</span>
@@ -1124,7 +1149,7 @@
             <div class="faq-inner">
                 <div class="faq-header text-center" style="margin-bottom: 40px;">
                     <span class="section-center-tag">DUDAS RESUELTAS</span>
-                    <h2 style="font-family: var(--font-serif); font-size: 3rem; color: #1a1610;">Preguntas Frecuentes
+                    <h2>Preguntas Frecuentes
                     </h2>
                     <p class="subtitle mt-2">Sabemos que una mudanza genera muchas preguntas. Aquí resolvemos las más
                         comunes.</p>
@@ -1194,7 +1219,7 @@
             <div class="blog-v2-inner">
                 <div class="section-header text-center" style="margin-bottom: 60px;">
                     <span class="section-center-tag">CONSEJOS ÚTILES</span>
-                    <h2 style="font-family: var(--font-serif); font-size: 3rem; color: #1a1610;">Blog de Mudanzas</h2>
+                    <h2>Blog de Mudanzas</h2>
                 </div>
                 <div id="blog-grid" class="blog-grid">
                     <!-- Dynamic rendering by JS -->
@@ -1220,7 +1245,7 @@
             <div class="blog-v2-inner">
                 <div class="section-header text-center" style="margin-bottom: 60px; padding-top: 60px;">
                     <span class="section-center-tag">ARCHIVO</span>
-                    <h2 style="font-family: var(--font-serif); font-size: 3rem;">Todos los Artículos</h2>
+                    <h2>Todos los Artículos</h2>
                 </div>
                 <div id="blog-archive-grid" class="blog-grid">
                     <!-- Rendered by JS -->
