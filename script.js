@@ -452,6 +452,12 @@ function initSwipeToClose(sheet) {
         currentY = 0;
         startY = 0;
     }
+
+    // Expose state for reset
+    sheet._swipeState = {
+        get isClosing() { return isClosing; },
+        set isClosing(v) { isClosing = v; }
+    };
     
     // Eventos para mouse
     handle.addEventListener('mousedown', startDrag);
@@ -525,12 +531,18 @@ function ensureRouteStepFooterScaffold() {
         sheetBtn.setAttribute('aria-label', 'Abrir Mi ruta');
         sheetBtn.setAttribute('aria-expanded', 'false');
         sheetBtn.innerHTML = `
-            <span class="route-sheet-toggle-icon" aria-hidden="true">
+            <span class="route-sheet-toggle-icon truck-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="1" y="3" width="15" height="13"/>
                     <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
                     <circle cx="5.5" cy="18.5" r="2.5"/>
                     <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+            </span>
+            <span class="route-sheet-toggle-icon close-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
             </span>
             <span class="route-sheet-badge" id="route-sheet-count"></span>
@@ -705,7 +717,7 @@ function renderMobileRouteSheet() {
     const stage = getRouteStageConfig();
     const existingBody = document.getElementById('mobile-route-sheet-body');
     const isRouteStep = document.querySelector('.wizard-container')?.dataset.step === '2';
-    if (!existingBody && !isWizardMobileView()) return;
+    if (!existingBody && !isWizardMobileView() && !isRouteStep) return;
 
     const { body } = existingBody
         ? { body: existingBody }
@@ -764,8 +776,8 @@ function isMobileRouteSheetOpen() {
 function setMobileRouteSheetState(shouldOpen, immediate = false) {
     const wizardContainer = document.querySelector('.wizard-container');
     const currentStep = wizardContainer?.dataset.step;
-    const canOpen = isWizardMobileView();
-    const nextState = Boolean(shouldOpen && canOpen);
+    // Desktop and mobile can now open it, as a popup for desktop
+    const nextState = Boolean(shouldOpen);
     const existingBackdrop = document.getElementById('mobile-route-sheet-backdrop');
     const existingSheet = document.getElementById('mobile-route-sheet');
     const { backdrop, sheet } = nextState
@@ -787,11 +799,11 @@ function setMobileRouteSheetState(shouldOpen, immediate = false) {
     if (nextState) {
         renderMobileRouteSheet();
         
-        // Ensure clean state before opening
-        backdrop.classList.remove('hidden', 'active');
-        sheet.classList.remove('hidden', 'active');
+        // Ensure clean state before opening: remove hidden immediately
+        backdrop.classList.remove('hidden');
+        sheet.classList.remove('hidden');
         
-        // Force reflow to ensure clean state
+        // Force reflow
         sheet.offsetHeight;
         
         requestAnimationFrame(() => {
@@ -801,6 +813,13 @@ function setMobileRouteSheetState(shouldOpen, immediate = false) {
     } else {
         backdrop.classList.remove('active');
         sheet.classList.remove('active');
+
+        // Reset swipe state and clear styles if closing
+        if (sheet._swipeState) {
+            sheet._swipeState.isClosing = false;
+        }
+        sheet.style.transform = '';
+        sheet.style.opacity = '';
 
         if (immediate) {
             backdrop.classList.add('hidden');
@@ -829,9 +848,7 @@ function closeMobileRouteSheet(immediate = false) {
 }
 
 window.addEventListener('resize', () => {
-    if (!isWizardMobileView()) {
-        closeMobileRouteSheet(true);
-    }
+    // We no longer close it automatically if not mobile, since it's a desktop popup now.
 }, { passive: true });
 
 document.addEventListener('keydown', event => {
@@ -858,10 +875,10 @@ function updateRouteStepChrome() {
     const backBtnEl = document.getElementById('btn-footer-back');
     const nextBtnEl = document.getElementById('btn-footer-next');
     if (backBtnEl) {
-        setResponsiveButtonLabel(backBtnEl, '← Atrás', 'Atrás');
+        setResponsiveButtonLabel(backBtnEl, 'Atrás', 'Atrás');
     }
     if (nextBtnEl) {
-        setResponsiveButtonLabel(nextBtnEl, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(nextBtnEl, 'Siguiente', 'Siguiente');
     }
 
     if (sheetBtn) {
@@ -1733,46 +1750,46 @@ function updateWizardFooterForStep(stepNum) {
     if (stepNum === 2) {
         backBtn.setAttribute('onclick', 'handleRouteStepBack()');
         nextBtn.setAttribute('onclick', 'handleRouteStepContinue()');
-        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
-        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(backBtn, 'Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente', 'Siguiente');
         return;
     }
     if (stepNum === 3) {
         backBtn.setAttribute('onclick', 'goToWizardStep(2)');
         nextBtn.setAttribute('onclick', 'showInventoryStairsView()');
         nextBtn.disabled = true;
-        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
-        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(backBtn, 'Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente', 'Siguiente');
         return;
     }
     if (stepNum === 4) {
         backBtn.setAttribute('onclick', 'goToWizardStep(3)');
         nextBtn.setAttribute('onclick', 'goToWizardStep(5)');
         nextBtn.disabled = true;
-        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
-        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(backBtn, 'Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente', 'Siguiente');
         return;
     }
     if (stepNum === 5) {
         backBtn.setAttribute('onclick', 'goToWizardStep(4)');
         nextBtn.setAttribute('onclick', 'goToWizardStep(6)');
         nextBtn.disabled = true;
-        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
-        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(backBtn, 'Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente', 'Siguiente');
         return;
     }
     if (stepNum === 6) {
         backBtn.setAttribute('onclick', 'goToWizardStep(5)');
         nextBtn.setAttribute('onclick', 'validateAndShowBudget()');
-        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
-        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(backBtn, 'Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente', 'Siguiente');
         return;
     }
     if (stepNum === 7) {
         backBtn.setAttribute('onclick', 'goToWizardStep(6)');
         nextBtn.setAttribute('onclick', 'submitLeadForm()');
-        setResponsiveButtonLabel(backBtn, '← Atrás', 'Atrás');
-        setResponsiveButtonLabel(nextBtn, 'Siguiente →', 'Siguiente');
+        setResponsiveButtonLabel(backBtn, 'Atrás', 'Atrás');
+        setResponsiveButtonLabel(nextBtn, 'Siguiente', 'Siguiente');
         return;
     }
 }
