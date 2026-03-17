@@ -1093,7 +1093,7 @@ function setupAutocomplete(inputId, dropdownId, timeoutVar) {
             return;
         }
         timeoutVar = setTimeout(() => {
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=es`)
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&q=${encodeURIComponent(query)}&countrycodes=es`)
                 .then(res => res.json())
                 .then(data => {
                     dropdown.innerHTML = '';
@@ -1102,9 +1102,23 @@ function setupAutocomplete(inputId, dropdownId, timeoutVar) {
                         data.slice(0, 5).forEach(item => {
                             let div = document.createElement('div');
                             div.className = 'autocomplete-item';
-                            div.innerText = item.display_name;
+
+                            // Extract concise name: City/Town/Village + Country
+                            const addr = item.address || {};
+                            const cityName = addr.city || addr.town || addr.village || addr.municipality || addr.hamlet || '';
+                            const countryName = addr.country || '';
+
+                            let displayString = '';
+                            if (cityName && countryName) {
+                                displayString = `${cityName}, ${countryName}`;
+                            } else {
+                                // Fallback to first segments of display_name if address details missing
+                                displayString = item.display_name.split(',').slice(0, 2).join(',').trim();
+                            }
+
+                            div.innerText = displayString;
                             div.onclick = () => {
-                                input.value = item.display_name;
+                                input.value = displayString;
                                 dropdown.style.display = 'none';
                             };
                             dropdown.appendChild(div);
@@ -1155,7 +1169,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Setup map autocomplete (si existe la función)
-    initProgressScroll();
     initNavBtnScroll();
 });
 
@@ -1223,6 +1236,7 @@ function initNavBtnScroll() {
 function initProgressScroll() {
     const section = document.querySelector('.hww-progress-section');
     const fill = document.getElementById('hww-track-fill');
+    const bgNumbers = document.querySelectorAll('.hww-bg-numbers span');
     const steps = [
         document.getElementById('hww-step-1'),
         document.getElementById('hww-step-2'),
@@ -1235,18 +1249,12 @@ function initProgressScroll() {
         const isMobile = window.innerWidth <= 768;
         const rect = section.getBoundingClientRect();
 
-        // La sección tiene height 300vh. Queremos animar mientas esté en pantalla.
-        // El progreso empieza cuando el tope de la sección llega al tope de la ventana (rect.top <= 0)
-        // Y termina cuando falta por scrollear la altura de la sección menos el viewport.
-
         let scrollTop = window.scrollY;
         let sectionTop = section.offsetTop;
         let sectionHeight = section.scrollHeight;
         let viewportHeight = window.innerHeight;
 
-        // Distancia recorrida dentro de la sección
         let distance = scrollTop - sectionTop;
-        // Distancia total disponible para el scroll sticky (altura total menos lo que ocupa una pantalla)
         let totalScrollable = sectionHeight - viewportHeight;
 
         let progress = distance / totalScrollable;
@@ -1260,17 +1268,27 @@ function initProgressScroll() {
             fill.style.transform = `scaleX(${fillProgress})`;
         }
 
-        // Ajustamos los umbrales para que se sientan bien con el scroll sticky
-        // 0.05 -> Aparece el 1, 0.4 -> Aparece el 2, 0.75 -> Aparece el 3
-        if (fillProgress < 0.05) {
-            updateStepActive(steps, -1);
-        } else if (fillProgress >= 0.05 && fillProgress < 0.4) {
-            updateStepActive(steps, 0);
+        // thresholds for active steps
+        let activeIndex = -1;
+        if (fillProgress >= 0.05 && fillProgress < 0.4) {
+            activeIndex = 0;
         } else if (fillProgress >= 0.4 && fillProgress < 0.75) {
-            updateStepActive(steps, 1);
-        } else {
-            updateStepActive(steps, 2);
+            activeIndex = 1;
+        } else if (fillProgress >= 0.75) {
+            activeIndex = 2;
         }
+
+        updateStepActive(steps, activeIndex);
+        
+        // Sync background numbers
+        bgNumbers.forEach((num, index) => {
+            if (index === activeIndex || (activeIndex === -1 && index === 0)) {
+                num.classList.add('active');
+            } else {
+                num.classList.remove('active');
+            }
+        });
+
     }, { passive: true });
 
     window.dispatchEvent(new Event('scroll'));
@@ -4454,127 +4472,284 @@ function submitLeadForm() {
     const formatDate = (d) => new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
 
     function renderBlog() {
-        const saved = localStorage.getItem('pompa_blog_posts');
-        if (!saved) return;
+        let saved = localStorage.getItem('pompa_blog_posts');
+        const defaultPosts = [
+            {
+                id: 1,
+                title: "Cómo organizar tu mudanza sin estrés",
+                date: new Date(Date.now() - 7 * 86400000).toISOString(),
+                tag: "Consejos",
+                status: "published",
+                readTime: "5 min",
+                cover: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80",
+                category: "consejos",
+                body: `
+                    <p class="blog-block-lead">Planificar con antelación es la clave para una mudanza exitosa y libre de preocupaciones. No se trata solo de mover cajas, sino de organizar tu transición a un nuevo hogar.</p>
+                    <p class="blog-block-p">Cambiar de residencia suele estar en el top 3 de los eventos más estresantes en la vida de una persona. Sin embargo, con el método adecuado, lo que parece un caos puede convertirse en un proceso ordenado y hasta emocionante. En Mudanzas La Pompa hemos ayudado a miles de familias, y aquí te revelamos nuestros secretos mejor guardados.</p>
+                    
+                    <h2 class="blog-block-h2">1. Empieza con Tiempo</h2>
+                    <p class="blog-block-p">Lo ideal es comenzar la organización al menos 4-6 semanas antes de la fecha señalada. Crea una lista de tareas por semanas para evitar que todo se acumule el último día. El mayor enemigo de una mudanza es la procrastinación.</p>
+                    <div class="blog-box blog-box-tip"><span class="blog-box-icon">💡</span><div class="blog-box-content">Etiqueta cada caja no solo con su contenido, sino con la habitación de destino y un número de prioridad.</div></div>
+                    
+                    <h2 class="blog-block-h2">2. El Gran Descarte: Menos es Más</h2>
+                    <p class="blog-block-p">Aprovecha para deshacerte de lo que no usas. Una mudanza es el momento perfecto para donar, vender o reciclar objetos que han estado acumulando polvo en el trastero. Recuerda que cuanto menos lleves, más económica y rápida será la mudanza.</p>
+                    
+                    <h2 class="blog-block-h2">3. Kit de Supervivencia para el Primer Día</h2>
+                    <p class="blog-block-p">Prepara una maleta o caja "A mano" con lo esencial: mudas de ropa, artículos de aseo, cargadores de móvil, documentos importantes y algo de comida. No querrás estar buscando el cepillo de dientes entre 50 cajas la primera noche.</p>
+                `
+            },
+            {
+                id: 2,
+                title: "Mejores materiales para embalar tus muebles",
+                date: new Date(Date.now() - 3 * 86400000).toISOString(),
+                tag: "Embalaje",
+                status: "published",
+                readTime: "4 min",
+                cover: "https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80",
+                category: "embalaje",
+                body: `
+                    <p class="blog-block-lead">Proteger tus pertenencias durante un traslado es fundamental. La diferencia entre un mueble dañado y uno impecable reside en la calidad del material utilizado.</p>
+                    <p class="blog-block-p">Muchos clientes intentan ahorrar en materiales de embalaje usando periódicos viejos o cajas de supermercado débiles. Este es el primer error. Los materiales profesionales están diseñados para absorber impactos y resistir la fricción del transporte.</p>
+                    
+                    <h2 class="blog-block-h2">Plástico de Burbujas: El Rey Absoluto</h2>
+                    <p class="blog-block-p">Es indispensable para objetos frágiles. Asegúrate de que las burbujas miren hacia adentro, contra el objeto, para maximizar la amortiguación. Para piezas de arte o electrónica, recomendamos la burbuja antiestática.</p>
+                    
+                    <h2 class="blog-block-h2">Cantoneras y Mantas de Mudanzas</h2>
+                    <p class="blog-block-p">Las esquinas de las mesas y armarios son las zonas más expuestas a golpes. Las cantoneras de espuma o cartón rígido son esenciales. Encima de todo, una buena manta de mudanza profesional evitará arañazos en los acabados más delicados.</p>
+                    
+                    <div class="blog-box blog-box-warning"><span class="blog-box-icon">⚠️</span><div class="blog-box-content">Nunca pegues cinta adhesiva directamente sobre la superficie de tus muebles de madera o lacados, ya que el pegamento puede dañar el acabado.</div></div>
+                `
+            },
+            {
+                id: 3,
+                title: "Mudanzas internacionales: Guía completa",
+                date: new Date(Date.now() - 15 * 86400000).toISOString(),
+                tag: "Internacional",
+                status: "published",
+                readTime: "7 min",
+                cover: "https://images.unsplash.com/photo-1586528116311-ad8669e46979?w=1200&q=80",
+                category: "internacional",
+                body: `
+                    <p class="blog-block-lead">Cruzar fronteras requiere una logística de precisión y un conocimiento profundo de las normativas internacionales.</p>
+                    <p class="blog-block-p">Moverse a otro país es una aventura emocionante, pero logísticamente compleja. Ya sea por mar, aire o carretera, cada frontera tiene sus propias reglas y cada país sus propias leyes de aduanas.</p>
+                    
+                    <h2 class="blog-block-h2">Documentación y Aduanas</h2>
+                    <p class="blog-block-p">Asegúrate de tener inventarios detallados y valorados. En muchos destinos internacionales, necesitarás un 'Packing List' jurado y traducciones oficiales de ciertos documentos. No dejes estos trámites para el final.</p>
+                    
+                    <div class="blog-layout-2col">
+                        <div>
+                            <h3 class="blog-block-h3">Vía Terrestre</h3>
+                            <p class="blog-block-p">La opción más común para mudanzas dentro de Europa. Ofrece flexibilidad y un control directo de la carga.</p>
+                        </div>
+                        <div>
+                            <h3 class="blog-block-h3">Vía Marítima</h3>
+                            <p class="blog-block-p">Ideal para cruzar continentes. Los contenedores de 20 o 40 pies son el estándar para familias completas.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "Planificación logística: El calendario ideal",
+                date: new Date(Date.now() - 2 * 86400000).toISOString(),
+                tag: "Planificación",
+                status: "published",
+                readTime: "6 min",
+                cover: "https://images.unsplash.com/photo-1506784365847-bbad939e9335?w=1200",
+                category: "planificacion",
+                body: `
+                    <p class="blog-block-lead">Un calendario bien estructurado es el mejor aliado de cualquier mudanza exitosa.</p>
+                    <p class="blog-block-p">La improvisación es el enemigo número uno de la eficiencia. En el mundo de las mudanzas, cada minuto cuenta. Por eso, hemos diseñado el cronograma perfecto para que tu traslado sea impecable.</p>
+                    
+                    <h2 class="blog-block-h2">T-Minus 30 días: El Inicio</h2>
+                    <p class="blog-block-p">Confirma la fecha con la empresa de mudanzas. Comienza a comprar o recoger cajas de diferentes tamaños. Es el momento de avisar a las compañías de suministros (luz, agua, internet) sobre el cambio de dirección.</p>
+                    
+                    <h2 class="blog-block-h2">T-Minus 7 días: Recta Final</h2>
+                    <p class="blog-block-p">Empieza a vaciar la nevera y el congelador. Desmonta los muebles que no sean de uso diario. Asegúrate de tener las llaves de la nueva casa listas y comprobadas.</p>
+                    
+                    <div class="blog-box blog-box-info"><span class="blog-box-icon">ℹ️</span><div class="blog-box-content">Recuerda pedir los permisos de aparcamiento al ayuntamiento con al menos una semana de antelación si te mudas a un centro histórico.</div></div>
+                `
+            },
+            {
+                id: 5,
+                title: "Mudarse con mascotas: Consejos de expertos",
+                date: new Date(Date.now() - 10 * 86400000).toISOString(),
+                tag: "Consejos",
+                status: "published",
+                readTime: "5 min",
+                cover: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=1200",
+                category: "consejos",
+                body: `
+                    <p class="blog-block-lead">Tus mascotas también sienten el estrés del cambio. Te ayudamos a que su transición sea lo más suave posible.</p>
+                    <p class="blog-block-p">Nuestros amigos de cuatro patas son territoriales y rutinarios. Cambiar su entorno de golpe puede causarles ansiedad. Sin embargo, con un poco de amor y planificación, podrán disfrutar de su nuevo hogar desde el primer día.</p>
+                    
+                    <h2 class="blog-block-h2">Manten las Rutinas</h2>
+                    <p class="blog-block-p">Intenta mantener los horarios de comida y paseo iguales, incluso en el día de la mudanza. El caos de las cajas puede ser confuso, pero si el paseo sigue siendo a las 8:00, ellos sentirán que todo está bajo control.</p>
+                    
+                    <h2 class="blog-block-h2">El Día del Traslado</h2>
+                    <p class="blog-block-p">Si es posible, deja a tu mascota en casa de un amigo o en una guardería durante el trajín de cargar el camión. Si tiene que estar presente, déjala en una habitación tranquila terminada de vaciar con agua y sus juguetes favoritos.</p>
+                `
+            },
+            {
+                id: 6,
+                title: "Cómo proteger obras de arte en un traslado",
+                date: new Date(Date.now() - 20 * 86400000).toISOString(),
+                tag: "Embalaje",
+                status: "published",
+                readTime: "8 min",
+                cover: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1200",
+                category: "embalaje",
+                body: `
+                    <p class="blog-block-lead">El arte requiere un embalaje específico y técnicas de manipulación extremadamente delicadas.</p>
+                    <p class="blog-block-p">Un cuadro o una escultura no son simplemente objetos pesados; son piezas únicas e irreemplazables. En Mudanzas La Pompa tratamos cada obra de arte con el respeto que se merece.</p>
+                    
+                    <h2 class="blog-block-h2">Cajas de Madera a Medida</h2>
+                    <p class="blog-block-p">Para obras de gran valor, no basta con cartón. Construimos cajas de madera (fresqueras) a medida que protegen contra impactos, cambios térmicos y humedad.</p>
+                    
+                    <h2 class="blog-block-h2">Papel de Seda y Tyvek</h2>
+                    <p class="blog-block-p">Nunca uses plástico directamente sobre un lienzo. Utilizamos papel de seda de pH neutro o Tyvek para evitar que la pintura reaccione con el embalaje.</p>
+                    
+                    <div class="blog-box blog-box-quote"><div class="blog-box-content">"La paciencia es el mejor embalaje para la belleza." - Nuestro equipo de manipuladores de arte.</div></div>
+                `
+            }
+        ];
 
-        const posts = JSON.parse(saved)
-            .filter(p => p.status === 'published')
+        // Always use defaultPosts for this update
+        localStorage.setItem('pompa_blog_posts', JSON.stringify(defaultPosts));
+        const allPosts = defaultPosts;
+
+        const filtered = allPosts.filter(p => p.status === 'published')
             .sort((a, b) => new Date(b.date) - new Date(a.date));
 
-        if (posts.length === 0) return;
+        renderGrids(filtered);
+    }
 
+    function renderGrids(posts) {
         if (grids.home) {
-            const featuredPost = posts[0];
-            const recentPosts = posts.slice(1, 4);
+            if (posts.length === 0) {
+                grids.home.innerHTML = '<div class="text-center" style="grid-column: 1/-1; padding: 60px; opacity: 0.6;">No se encontraron artículos.</div>';
+            } else {
+                const featuredPost = posts[0];
+                const recentPosts = posts.slice(1, 4);
 
-            let html = '';
-            if (featuredPost) {
+                let html = '';
                 const excerpt = featuredPost.body ? featuredPost.body.replace(/<[^>]*>/g, '').substring(0, 180) + '...' : '';
                 html += `
-            <a href="article.html?id=${featuredPost.id}" class="blog-featured-article">
+                    <a href="article.html?id=${featuredPost.id}" class="blog-featured-article">
                         <div class="blog-featured-img-wrap">
-                            <img src="${featuredPost.cover || ''}" alt="${featuredPost.title}" loading="lazy">
+                            <img src="${featuredPost.cover || ''}" alt="${featuredPost.title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80';">
                         </div>
                         <div class="blog-featured-content">
                             <span class="blog-tag">${featuredPost.tag || 'Destacado'}</span>
                             <h3 class="blog-title">${featuredPost.title}</h3>
                             <p class="blog-excerpt">${excerpt}</p>
-                            <div class="blog-meta">${formatDate(featuredPost.date)} · ${featuredPost.readTime || '5 min'}</div>
-                        </div>
-                    </a>
-            `;
-            }
-
-            if (recentPosts.length > 0) {
-                html += `<div class="blog-recent-grid"> `;
-                recentPosts.forEach(p => {
-                    html += `
-            <a href="article.html?id=${p.id}" class="blog-recent-card">
-                            <div class="blog-recent-img-wrap">
-                                <img src="${p.cover || ''}" alt="${p.title}" loading="lazy">
+                            <div class="blog-article-card-footer">
+                                <div class="blog-meta">${formatDate(featuredPost.date)} · ${featuredPost.readTime || '5 min'}</div>
+                                <span class="blog-read-more">Leer artículo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
                             </div>
-                            <span class="blog-tag">${p.tag || 'Consejos'}</span>
-                            <h3 class="blog-title">${p.title}</h3>
-                            <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
-                        </a>
-            `;
-                });
-                html += `</div> `;
+                        </div>
+                    </a>`;
+
+                if (recentPosts.length > 0) {
+                    html += `<div class="blog-recent-grid">`;
+                    recentPosts.forEach(p => {
+                        html += `
+                            <a href="article.html?id=${p.id}" class="blog-recent-card">
+                                <div class="blog-recent-img-wrap">
+                                    <img src="${p.cover || ''}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80';">
+                                </div>
+                                <span class="blog-tag">${p.tag || 'Consejos'}</span>
+                                <h3 class="blog-title">${p.title}</h3>
+                                <div class="blog-article-card-footer">
+                                    <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
+                                    <span class="blog-read-more">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                    </span>
+                                </div>
+                            </a>`;
+                    });
+                    html += `</div>`;
+                }
+                grids.home.innerHTML = html;
             }
-            grids.home.innerHTML = html;
         }
 
         if (grids.archive) {
-            let html = `<div class="blog-recent-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));"> `;
-            posts.forEach(p => {
-                html += `
-            <a href="article.html?id=${p.id}" class="blog-recent-card">
-                        <div class="blog-recent-img-wrap">
-                            <img src="${p.cover || ''}" alt="${p.title}" loading="lazy">
-                        </div>
-                        <span class="blog-tag">${p.tag || 'Consejos'}</span>
-                        <h3 class="blog-title">${p.title}</h3>
-                        <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
-                    </a>
-            `;
-            });
-            html += `</div> `;
-            grids.archive.innerHTML = html;
+            if (posts.length === 0) {
+                grids.archive.innerHTML = '<div class="text-center" style="grid-column: 1/-1; padding: 100px; opacity: 0.6;">No se encontraron artículos que coincidan con tu búsqueda.</div>';
+            } else {
+                let html = `<div class="blog-recent-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">`;
+                posts.forEach(p => {
+                    html += `
+                        <a href="article.html?id=${p.id}" class="blog-recent-card">
+                            <div class="blog-recent-img-wrap">
+                                <img src="${p.cover || ''}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80';">
+                            </div>
+                            <span class="blog-tag">${p.tag || 'Consejos'}</span>
+                            <h3 class="blog-title">${p.title}</h3>
+                            <div class="blog-article-card-footer">
+                                <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
+                                <span class="blog-read-more">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                </span>
+                            </div>
+                        </a>`;
+                });
+                html += `</div>`;
+                grids.archive.innerHTML = html;
+            }
         }
     }
 
-    // Detect if we are on article.html
-    if (window.location.pathname.includes('article.html')) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const id = urlParams.get('id');
-        if (id) {
-            const posts = JSON.parse(localStorage.getItem('pompa_blog_posts') || '[]');
-            const post = posts.find(p => p.id === parseInt(id));
-            if (post) {
-                const spTitle = document.getElementById('sp-title');
-                const spHero = document.getElementById('sp-hero');
-                const spTag = document.getElementById('sp-tag');
-                const spBody = document.getElementById('sp-body');
-                const spMeta = document.getElementById('sp-meta');
+    window.handleBlogSearch = (q) => {};
 
-                if (spTitle) spTitle.innerText = post.title;
-                if (spHero) spHero.src = post.cover || '';
-                if (spTag) spTag.innerText = post.tag || 'Mudanzas';
-                if (spBody) spBody.innerHTML = post.body || '';
-                if (spMeta) spMeta.innerText = `${formatDate(post.date)} · ${post.readTime || '5 min'}`;
+    window.filterBlogByCategory = (cat) => {};
 
-                // Populate Recommended Posts
-                const recommendedContainer = document.getElementById('recommended-posts');
-                if (recommendedContainer) {
-                    const otherPosts = posts.filter(p => p.id !== post.id && p.status === 'published')
-                        .sort((a, b) => new Date(b.date) - new Date(a.date))
-                        .slice(0, 3);
+    async function checkUrlParams() {
+        if (window.location.pathname.includes('article.html')) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (id) {
+                const posts = JSON.parse(localStorage.getItem('pompa_blog_posts') || '[]');
+                const post = posts.find(p => p.id === parseInt(id));
+                if (post) {
+                    const spTitle = document.getElementById('sp-title');
+                    const spHero = document.getElementById('sp-hero');
+                    const spTag = document.getElementById('sp-tag');
+                    const spBody = document.getElementById('sp-body');
+                    const spMeta = document.getElementById('sp-meta');
 
-                    if (otherPosts.length > 0) {
+                    if (spTitle) spTitle.innerText = post.title;
+                    if (spHero) {
+                        spHero.src = post.cover || '';
+                        spHero.onerror = () => { spHero.src = 'https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80'; };
+                    }
+                    if (spTag) spTag.innerText = post.tag || 'Mudanzas';
+                    if (spBody) spBody.innerHTML = post.body || '';
+                    if (spMeta) spMeta.innerText = `${formatDate(post.date)} · ${post.readTime || '5 min'}`;
+
+                    // Recommended
+                    const recCont = document.getElementById('recommended-posts');
+                    if (recCont) {
+                        const others = posts.filter(p => p.id !== post.id).sort(() => 0.5 - Math.random()).slice(0, 3);
                         let recHtml = '';
-                        otherPosts.forEach(p => {
+                        others.forEach(p => {
                             recHtml += `
-            <a href="article.html?id=${p.id}" class="blog-recent-card">
+                                <a href="article.html?id=${p.id}" class="blog-recent-card">
                                     <div class="blog-recent-img-wrap">
-                                        <img src="${p.cover || ''}" alt="${p.title}" loading="lazy">
+                                        <img src="${p.cover || ''}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80';">
                                     </div>
                                     <span class="blog-tag">${p.tag || 'Consejos'}</span>
                                     <h3 class="blog-title">${p.title}</h3>
-                                    <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
-                                </a>
-            `;
+                                    <div class="blog-article-card-footer">
+                                        <div class="blog-meta">${formatDate(p.date)} · ${p.readTime || '5 min'}</div>
+                                    </div>
+                                </a>`;
                         });
-                        recommendedContainer.innerHTML = recHtml;
-                    } else {
-                        recommendedContainer.parentElement.style.display = 'none';
+                        recCont.innerHTML = recHtml;
                     }
-                }
-
-            } else {
-                window.location.href = 'index.html#blog';
-            }
-        } else {
-            window.location.href = 'index.html#blog';
+                } else { window.location.href = 'blog.html'; }
+            } else { window.location.href = 'blog.html'; }
         }
     }
 
@@ -4583,11 +4758,10 @@ function submitLeadForm() {
             v.classList.toggle('active', v.id === viewId);
             v.classList.toggle('hidden', v.id !== viewId);
         });
-        if (scrollToTop) {
-            window.scrollTo(0, 0);
-        }
+        if (scrollToTop) window.scrollTo(0, 0);
     };
 
+    checkUrlParams();
     renderBlog();
 
     // Global navigation handlers
@@ -4598,11 +4772,9 @@ function submitLeadForm() {
             const href = link.getAttribute('href');
             
             // Handle SPA navigation
-            if (href === '#blog') {
-                switchPageView('blog-archive-view');
-            } else if (href === '#home') {
+            if (href === '#home') {
                 switchPageView('home-view');
-            } else {
+            } else if (href.startsWith('#')) {
                 // For other sections, switch view first (without scroll to top), then scroll to section
                 switchPageView('home-view', false);
                 const target = document.querySelector(href);
@@ -4624,36 +4796,50 @@ function submitLeadForm() {
    REVIEWS CAROUSEL LOGIC
    ═══════════════════════════════════════════════════════════ 
 */
-let currentReviewScroll = 0;
+let currentReviewIndex = 0;
 let reviewsAutoScrollTimer = null;
+let isInfiniteTransitioning = false;
+let currentReviewScroll = 0; // Shared state for transform
 
 function scrollReviews(direction, isManual = true) {
     const track = document.getElementById('reviews-track');
     const container = document.querySelector('.reviews-slider-container');
-    if (!track || !container) return;
+    if (!track || !container || isInfiniteTransitioning) return;
 
-    const card = track.querySelector('.review-card');
-    if (!card) return;
+    const cards = track.querySelectorAll('.review-card');
+    const originalCount = cards.length - 6; 
+    if (cards.length === 0) return;
 
-    const gap = 24;
-    const cardWidth = card.offsetWidth + gap;
-    const visibleWidth = container.offsetWidth;
-    const totalWidth = track.scrollWidth;
-    const maxScroll = Math.max(0, totalWidth - visibleWidth);
+    const gap = window.innerWidth <= 992 ? 16 : 24;
+    const cardWidth = cards[0].offsetWidth + gap;
+    const centerOffset = (container.offsetWidth - cards[0].offsetWidth) / 2;
 
-    currentReviewScroll += direction * cardWidth;
+    currentReviewIndex += direction;
 
-    // Loop logic
-    if (currentReviewScroll > maxScroll + 10) { // Slight buffer
-        currentReviewScroll = 0;
-    } else if (currentReviewScroll < -10) {
-        currentReviewScroll = maxScroll;
-    }
-
+    // Apply transition
+    track.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
+    currentReviewScroll = (currentReviewIndex + 3) * cardWidth - centerOffset;
     track.style.transform = `translateX(-${currentReviewScroll}px)`;
 
+    isInfiniteTransitioning = true;
+    
+    setTimeout(() => {
+        if (currentReviewIndex >= originalCount) {
+            currentReviewIndex = 0;
+            track.style.transition = 'none';
+            currentReviewScroll = (currentReviewIndex + 3) * cardWidth - centerOffset;
+            track.style.transform = `translateX(-${currentReviewScroll}px)`;
+        } else if (currentReviewIndex < 0) {
+            currentReviewIndex = originalCount - 1;
+            track.style.transition = 'none';
+            currentReviewScroll = (currentReviewIndex + 3) * cardWidth - centerOffset;
+            track.style.transform = `translateX(-${currentReviewScroll}px)`;
+        }
+        isInfiniteTransitioning = false;
+    }, 500);
+
     if (isManual) {
-        startReviewsAutoScroll(); // Reset timer if manually scrolled
+        startReviewsAutoScroll();
     }
 }
 
@@ -4661,29 +4847,47 @@ function startReviewsAutoScroll() {
     stopReviewsAutoScroll();
     reviewsAutoScrollTimer = setInterval(() => {
         scrollReviews(1, false);
-    }, 5000); // Change review every 5 seconds
+    }, 5000);
 }
 
 function stopReviewsAutoScroll() {
-    if (reviewsAutoScrollTimer) {
-        clearInterval(reviewsAutoScrollTimer);
-    }
+    if (reviewsAutoScrollTimer) clearInterval(reviewsAutoScrollTimer);
 }
 
-// Basic Drag to Scroll for Reviews
 (function initReviewsCarousel() {
-    const container = document.querySelector('.reviews-slider-container');
     const track = document.getElementById('reviews-track');
-    if (!container || !track) return;
+    const container = document.querySelector('.reviews-slider-container');
+    if (!track || !container) return;
+
+    const cards = Array.from(track.querySelectorAll('.review-card'));
+    if (cards.length < 3) return;
+
+    // Clone 3 items for each side
+    const firstClones = cards.slice(0, 3).map(c => c.cloneNode(true));
+    const lastClones = cards.slice(-3).map(c => c.cloneNode(true));
+
+    firstClones.forEach(clone => track.appendChild(clone));
+    lastClones.reverse().forEach(clone => track.prepend(clone));
 
     let isDown = false;
     let startX;
-    let scrollLeft;
+    let scrollLeftAtStart;
+
+    // Set initial position
+    const updatePosition = () => {
+        const gap = window.innerWidth <= 992 ? 16 : 24;
+        const cardWidth = cards[0].offsetWidth + gap;
+        const centerOffset = (container.offsetWidth - cards[0].offsetWidth) / 2;
+        currentReviewScroll = (currentReviewIndex + 3) * cardWidth - centerOffset;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(-${currentReviewScroll}px)`;
+    };
+    updatePosition();
 
     container.addEventListener('mousedown', (e) => {
         isDown = true;
         startX = e.pageX;
-        scrollLeft = currentReviewScroll;
+        scrollLeftAtStart = currentReviewScroll;
         track.style.transition = 'none';
         container.style.cursor = 'grabbing';
         stopReviewsAutoScroll();
@@ -4692,9 +4896,14 @@ function stopReviewsAutoScroll() {
     window.addEventListener('mouseup', () => {
         if (!isDown) return;
         isDown = false;
-        track.style.transition = 'transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)';
         container.style.cursor = 'grab';
-        startReviewsAutoScroll();
+        
+        const gap = window.innerWidth <= 992 ? 16 : 24;
+        const cardWidth = cards[0].offsetWidth + gap;
+        const centerOffset = (container.offsetWidth - cards[0].offsetWidth) / 2;
+        currentReviewIndex = Math.round((currentReviewScroll + centerOffset) / cardWidth) - 3;
+        
+        scrollReviews(0, true); 
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -4702,21 +4911,17 @@ function stopReviewsAutoScroll() {
         e.preventDefault();
         const x = e.pageX;
         const walk = (x - startX) * 1.2;
-        let newScroll = scrollLeft - walk;
-
-        const maxScroll = Math.max(0, track.scrollWidth - container.offsetWidth);
-        if (newScroll < -50) newScroll = -50; // Elastic feel
-        if (newScroll > maxScroll + 50) newScroll = maxScroll + 50;
-
-        currentReviewScroll = newScroll;
+        currentReviewScroll = scrollLeftAtStart - walk;
         track.style.transform = `translateX(-${currentReviewScroll}px)`;
     });
 
-    // Pause on hover
     container.addEventListener('mouseenter', stopReviewsAutoScroll);
     container.addEventListener('mouseleave', startReviewsAutoScroll);
 
-    // Initial start
+    window.addEventListener('resize', () => {
+        setTimeout(updatePosition, 200);
+    });
+
     startReviewsAutoScroll();
 })();
 
@@ -4740,8 +4945,20 @@ function stopReviewsAutoScroll() {
         mobileMenu.classList.add('active');
         mobileMenu.setAttribute('aria-hidden', 'false');
         mobileMenuOverlay.classList.add('active');
+        
+        // Store current scroll position
+        const scrollY = window.scrollY;
+        
+        // Prevent scrolling
         document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
         document.body.classList.add('menu-open');
+        document.documentElement.classList.add('menu-open');
+        
+        // Prevent position fixed from jumping content
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
         
         // Focus first link for accessibility
         setTimeout(() => {
@@ -4756,8 +4973,22 @@ function stopReviewsAutoScroll() {
         mobileMenu.classList.remove('active');
         mobileMenu.setAttribute('aria-hidden', 'true');
         mobileMenuOverlay.classList.remove('active');
+        
+        // Restore scroll position before removing styles
+        const scrollY = document.body.style.top;
         document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
         document.body.classList.remove('menu-open');
+        document.documentElement.classList.remove('menu-open');
+        
+        // Restore position and scroll
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        
+        if (scrollY) {
+            window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        }
     }
 
     function toggleMenu() {

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Mudanzas La Pompa</title>
+    <meta name="description"
+        content="Explora nuestro blog con consejos, guías y noticias sobre mudanzas en La Vall d'Uixó y la Comunidad Valenciana.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel='stylesheet'
+        href='https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+    <link rel='stylesheet'
+        href='https://cdn-uicons.flaticon.com/2.1.0/uicons-bold-rounded/css/uicons-bold-rounded.css'>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="blog-archive-page">
+    <nav class="navbar">
+        <a href="index.html#home" class="logo">
+            <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img">
+            <img src="texto-logo.png" alt="La Pompa" class="logo-text-img">
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#about">Nosotros</a></li>
+            <li><a href="index.html#services">Servicios</a></li>
+            <li><a href="blog.html" class="active">Blog</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+        <button class="nav-btn" onclick="window.location.href='index.html#calculate'">Calcular Presupuesto</button>
+        <button class="hamburger" id="hamburger-menu" aria-label="Abrir menú" aria-expanded="false">
+            <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line class="line-top" x1="3" y1="6" x2="21" y2="6"></line>
+                <line class="line-middle" x1="3" y1="12" x2="21" y2="12"></line>
+                <line class="line-bottom" x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+    </nav>
+    
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+        <div class="mobile-menu-header">
+            <a href="index.html#home" class="mobile-menu-logo">
+                <img src="logo.png" alt="Mudanzas La Pompa" class="mobile-logo-img">
+            </a>
+            <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Cerrar menú">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <nav class="mobile-menu-nav">
+            <a href="index.html#home" class="mobile-menu-link">Home</a>
+            <a href="index.html#about" class="mobile-menu-link">Nosotros</a>
+            <a href="index.html#services" class="mobile-menu-link">Servicios</a>
+            <a href="blog.html" class="mobile-menu-link active">Blog</a>
+            <a href="contacto.html" class="mobile-menu-link">Contacto</a>
+            <button class="mobile-menu-link mobile-menu-cta" onclick="window.location.href='index.html#calculate'">Calcular Presupuesto</button>
+        </nav>
+    </div>
+
+    <main id="blog-archive-view" class="page-view">
+        <section class="blog-section archive-section" style="padding-top: 0 !important;">
+            <div class="blog-v2-inner">
+                <div class="blog-archive-header text-center">
+                    <h1 class="blog-main-title">Todos los Artículos</h1>
+                    <p class="blog-subtitle-main">Explora nuestra colección completa de consejos, guías y noticias del sector.</p>
+                </div>
+                <div id="blog-archive-grid" class="blog-grid">
+                    <!-- Rendered by JS -->
+                </div>
+                <div class="text-center" style="margin-top: 60px; margin-bottom: 80px;">
+                    <a href="index.html#home" class="btn-editorial">
+                        <span>Volver al Inicio</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="premium-footer">
+        <div class="footer-grid">
+            <div class="footer-col footer-about">
+                <div class="footer-logo">
+                    <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img" style="filter: brightness(0) invert(1);">
+                    <img src="texto-logo.png" alt="La Pompa" class="logo-text-img" style="filter: brightness(0) invert(1);">
+                </div>
+                <div class="footer-social-links">
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Navegación</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html#home">Inicio</a></li>
+                    <li><a href="index.html#about">Sobre Nosotros</a></li>
+                    <li><a href="index.html#services">Servicios</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-title">Contacto</h4>
+                <ul class="footer-contact-list">
+                    <li>
+                        <div class="contact-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        </div>
+                        <span class="contact-value">643 37 74 18</span>
+                    </li>
+                    <li>
+                        <div class="contact-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </div>
+                        <span class="contact-value">mudanzaslapompa@gmail.com</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom-v2">
+            <div class="footer-bottom-inner">
+                <p class="copyright">&copy; 2026 Mudanzas La Pompa. Excelencia en traslados.</p>
+                <div class="footer-legal-links">
+                    <a href="#">Aviso Legal</a>
+                    <a href="#">Privacidad</a>
+                    <a href="#">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

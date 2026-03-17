@@ -25,16 +25,16 @@
 
 <body>
     <nav class="navbar">
-        <div class="logo">
+        <a href="#home" class="logo">
             <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img">
             <img src="texto-logo.png" alt="La Pompa" class="logo-text-img">
-        </div>
+        </a>
         <ul class="nav-links">
             <li><a href="#home">Home</a></li>
             <li><a href="#about">Nosotros</a></li>
             <li><a href="#services">Servicios</a></li>
-            <li><a href="#blog">Blog</a></li>
-            <li><a href="#contact">Contacto</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
         </ul>
         <button class="nav-btn nav-btn--hidden" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
         <button class="hamburger" id="hamburger-menu" aria-label="Abrir menú" aria-expanded="false">
@@ -50,9 +50,9 @@
     <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
     <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
         <div class="mobile-menu-header">
-            <div class="mobile-menu-logo">
+            <a href="#home" class="mobile-menu-logo" id="mobile-logo-link">
                 <img src="logo.png" alt="Mudanzas La Pompa" class="mobile-logo-img">
-            </div>
+            </a>
             <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Cerrar menú">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -64,8 +64,8 @@
             <a href="#home" class="mobile-menu-link">Home</a>
             <a href="#about" class="mobile-menu-link">Nosotros</a>
             <a href="#services" class="mobile-menu-link">Servicios</a>
-            <a href="#blog" class="mobile-menu-link">Blog</a>
-            <a href="#contact" class="mobile-menu-link">Contacto</a>
+            <a href="blog.html" class="mobile-menu-link">Blog</a>
+            <a href="contacto.html" class="mobile-menu-link">Contacto</a>
             <button class="mobile-menu-link mobile-menu-cta" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
         </nav>
         <div class="mobile-menu-footer">
@@ -652,8 +652,8 @@
         <section id="about" class="about-section">
             <div class="about-grid">
                 <div class="about-img-1">
-                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                        alt="Cajas de mudanza ordenadas">
+                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1200"
+                        alt="Cajas de mudanza ordenadas" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200&q=80';">
                 </div>
                 <div class="about-content">
                     <div class="section-tag">SOBRE NOSOTROS</div>
@@ -667,8 +667,8 @@
                         etapa del camino.</p>
                 </div>
                 <div class="about-img-2">
-                    <img src="https://images.unsplash.com/photo-1524813686514-a57563d77965?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                        alt="Muebles protegidos">
+                    <img src="https://images.unsplash.com/photo-1524813686514-a57563d77965?w=1200"
+                        alt="Muebles protegidos" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1200&q=80';">
                 </div>
             </div>
         </section>
@@ -676,12 +676,12 @@
         <section id="services" class="specialized-services-section">
             <div class="services-accordion-layout">
                 <div class="services-accordion-left">
-                    <div class="section-center-tag" style="text-align:left">SERVICIOS ESPECIALIZADOS</div>
+                    <div class="section-center-tag">SERVICIOS ESPECIALIZADOS</div>
                     <h2>Trabajos que<br>realizamos</h2>
                     <p class="services-accordion-intro">Soluciones integrales de mudanza adaptadas a cada necesidad, con
                         la
                         calidad y el cuidado que nos caracterizan.</p>
-                    <a href="#contact" class="services-cta-btn">Pedir presupuesto <span>→</span></a>
+                    <a href="contacto.html" class="services-cta-btn">CALCULAR PRESUPUESTO <span>→</span></a>
                 </div>
                 <div class="services-accordion-right">
                     <div class="srv-accordion">
@@ -837,7 +837,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </section>
 
         <!-- CÓMO TRABAJAMOS - 3 COLUMNAS CON LÍNEA PROGRESS -->
@@ -848,49 +847,39 @@
                     <h2>El viaje hacia tu nuevo hogar</h2>
                 </div>
 
-                <div class="hww-progress-container" id="hww-progress-container">
-
-                    <!-- Líneas de progreso -->
-                    <div class="hww-track-bg"></div>
-                    <div class="hww-track-fill" id="hww-track-fill"></div>
-
-                    <!-- Steps (3 columnas) -->
-                    <div class="hww-step hww-step-1 active" id="hww-step-1">
-                        <div class="hww-node">
-                            <span class="hww-node-dot"></span>
+                <div class="hww-flow-container">
+                    <div class="hww-flow-step">
+                        <div class="hww-flow-icon">
+                            <img src="icono-planificacion.png" alt="Planificación">
                         </div>
-                        <div class="hww-step-content">
-                            <div class="hww-step-num">01</div>
-                            <h3 class="hww-step-title">El Origen</h3>
-                            <p class="hww-step-desc">Analizamos tu situación de forma minuciosa para crear un plan
-                                logístico a medida y sin sobresaltos.</p>
+                        <div class="hww-flow-content">
+                            <span class="hww-flow-label">PASO 01</span>
+                            <h3 class="hww-flow-title">Planificamos tu mudanza contigo</h3>
+                            <p class="hww-flow-desc">Analizamos cada detalle de tu mobiliario para diseñar un plan impecable. Nos encargamos de proteger tus pertenencias con el rigor que merecen.</p>
                         </div>
                     </div>
 
-                    <div class="hww-step hww-step-2" id="hww-step-2">
-                        <div class="hww-node">
-                            <span class="hww-node-dot"></span>
+                    <div class="hww-flow-step">
+                        <div class="hww-flow-icon">
+                            <img src="icono-transito.png" alt="El Tránsito">
                         </div>
-                        <div class="hww-step-content">
-                            <div class="hww-step-num">02</div>
-                            <h3 class="hww-step-title">El Tránsito</h3>
-                            <p class="hww-step-desc">Coreografiamos cada movimiento. Protegemos y trasladamos tus
-                                pertenencias con el máximo rigor técnico.</p>
-                        </div>
-                    </div>
-
-                    <div class="hww-step hww-step-3" id="hww-step-3">
-                        <div class="hww-node">
-                            <span class="hww-node-dot"></span>
-                        </div>
-                        <div class="hww-step-content">
-                            <div class="hww-step-num">03</div>
-                            <h3 class="hww-step-title">El Destino</h3>
-                            <p class="hww-step-desc">Despliegue perfecto. Nos encargamos del montaje final para que solo
-                                tengas que cruzar la puerta.</p>
+                        <div class="hww-flow-content">
+                            <span class="hww-flow-label">PASO 02</span>
+                            <h3 class="hww-flow-title">Cuidamos cada uno de tus objetos</h3>
+                            <p class="hww-flow-desc">Coordinamos el transporte de forma segura y eficiente. Nos encargamos de que el trayecto sea fluido y tus objetos lleguen en perfecto estado.</p>
                         </div>
                     </div>
 
+                    <div class="hww-flow-step">
+                        <div class="hww-flow-icon">
+                            <img src="icono-destino.png" alt="El Destino">
+                        </div>
+                        <div class="hww-flow-content">
+                            <span class="hww-flow-label">PASO 03</span>
+                            <h3 class="hww-flow-title">Tu nuevo hogar, listo para entrar</h3>
+                            <p class="hww-flow-desc">Desplegamos y montamos todo en tu nuevo espacio. Nos encargamos de que cada pieza esté en su lugar exacto para que tú solo disfrutes.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -904,8 +893,7 @@
                     <div class="reviews-header-main">
                         <span class="section-tag" data-i18n="reviews_tag">Testimonios</span>
                         <h2 data-i18n="reviews_title">Historias de<br>nuestros clientes</h2>
-                        <p class="reviews-subtitle" data-i18n="reviews_subtitle">Tu tranquilidad es nuestra prioridad.
-                            Descubre por qué tantos nos confían sus mudanzas.</p>
+                        <p class="reviews-subtitle" data-i18n="reviews_subtitle">Descubre por qué tantos nos confían sus mudanzas.</p>
                     </div>
                     <div class="slider-controls">
                         <button class="ctrl-btn prev" onclick="scrollReviews(-1)" aria-label="Anterior">
@@ -926,8 +914,25 @@
                 </div>
             </div>
 
-            <div class="reviews-slider-container">
-                <div class="reviews-track" id="reviews-track">
+            <div class="reviews-slider-wrapper">
+                <!-- Mobile Navigation Arrows -->
+                <button class="mobile-arrow mobile-arrow-prev" onclick="scrollReviews(-1)" aria-label="Anterior">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <button class="mobile-arrow mobile-arrow-next" onclick="scrollReviews(1)" aria-label="Siguiente">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+                
+                <div class="reviews-slider-container">
+                    <div class="reviews-track" id="reviews-track">
                     <!-- Real Review 1 -->
                     <div class="review-card">
                         <div class="review-stars">★★★★★</div>
@@ -1218,135 +1223,96 @@
         <section id="blog" class="blog-section">
             <div class="blog-v2-inner">
                 <div class="section-header text-center" style="margin-bottom: 60px;">
-                    <span class="section-center-tag">CONSEJOS ÚTILES</span>
-                    <h2>Blog de Mudanzas</h2>
+                    <span class="section-center-tag">CONSEJOS Y GUÍAS</span>
+                    <h2 class="blog-main-title">Blog de Mudanzas</h2>
+                    <p class="blog-subtitle-main">Expertos en logística compartiendo su experiencia para tu próximo traslado.</p>
                 </div>
                 <div id="blog-grid" class="blog-grid">
                     <!-- Dynamic rendering by JS -->
                 </div>
                 <div class="blog-actions text-center" style="margin-top: 60px;">
-                    <button class="btn-editorial" onclick="switchPageView('blog-archive-view')">
+                    <a href="blog.html" class="btn-editorial">
                         <span>Ver todos los artículos</span>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>
-                    </button>
+                    </a>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- SPA VIEWS -->
-    <main id="blog-archive-view" class="page-view hidden">
-        <section class="blog-section">
-            <div class="blog-v2-inner">
-                <div class="section-header text-center" style="margin-bottom: 60px; padding-top: 60px;">
-                    <span class="section-center-tag">ARCHIVO</span>
-                    <h2>Todos los Artículos</h2>
-                </div>
-                <div id="blog-archive-grid" class="blog-grid">
-                    <!-- Rendered by JS -->
-                </div>
-                <div class="text-center" style="margin-top: 60px;">
-                    <button class="btn-primary" onclick="switchPageView('home-view')">Volver al Inicio</button>
-                </div>
-            </div>
-        </section>
-    </main>
+
+
+
 
     <footer id="contact" class="premium-footer">
-        <div class="footer-top">
-            <div class="footer-col footer-col-brand">
-                <div class="logo">
-                    <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img"
-                        style="filter: brightness(0) invert(1);">
-                    <img src="texto-logo.png" alt="La Pompa" class="logo-text-img"
-                        style="filter: brightness(0) invert(1);">
+        <div class="footer-grid">
+            <!-- Brand Column -->
+            <div class="footer-col footer-about">
+                <div class="footer-logo">
+                    <img src="logo.png" alt="Mudanzas La Pompa" class="logo-icon-img" style="filter: brightness(0) invert(1);">
+                    <img src="texto-logo.png" alt="La Pompa" class="logo-text-img" style="filter: brightness(0) invert(1);">
                 </div>
-                <p class="footer-desc">Hacemos que tu cambio de vida sea un proceso fácil, seguro y sin estrés.
-                    Profesionales cuidando de lo tuyo.</p>
-                <div class="footer-social">
-                    <a href="#" aria-label="Instagram">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                        </svg>
+                <div class="footer-social-links">
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                     </a>
-                    <a href="#" aria-label="Facebook">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
-                        </svg>
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                     </a>
                 </div>
             </div>
 
-            <div class="footer-col footer-col-links">
-                <h4>Navegación</h4>
-                <ul>
+            <!-- Quick Links Column -->
+            <div class="footer-col">
+                <h4 class="footer-title">Navegación</h4>
+                <ul class="footer-links">
                     <li><a href="#home">Inicio</a></li>
                     <li><a href="#about">Sobre Nosotros</a></li>
                     <li><a href="#services">Servicios</a></li>
                     <li><a href="#reviews">Testimonios</a></li>
-                    <li><a href="#blog">Blog</a></li>
+                    <li><a href="blog.html">Blog</a></li>
                 </ul>
             </div>
 
-            <div class="footer-col footer-col-contact">
-                <h4>Contacto</h4>
-                <ul class="contact-info">
+            <!-- Contact Column -->
+            <div class="footer-col">
+                <h4 class="footer-title">Contacto</h4>
+                <ul class="footer-contact-list">
+
                     <li>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-highlight)"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                        <span>La Vall d'Uixó, Castellón</span>
+                        <div class="contact-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        </div>
+                        <span class="contact-value">643 37 74 18</span>
                     </li>
                     <li>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-highlight)"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
-                            </path>
-                        </svg>
-                        <span>+34 600 000 000</span>
-                    </li>
-                    <li>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-highlight)"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
-                            </path>
-                            <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
-                        <span>hola@mudanzaslapompa.com</span>
+                        <div class="contact-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </div>
+                        <span class="contact-value">mudanzaslapompa@gmail.com</span>
                     </li>
                 </ul>
             </div>
 
-            <div class="footer-col footer-col-cta">
-                <h4>¿Preparado?</h4>
-                <button class="btn btn-primary btn-footer" onclick="goToWizardStep(2)">Pedir Presupuesto
-                    Estimado</button>
-            </div>
         </div>
 
-        <div class="footer-bottom">
-            <div class="footer-legal">
-                <span>&copy; 2026 Mudanzas La Pompa. Todos los derechos reservados.</span>
-                <div class="legal-links">
+        <div class="footer-bottom-v2">
+            <div class="footer-bottom-inner">
+                <p class="copyright">&copy; 2026 Mudanzas La Pompa. Excelencia en traslados.</p>
+                <div class="footer-legal-links">
                     <a href="#">Aviso Legal</a>
-                    <a href="#">Política de Privacidad</a>
-                    <a href="#">Política de Cookies</a>
+                    <a href="#">Privacidad</a>
+                    <a href="#">Cookies</a>
                 </div>
             </div>
         </div>
     </footer>
+
 
 
 
