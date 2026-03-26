@@ -16,91 +16,175 @@ function toggleFaqAccordion(el) {
 
 // Default Furniture Configuration (will be synced with localStorage)
 const DEFAULT_FURNITURE_CONFIG = {
-    sections: [
+    "sections": [
         {
-            id: 'dormitorio',
-            name: 'Dormitorio',
-            icon: 'bed',
-            items: [
-                { id: 'cama', name: 'Cama', price: 30, has_dimensions: true, isVoluminous: true },
-                { id: 'armario', name: 'Armario', price: 45, has_dimensions: true, isVoluminous: true },
-                { id: 'zapatero', name: 'Zapatero', price: 12 },
-                { id: 'mesita_noche', name: 'Mesita de noche', price: 10 },
-                { id: 'comoda', name: 'Cómoda / Sinfonier', price: 25 }
+            "id": "dormitorio",
+            "name": "Dormitorio",
+            "icon": "bed",
+            "items": [
+                { "id": "cama_individual_y_colchon", "name": "Cama Individual y Colchón", "volumen_m3": 1.2, "apilable": false },
+                { "id": "cama_doble_y_colchon", "name": "Cama Doble y Colchón", "volumen_m3": 1.8, "apilable": false },
+                { "id": "cama_king_size_y_colchon", "name": "Cama King Size y Colchón", "volumen_m3": 2.2, "apilable": false },
+                { "id": "cama_nido___litera", "name": "Cama Nido / Litera", "volumen_m3": 2.5, "apilable": false },
+                { "id": "cuna", "name": "Cuna", "volumen_m3": 0.6, "apilable": false },
+                { "id": "armario_individual", "name": "Armario Individual", "volumen_m3": 1.0, "apilable": false },
+                { "id": "armario_doble", "name": "Armario Doble", "volumen_m3": 2.0, "apilable": false },
+                { "id": "armario_grande", "name": "Armario Grande", "volumen_m3": 3.0, "apilable": false },
+                { "id": "comoda___sinfonier", "name": "Cómoda / Sinfonier", "volumen_m3": 0.6, "apilable": true },
+                { "id": "cajonera_de_armario", "name": "Cajonera de Armario", "volumen_m3": 0.3, "apilable": true },
+                { "id": "mesilla_de_noche", "name": "Mesilla de Noche", "volumen_m3": 0.15, "apilable": true },
+                { "id": "tocador", "name": "Tocador", "volumen_m3": 0.8, "apilable": false },
+                { "id": "zapatero", "name": "Zapatero", "volumen_m3": 0.4, "apilable": true },
+                { "id": "cabecero_suelto", "name": "Cabecero Suelto", "volumen_m3": 0.3, "apilable": true },
+                { "id": "baul___arca", "name": "Baúl / Arca", "volumen_m3": 0.5, "apilable": true },
+                { "id": "espejo_vestidor", "name": "Espejo Vestidor", "volumen_m3": 0.3, "apilable": false },
+                { "id": "galan_de_noche___perchero", "name": "Galán de Noche / Perchero", "volumen_m3": 0.15, "apilable": false },
+                { "id": "perchero_burro", "name": "Perchero Burro", "volumen_m3": 0.4, "apilable": true },
+                { "id": "televisor_pequeño", "name": "Televisor Pequeño", "volumen_m3": 0.1, "apilable": true },
+                { "id": "lampara_de_pie", "name": "Lámpara de pie", "volumen_m3": 0.15, "apilable": false },
+                { "id": "alfombra", "name": "Alfombra", "volumen_m3": 0.15, "apilable": true },
+                { "id": "cesto_de_ropa_sucia", "name": "Cesto de Ropa Sucia", "volumen_m3": 0.15, "apilable": true }
             ]
         },
         {
-            id: 'salon_comedor',
-            name: 'Salón',
-            icon: 'couch',
-            items: [
-                { id: 'sofa', name: 'Sofá', price: 45, has_dimensions: true, isVoluminous: true },
-                { id: 'mesa_comedor', name: 'Mesa de comedor', price: 30, has_dimensions: true, isVoluminous: true },
-                { id: 'mueble_comedor', name: 'Mueble de comedor', price: 35, has_dimensions: true, isVoluminous: true },
-                { id: 'estanteria', name: 'Estantería / Librería', price: 25, has_dimensions: true, isVoluminous: true },
-                { id: 'complementos_salon', name: 'Complementos', price: 15, has_dimensions: true }
+            "id": "salon_comedor",
+            "name": "Salón",
+            "icon": "couch",
+            "items": [
+                { "id": "sofa_de_2_plazas", "name": "Sofá de 2 plazas", "volumen_m3": 1.5, "apilable": false },
+                { "id": "sofa_de_3_plazas", "name": "Sofá de 3 plazas", "volumen_m3": 2.0, "apilable": false },
+                { "id": "sofa_con_chaise_longue", "name": "Sofá con Chaise Longue", "volumen_m3": 3.0, "apilable": false },
+                { "id": "sofa_cama", "name": "Sofá Cama", "volumen_m3": 2.2, "apilable": false },
+                { "id": "sillon___butaca", "name": "Sillón / Butaca", "volumen_m3": 0.8, "apilable": false },
+                { "id": "puff___reposapies", "name": "Puff / Reposapiés", "volumen_m3": 0.2, "apilable": true },
+                { "id": "puf_gigante", "name": "Puf Gigante", "volumen_m3": 0.6, "apilable": false },
+                { "id": "mesa_de_centro", "name": "Mesa de Centro", "volumen_m3": 0.4, "apilable": true },
+                { "id": "mesa_auxiliar", "name": "Mesa Auxiliar", "volumen_m3": 0.2, "apilable": true },
+                { "id": "mesa_de_television___mueble", "name": "Mesa de Televisión / Mueble", "volumen_m3": 0.8, "apilable": true },
+                { "id": "mesa_de_comedor_pequeña", "name": "Mesa de Comedor Pequeña", "volumen_m3": 1.0, "apilable": true },
+                { "id": "mesa_de_comedor_grande", "name": "Mesa de Comedor Grande", "volumen_m3": 1.5, "apilable": true },
+                { "id": "silla_de_comedor", "name": "Silla de Comedor", "volumen_m3": 0.25, "apilable": true },
+                { "id": "vitrina___aparador", "name": "Vitrina / Aparador", "volumen_m3": 1.5, "apilable": false },
+                { "id": "estanteria", "name": "Estantería", "volumen_m3": 0.8, "apilable": false },
+                { "id": "televisor_pequeño", "name": "Televisor Pequeño", "volumen_m3": 0.1, "apilable": true },
+                { "id": "televisor_grande", "name": "Televisor Grande", "volumen_m3": 0.3, "apilable": false },
+                { "id": "barra_de_sonido___home_cinema", "name": "Barra de Sonido / Home Cinema", "volumen_m3": 0.15, "apilable": true },
+                { "id": "piano_de_pared", "name": "Piano de Pared", "volumen_m3": 1.5, "apilable": false },
+                { "id": "piano_de_cola", "name": "Piano de Cola", "volumen_m3": 3.5, "apilable": false },
+                { "id": "reloj_de_pie", "name": "Reloj de Pie", "volumen_m3": 0.8, "apilable": false },
+                { "id": "estufa", "name": "Estufa", "volumen_m3": 0.4, "apilable": false },
+                { "id": "ventilador_de_techo_o_pie", "name": "Ventilador de Techo o Pie", "volumen_m3": 0.2, "apilable": false },
+                { "id": "lampara_de_pie", "name": "Lámpara de pie", "volumen_m3": 0.15, "apilable": false },
+                { "id": "alfombra", "name": "Alfombra", "volumen_m3": 0.15, "apilable": true },
+                { "id": "obra_de_arte___cuadro_grande", "name": "Obra de arte / Cuadro Grande", "volumen_m3": 0.1, "apilable": true }
             ]
         },
         {
-            id: 'recibidor',
-            name: 'Recibidor',
-            icon: 'lamp',
-            items: [
-                { id: 'espejo', name: 'Espejo', price: 12, has_dimensions: true },
-                { id: 'mueble_entrada', name: 'Mueble de entrada', price: 30, has_dimensions: true, isVoluminous: true }
+            "id": "bano",
+            "name": "Baño",
+            "icon": "bath",
+            "items": [
+                { "id": "mueble_de_baño", "name": "Mueble de baño", "volumen_m3": 0.4, "apilable": true },
+                { "id": "espejo_grande", "name": "Espejo Grande", "volumen_m3": 0.1, "apilable": false },
+                { "id": "espejo_pequeño", "name": "Espejo Pequeño", "volumen_m3": 0.05, "apilable": true },
+                { "id": "mampara_de_ducha", "name": "Mampara de Ducha", "volumen_m3": 0.3, "apilable": false },
+                { "id": "columna_de_hidromasaje", "name": "Columna de Hidromasaje", "volumen_m3": 0.2, "apilable": false },
+                { "id": "cesto_de_ropa_sucia", "name": "Cesto de Ropa Sucia", "volumen_m3": 0.15, "apilable": true },
+                { "id": "cubo_de_basura", "name": "Cubo de Basura", "volumen_m3": 0.1, "apilable": true },
+                { "id": "estanteria_auxiliar_pequeña", "name": "Estantería auxiliar pequeña", "volumen_m3": 0.2, "apilable": true }
             ]
         },
         {
-            id: 'electrodomesticos',
-            name: 'Cocina',
-            icon: 'fridge',
-            items: [
-                { id: 'frigorifico', name: 'Frigorífico', price: 40, has_dimensions: true, isVoluminous: true },
-                { id: 'lavado', name: 'Lavado', price: 35, has_dimensions: true, isVoluminous: true },
-                { id: 'otros_cocina', name: 'Otros', price: 10, has_dimensions: true }
+            "id": "electrodomesticos",
+            "name": "Cocina",
+            "icon": "fridge",
+            "items": [
+                { "id": "mesa_de_cocina", "name": "Mesa de Cocina", "volumen_m3": 0.6, "apilable": true },
+                { "id": "mesa_de_comedor_pequeña", "name": "Mesa de Comedor Pequeña", "volumen_m3": 1.0, "apilable": true },
+                { "id": "silla_de_cocina___comedor", "name": "Silla de Cocina / Comedor", "volumen_m3": 0.25, "apilable": true },
+                { "id": "carrito_verdulero___auxiliar", "name": "Carrito Verdulero / Auxiliar", "volumen_m3": 0.3, "apilable": false },
+                { "id": "frigorifico_combi", "name": "Frigorífico Combi", "volumen_m3": 1.0, "apilable": false },
+                { "id": "frigorifico_americano", "name": "Frigorífico Americano", "volumen_m3": 2.0, "apilable": false },
+                { "id": "congelador_tipo_arcon", "name": "Congelador tipo Arcón", "volumen_m3": 1.2, "apilable": false },
+                { "id": "lavadora", "name": "Lavadora", "volumen_m3": 0.4, "apilable": false },
+                { "id": "lavavajillas", "name": "Lavavajillas", "volumen_m3": 0.4, "apilable": false },
+                { "id": "secadora", "name": "Secadora", "volumen_m3": 0.4, "apilable": false },
+                { "id": "horno", "name": "Horno", "volumen_m3": 0.3, "apilable": false },
+                { "id": "microondas", "name": "Microondas", "volumen_m3": 0.1, "apilable": true },
+                { "id": "vinoteca", "name": "Vinoteca", "volumen_m3": 0.4, "apilable": false },
+                { "id": "cafetera_espresso", "name": "Cafetera Espresso", "volumen_m3": 0.1, "apilable": true },
+                { "id": "arrocera___pequeño_electrodomestico", "name": "Arrocera / Pequeño electrodoméstico", "volumen_m3": 0.05, "apilable": true },
+                { "id": "cubo_de_basura", "name": "Cubo de Basura", "volumen_m3": 0.1, "apilable": true },
+                { "id": "tabla_de_planchar", "name": "Tabla de Planchar", "volumen_m3": 0.1, "apilable": true }
             ]
         },
         {
-            id: 'despacho',
-            name: 'Despacho',
-            icon: 'briefcase',
-            items: [
-                { id: 'escritorio', name: 'Escritorio', price: 25, has_dimensions: true, isVoluminous: true },
-                { id: 'silla_oficina', name: 'Silla', price: 15, has_dimensions: true },
-                { id: 'television', name: 'Televisión', price: 18, has_dimensions: true }
+            "id": "despacho",
+            "name": "Despacho",
+            "icon": "briefcase",
+            "items": [
+                { "id": "escritorio_de_oficina___estudio", "name": "Escritorio de Oficina / Estudio", "volumen_m3": 0.7, "apilable": false },
+                { "id": "mesa_de_dibujo", "name": "Mesa de Dibujo", "volumen_m3": 0.8, "apilable": false },
+                { "id": "silla_de_oficina", "name": "Silla de Oficina", "volumen_m3": 0.3, "apilable": false },
+                { "id": "estanteria", "name": "Estantería", "volumen_m3": 0.8, "apilable": false },
+                { "id": "ordenador", "name": "Ordenador", "volumen_m3": 0.15, "apilable": true },
+                { "id": "monitor", "name": "Monitor", "volumen_m3": 0.05, "apilable": true },
+                { "id": "impresora_multifuncion", "name": "Impresora Multifunción", "volumen_m3": 0.2, "apilable": true },
+                { "id": "televisor_pequeño", "name": "Televisor Pequeño", "volumen_m3": 0.1, "apilable": true },
+                { "id": "archivador_metalico", "name": "Archivador Metálico", "volumen_m3": 0.6, "apilable": false },
+                { "id": "pizarra", "name": "Pizarra", "volumen_m3": 0.2, "apilable": true },
+                { "id": "lampara_de_pie", "name": "Lámpara de pie", "volumen_m3": 0.15, "apilable": false },
+                { "id": "cubo_de_basura___papelera", "name": "Cubo de Basura / Papelera", "volumen_m3": 0.1, "apilable": true }
             ]
         },
         {
-            id: 'terraza_jardin',
-            name: 'Terraza',
-            icon: 'sun',
-            items: [
-                { id: 'conjunto_jardin', name: 'Conjunto de jardín', price: 50, has_dimensions: true, isVoluminous: true },
-                { id: 'mesa_jardin', name: 'Mesa de jardín', price: 20, has_dimensions: true },
-                { id: 'sillas_exterior', name: 'Sillas de exterior', price: 8, has_dimensions: true },
-                { id: 'sombrilla', name: 'Sombrilla', price: 8 },
-                { id: 'maceta', name: 'Maceta / Jardinera', price: 10, has_dimensions: true }
+            "id": "terraza_jardin",
+            "name": "Terraza",
+            "icon": "sun",
+            "items": [
+                { "id": "mesa_de_jardin", "name": "Mesa de Jardín", "volumen_m3": 0.8, "apilable": true },
+                { "id": "silla_de_jardin", "name": "Silla de Jardín", "volumen_m3": 0.2, "apilable": true },
+                { "id": "conjunto_sofas_exterior", "name": "Conjunto Sofás Exterior", "volumen_m3": 3.0, "apilable": false },
+                { "id": "tumbona", "name": "Tumbona", "volumen_m3": 0.4, "apilable": true },
+                { "id": "sombrilla_con_base", "name": "Sombrilla con Base", "volumen_m3": 0.3, "apilable": false },
+                { "id": "barbacoa", "name": "Barbacoa", "volumen_m3": 0.6, "apilable": false },
+                { "id": "armario_de_exterior", "name": "Armario de Exterior", "volumen_m3": 1.0, "apilable": false },
+                { "id": "maceta_grande___jardinera", "name": "Maceta Grande / Jardinera", "volumen_m3": 0.3, "apilable": false },
+                { "id": "cortacesped", "name": "Cortacésped", "volumen_m3": 0.5, "apilable": false },
+                { "id": "bicicleta", "name": "Bicicleta", "volumen_m3": 0.4, "apilable": false }
             ]
         },
         {
-            id: 'cajas_bultos',
-            name: 'Cajas',
-            icon: 'boxes',
-            items: [
-                { id: 'bolsas', name: 'Bolsas', price: 3, has_dimensions: true },
-                { id: 'equipaje', name: 'Equipaje', price: 8, has_dimensions: true },
-                { id: 'cajas', name: 'Cajas', price: 5, has_dimensions: true }
-            ]
-        },
-        {
-            id: 'varios',
-            name: 'Varios',
-            icon: 'box',
-            items: [
-                { id: 'infantil', name: 'Infantil', price: 20, has_dimensions: true },
-                { id: 'deporte_vehiculos', name: 'Deporte / Vehículos', price: 20, has_dimensions: true, isVoluminous: true },
-                { id: 'iluminacion', name: 'Iluminación', price: 12, has_dimensions: true },
-                { id: 'especiales', name: 'Especiales / Pesados', price: 80, has_dimensions: true, isVoluminous: true }
+            "id": "varios",
+            "name": "Cajas y varios",
+            "icon": "box",
+            "items": [
+                { "id": "caja_grande", "name": "Caja Grande", "volumen_m3": 0.15, "apilable": true },
+                { "id": "caja_mediana", "name": "Caja Mediana", "volumen_m3": 0.1, "apilable": true },
+                { "id": "caja_pequeña", "name": "Caja Pequeña", "volumen_m3": 0.05, "apilable": true },
+                { "id": "maleta_grande", "name": "Maleta Grande", "volumen_m3": 0.1, "apilable": true },
+                { "id": "maleta_mediana", "name": "Maleta Mediana", "volumen_m3": 0.06, "apilable": true },
+                { "id": "maleta_pequena", "name": "Maleta Pequeña / Cabina", "volumen_m3": 0.04, "apilable": true },
+                { "id": "bolsa_de_viaje___deporte", "name": "Bolsa de Viaje / Deporte", "volumen_m3": 0.05, "apilable": true },
+                { "id": "trona_de_bebe", "name": "Trona de Bebé", "volumen_m3": 0.3, "apilable": false },
+                { "id": "cambiador", "name": "Cambiador", "volumen_m3": 0.5, "apilable": false },
+                { "id": "cochecito___carrito_de_bebe", "name": "Cochecito / Carrito de Bebé", "volumen_m3": 0.3, "apilable": true },
+                { "id": "parque_infantil___cuna_parque", "name": "Parque Infantil / Cuna parque", "volumen_m3": 0.2, "apilable": true },
+                { "id": "caja_de_juguetes_grande", "name": "Caja de Juguetes Grande", "volumen_m3": 0.25, "apilable": true },
+                { "id": "cinta_de_correr", "name": "Cinta de Correr", "volumen_m3": 1.5, "apilable": false },
+                { "id": "bicicleta_estatica___eliptica", "name": "Bicicleta Estática / Elíptica", "volumen_m3": 1.0, "apilable": false },
+                { "id": "banco_de_pesas", "name": "Banco de Pesas", "volumen_m3": 0.5, "apilable": true },
+                { "id": "saco_de_boxeo", "name": "Saco de Boxeo", "volumen_m3": 0.3, "apilable": false },
+                { "id": "mesa_de_ping_pong", "name": "Mesa de Ping-Pong", "volumen_m3": 1.2, "apilable": true },
+                { "id": "futbolin", "name": "Futbolín", "volumen_m3": 1.5, "apilable": false },
+                { "id": "guitarra", "name": "Guitarra", "volumen_m3": 0.1, "apilable": true },
+                { "id": "escalera_de_mano", "name": "Escalera de Mano", "volumen_m3": 0.3, "apilable": true },
+                { "id": "caseta_de_perro", "name": "Caseta de Perro", "volumen_m3": 0.8, "apilable": false },
+                { "id": "tabla_de_surf___paddle_surf", "name": "Tabla de Surf / Paddle Surf", "volumen_m3": 0.3, "apilable": true },
+                { "id": "esquis___snowboard", "name": "Esquís / Snowboard", "volumen_m3": 0.1, "apilable": true },
+                { "id": "juego_de_4_neumaticos", "name": "Juego de 4 Neumáticos", "volumen_m3": 0.8, "apilable": true },
+                { "id": "caja_de_herramientas_grande", "name": "Caja de Herramientas Grande", "volumen_m3": 0.15, "apilable": false },
+                { "id": "carretilla", "name": "Carretilla", "volumen_m3": 0.4, "apilable": false }
             ]
         }
     ]
@@ -112,7 +196,7 @@ const DIMENSION_OPTIONS = {
     'cama': [
         { label: '90 cm', multiplier: 0.8 },
         { label: 'Cama Nido', multiplier: 0.9 },
-        { label: 'Litera (requiere montaje)', multiplier: 1.3 },
+        { label: 'Litera', multiplier: 1.3 },
         { label: '135 cm', multiplier: 1.0 },
         { label: '150 cm', multiplier: 1.1 },
         { label: '180 cm', multiplier: 1.3 }
@@ -121,15 +205,15 @@ const DIMENSION_OPTIONS = {
         { label: 'Individual (hasta 1m)', multiplier: 0.8 },
         { label: 'Doble (más de 1m)', multiplier: 1.0 },
         { label: 'Triple', multiplier: 1.4 },
-        { label: 'Esquinero (requiere montaje)', multiplier: 1.6 },
-        { label: 'Hecho a medida / L gigante (requiere montaje)', multiplier: 2.0 }
+        { label: 'Esquinero', multiplier: 1.6 },
+        { label: 'Hecho a medida / L gigante', multiplier: 2.0 }
     ],
     // ── Salón y Comedor ──
     'sofa': [
         { label: 'Sillón (1 plaza)', multiplier: 0.6 },
         { label: '2 plazas estándar', multiplier: 1.0 },
         { label: '3 plazas', multiplier: 1.3 },
-        { label: 'Chaise Longue (requiere montaje)', multiplier: 1.5 },
+        { label: 'Chaise Longue', multiplier: 1.5 },
         { label: '4 plazas', multiplier: 1.6 }
     ],
     'mesa_comedor': [
@@ -139,12 +223,12 @@ const DIMENSION_OPTIONS = {
     ],
     'mueble_comedor': [
         { label: 'Estándar', multiplier: 1.0 },
-        { label: 'Gigante (más de 3 metros, requiere montaje)', multiplier: 1.8 }
+        { label: 'Gigante (más de 3 metros)', multiplier: 1.8 }
     ],
     'estanteria': [
         { label: 'Fina o pequeña', multiplier: 0.7 },
         { label: 'Grande (tipo Kallax 2×1.50m)', multiplier: 1.0 },
-        { label: 'Atornillada a la pared (requiere desmontaje)', multiplier: 1.3 }
+        { label: 'Atornillada a la pared', multiplier: 1.3 }
     ],
     'complementos_salon': [
         { label: 'Mesa de centro', multiplier: 1.0 },
@@ -189,7 +273,7 @@ const DIMENSION_OPTIONS = {
     ],
     // ── Terraza y Jardín ──
     'conjunto_jardin': [
-        { label: 'Completo (Mesa + Sillones + Sillas)', multiplier: 1.0 }
+        { label: 'Completo', multiplier: 1.0 }
     ],
     'mesa_jardin': [
         { label: 'Suelta', multiplier: 1.0 }
@@ -202,13 +286,13 @@ const DIMENSION_OPTIONS = {
     'maceta': [
         { label: 'Pequeña', multiplier: 0.5 },
         { label: 'Mediana', multiplier: 1.0 },
-        { label: 'Gigante (⚠ Presupuesto especial)', multiplier: 3.0 }
+        { label: 'Gigante', multiplier: 3.0 }
     ],
-    // ── Cajas y Bultos ──
+    // ── Varios, Cajas, Deporte e Infantil ──
     'bolsas': [
-        { label: 'De vacío (para ropa)', multiplier: 0.8 },
-        { label: 'De plástico (supermercado)', multiplier: 1.0 },
-        { label: 'De rafia (grandes de cuadritos)', multiplier: 1.2 }
+        { label: 'De vacío', multiplier: 0.8 },
+        { label: 'De plástico', multiplier: 1.0 },
+        { label: 'De rafia', multiplier: 1.2 }
     ],
     'equipaje': [
         { label: 'Maletas', multiplier: 1.0 },
@@ -216,9 +300,8 @@ const DIMENSION_OPTIONS = {
     ],
     'cajas': [
         { label: 'De plástico', multiplier: 1.0 },
-        { label: 'Caja de cartón premium mudanza (+4€ embalaje)', multiplier: 1.8 }
+        { label: 'Caja de cartón premium mudanza', multiplier: 1.8 }
     ],
-    // ── Varios, Deporte e Infantil ──
     'infantil': [
         { label: 'Cuna', multiplier: 1.0 },
         { label: 'Cambiador', multiplier: 0.8 }
@@ -226,13 +309,13 @@ const DIMENSION_OPTIONS = {
     'deporte_vehiculos': [
         { label: 'Bicicleta', multiplier: 1.0 },
         { label: 'Patinete eléctrico', multiplier: 0.7 },
-        { label: 'Máquina de gimnasio (Cinta/Elíptica)', multiplier: 2.5 }
+        { label: 'Máquina de gimnasio', multiplier: 2.5 }
     ],
     'iluminacion': [
         { label: 'Lámpara de pie', multiplier: 1.0 }
     ],
     'especiales': [
-        { label: 'Piano (⚠ Presupuesto especial)', multiplier: 3.0 },
+        { label: 'Piano', multiplier: 3.0 },
         { label: 'Caja fuerte', multiplier: 2.0 }
     ]
 };
@@ -242,7 +325,7 @@ function hasDimensions(itemId) {
 }
 
 // Versión del catálogo → al cambiarla, se fuerza la recarga de los datos por defecto
-const CATALOG_VERSION = '2.2.0';
+const CATALOG_VERSION = '2.3.0';
 
 let furnitureConfig = JSON.parse(JSON.stringify(DEFAULT_FURNITURE_CONFIG));
 let ITEM_RATES = {};
@@ -335,10 +418,18 @@ function formatRouteAddress(address, fallback = 'Pendiente', maxLength = 24) {
 function getPropertyTypeLabel(type) {
     if (!type) return 'Pendiente';
     const normalized = String(type).toLowerCase();
+    
+    // Si contiene habitación, devolver tal cual pero más legible
+    if (normalized.includes('hab')) return type;
+    
+    // Casos especiales
+    if (normalized.includes('compartido')) return 'Piso Comp.';
+    if (normalized.includes('guardamuebles')) return 'Guardamuebles';
+    if (normalized.includes('estudio')) return 'Estudio';
     if (normalized.includes('piso') || normalized.includes('apartamento')) return 'Piso';
     if (normalized.includes('casa') || normalized.includes('chalet')) return 'Casa';
     if (normalized.includes('oficina') || normalized.includes('local')) return 'Oficina';
-    if (normalized.includes('trastero') || normalized.includes('guardamuebles')) return 'Trastero';
+    
     return type;
 }
 
@@ -347,7 +438,15 @@ function getFloorLabel(floorVal) {
 }
 
 function getAccessSummaryText(type, floorVal, hasElevator) {
-    const parts = [getPropertyTypeLabel(type), getFloorLabel(floorVal)];
+    const typeLabel = getPropertyTypeLabel(type);
+    const floorLabel = getFloorLabel(floorVal);
+    
+    // Si es una casa, no solemos mostrar planta calle/ascensor si es redundante
+    if (type.toLowerCase().includes('casa')) {
+        return `${typeLabel} · Planta calle`;
+    }
+    
+    const parts = [typeLabel, floorLabel];
     parts.push(Number(floorVal) === 0 ? 'Acceso directo' : (hasElevator ? 'Con ascensor' : 'Sin ascensor'));
     return parts.join(' · ');
 }
@@ -679,30 +778,39 @@ function getInventorySectionMarkup() {
                 }
             }
             
+            const cleanItemName = getCleanItemName(item.name);
             // Create unique identifier for deletion
             const deleteId = item.dimIdx !== null ? `${item.id}_${item.dimIdx}` : item.id;
             const deleteLabel = item.dimIdx !== null ? 
-                `Eliminar ${item.name} (${item.dimLabel})` : 
-                `Eliminar ${item.name}`;
+                `Eliminar ${cleanItemName} (${item.dimLabel})` : 
+                `Eliminar ${cleanItemName}`;
             
             html += `
                 <div class="mobile-inventory-item">
                     <div class="mobile-inventory-item-icon">${icon}</div>
                     <div class="mobile-inventory-item-info">
-                        <div class="mobile-inventory-item-name">${item.name}</div>
+                        <div class="mobile-inventory-item-name">${cleanItemName}</div>
                         <div class="mobile-inventory-item-details">
                             <span class="mobile-inventory-item-qty">×${item.qty}</span>
                             ${sizeInfo ? `<span class="mobile-inventory-item-size">${sizeInfo}</span>` : ''}
                         </div>
                     </div>
-                    <button class="mobile-inventory-delete" data-id="${deleteId}" data-item-id="${item.id}" data-dim-idx="${item.dimIdx || ''}" aria-label="${deleteLabel}">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            <line x1="10" y1="11" x2="10" y2="17"></line>
-                            <line x1="14" y1="11" x2="14" y2="17"></line>
-                        </svg>
-                    </button>
+                    <div class="mobile-inventory-actions">
+                        <button class="mobile-inventory-edit" data-item-id="${item.id}" data-item-name="${item.name.replace(/'/g, "\\'")}" data-dim-idx="${item.dimIdx || '0'}" aria-label="Editar ${cleanItemName}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                        </button>
+                        <button class="mobile-inventory-delete" data-id="${deleteId}" data-item-id="${item.id}" data-dim-idx="${item.dimIdx || ''}" aria-label="${deleteLabel}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             `;
         });
@@ -730,6 +838,18 @@ function renderMobileRouteSheet() {
         title: 'Resumen del trayecto',
         description: ''
     }) + getInventorySectionMarkup();
+
+    // Add event listeners for edit buttons
+    body.querySelectorAll('.mobile-inventory-edit').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const itemId = btn.dataset.itemId;
+            const itemName = btn.dataset.itemName;
+            const dimIdx = parseInt(btn.dataset.dimIdx);
+            openAddDimModal(itemId, itemName, dimIdx);
+        });
+    });
 
     // Add event listeners for delete buttons
     body.querySelectorAll('.mobile-inventory-delete').forEach(btn => {
@@ -1310,10 +1430,10 @@ const state = {
     inventory: {},
     itemDimensions: {}, // { itemId: [{label, multiplier}] }
     accesses: {
-        originPropType: 'Piso/Apartamento',
+        originPropType: '',
         originFloor: 0,
         originElevator: true,
-        destPropType: 'Piso/Apartamento',
+        destPropType: '',
         destFloor: 0,
         destElevator: true,
         stairItems: {} // itemId_dimIdx -> count
@@ -1380,7 +1500,7 @@ function closeDimModal() {
     if (modal) modal.classList.remove('active');
 }
 
-function openAddDimModal(itemId, itemName) {
+function openAddDimModal(itemId, itemName, indexToUpdate = null) {
     const modal = createDimModal();
     let options = DIMENSION_OPTIONS[itemId] || [];
 
@@ -1393,7 +1513,7 @@ function openAddDimModal(itemId, itemName) {
     const titleEl = modal.querySelector('#dim-modal-title');
     const bodyEl = modal.querySelector('#dim-modal-body');
 
-    if (titleEl) titleEl.textContent = `¿De qué tamaño es tu ${itemName}?`;
+    if (titleEl) titleEl.textContent = indexToUpdate !== null ? `Ajustar detalles de ${itemName}` : `¿De qué tamaño es tu ${itemName}?`;
     if (bodyEl) {
         // if there are a lot of predefined options, let the list become horizontally scrollable
         const listClass = 'dim-options-list';
@@ -1402,7 +1522,7 @@ function openAddDimModal(itemId, itemName) {
                 <span class="dim-label">Opciones frecuentes:</span>
                 <div class="${listClass}">
                     ${options.map(opt =>
-            `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}); closeDimModal();">
+            `<button class="dim-option-btn-v2" onclick="addItemWithDim('${itemId}', '${opt.label.replace(/'/g, "\\'")}', ${opt.multiplier}, ${indexToUpdate}); closeDimModal();">
                             <div class="dim-option-content">
                                 <span class="dim-option-title">${opt.label}</span>
                             </div>
@@ -1415,11 +1535,11 @@ function openAddDimModal(itemId, itemName) {
             <div class="dim-modal-section">
                 <span class="dim-label">Medidas personalizadas (cm):</span>
                 <div class="dim-custom-grid">
-                    <input type="number" id="dim-w" class="dim-measure-input" placeholder="Ancho" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
-                    <input type="number" id="dim-h" class="dim-measure-input" placeholder="Alto" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
-                    <input type="number" id="dim-d" class="dim-measure-input" placeholder="Fondo" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}')" />
+                    <input type="number" id="dim-w" class="dim-measure-input" placeholder="Ancho" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}', ${indexToUpdate})" />
+                    <input type="number" id="dim-h" class="dim-measure-input" placeholder="Alto" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}', ${indexToUpdate})" />
+                    <input type="number" id="dim-d" class="dim-measure-input" placeholder="Fondo" onkeydown="if(event.key==='Enter') addCustomDim('${itemId}', ${indexToUpdate})" />
                 </div>
-                <button class="dim-custom-add-btn-v3" onclick="addCustomDim('${itemId}')">Añadir medidas</button>
+                <button class="dim-custom-add-btn-v3" onclick="addCustomDim('${itemId}', ${indexToUpdate})">Ajustar medidas</button>
             </div>
         `;
     }
@@ -1428,7 +1548,7 @@ function openAddDimModal(itemId, itemName) {
     /* No automatic focus to prevent "pre-selected" feel */
 }
 
-function addCustomDim(itemId) {
+function addCustomDim(itemId, indexToUpdate = null) {
     const modal = document.getElementById('dim-modal');
     const w = modal?.querySelector('#dim-w')?.value;
     const h = modal?.querySelector('#dim-h')?.value;
@@ -1440,7 +1560,7 @@ function addCustomDim(itemId) {
     }
 
     const label = `${w}x${h}x${d} cm`;
-    addItemWithDim(itemId, label, 1);
+    addItemWithDim(itemId, label, 1, indexToUpdate);
     closeDimModal();
 }
 
@@ -1470,9 +1590,15 @@ function openRemoveDimModal(itemId, itemName) {
     modal.classList.add('active');
 }
 
-function addItemWithDim(itemId, dimLabel, dimMultiplier) {
+function addItemWithDim(itemId, dimLabel, dimMultiplier, indexToUpdate = null) {
     if (!state.itemDimensions[itemId]) state.itemDimensions[itemId] = [];
-    state.itemDimensions[itemId].push({ label: dimLabel, multiplier: dimMultiplier });
+    
+    if (indexToUpdate !== null && indexToUpdate >= 0 && indexToUpdate < state.itemDimensions[itemId].length) {
+        state.itemDimensions[itemId][indexToUpdate] = { label: dimLabel, multiplier: dimMultiplier };
+    } else {
+        state.itemDimensions[itemId].push({ label: dimLabel, multiplier: dimMultiplier });
+    }
+    
     state.inventory[itemId] = state.itemDimensions[itemId].length;
 
     const qtyEl = document.getElementById(`qty-${itemId}`);
@@ -1521,16 +1647,13 @@ function updateDimDisplay(itemId) {
 
     const dims = state.itemDimensions[itemId] || [];
     const itemCard = document.getElementById(`item-${itemId}`);
-    const helperEl = itemCard ? itemCard.querySelector('.inv-helper') : null;
     if (dims.length === 0) {
         displayEl.innerHTML = '';
         if (itemCard) itemCard.classList.remove('has-items');
-        if (helperEl) helperEl.innerText = '';
         return;
     }
 
     if (itemCard) itemCard.classList.add('has-items');
-    if (helperEl) helperEl.innerText = `${dims.length} ${dims.length === 1 ? 'seleccionado' : 'seleccionados'}`;
 
     const grouped = {};
     dims.forEach(d => {
@@ -1544,7 +1667,8 @@ function updateDimDisplay(itemId) {
     const hiddenTotal = entries.slice(maxVisible).reduce((sum, [, c]) => sum + c, 0);
 
     let html = visible
-        .map(([label, count]) => `<span class="inv-dim-tag">${count > 1 ? count + '× ' : ''}${label}</span>`)
+        .filter(([label]) => label.trim() !== '')
+        .map(([label]) => `<span class="inv-dim-tag">${label}</span>`)
         .join('');
 
     if (hiddenCount > 0) {
@@ -2023,10 +2147,10 @@ function resetWizardFormData() {
     state.inventory = {};
     state.itemDimensions = {};
     state.accesses = {
-        originPropType: 'Piso/Apartamento',
+        originPropType: '',
         originFloor: 0,
         originElevator: true,
-        destPropType: 'Piso/Apartamento',
+        destPropType: '',
         destFloor: 0,
         destElevator: true,
         stairItems: {}
@@ -2390,58 +2514,95 @@ function renderAccesosStep() {
     const container = document.getElementById('access-container');
     if (!container) return;
 
-    const stage = getRouteStageConfig();
-    const currentSummary = getAccessSummaryText(stage.propType, stage.floor, stage.elevator);
+    const layer = getRouteStageConfig();
+    const propType = layer.propType || '';
+    
+    // Detailed list of 15 property types
+    const propertyOptions = [
+        { value: 'Casa 1 hab', label: 'Casa 1 hab' },
+        { value: 'Casa 2 hab', label: 'Casa 2 hab' },
+        { value: 'Casa 3 hab', label: 'Casa 3 hab' },
+        { value: 'Casa 4 hab', label: 'Casa 4 hab' },
+        { value: 'Casa 5+ hab', label: 'Casa 5+ hab' },
+        { value: 'Piso 1 hab', label: 'Piso 1 hab' },
+        { value: 'Piso 2 hab', label: 'Piso 2 hab' },
+        { value: 'Piso 3 hab', label: 'Piso 3 hab' },
+        { value: 'Piso 4+ hab', label: 'Piso 4+ hab' },
+        { value: 'Estudio', label: 'Estudio' },
+        { value: 'Piso compartido', label: 'Piso compartido' },
+        { value: 'Guardamuebles', label: 'Trastero / Guardamuebles' },
+        { value: 'Otro', label: 'Otro / Local' }
+    ];
 
     container.innerHTML = `
         <div class="route-step-shell">
             <aside class="route-step-summary">
                 ${getRouteSummaryMarkup('route-step', {
-        className: 'route-summary-card--desktop',
-        eyebrow: 'Tu ruta',
-        title: 'Resumen del trayecto',
-        description: 'Mientras completas el acceso, aqui ves el estado real de la recogida y la entrega.'
-    })}
+                    className: 'route-summary-card--desktop',
+                    eyebrow: 'Tu ruta',
+                    title: 'Accesos',
+                    description: 'Configura el tipo de inmueble y la planta para un presupuesto exacto.'
+                })}
             </aside>
 
             <div class="access-card route-stage-card">
                 <div class="route-stage-card-head">
                     <div class="route-stage-card-copy">
-                        <h4>${stage.title}</h4>
-                        <strong class="route-stage-address">${formatRouteAddress(stage.address, 'Pendiente', 68)}</strong>
-                        <span class="route-stage-current-meta">${currentSummary}</span>
-                        <p>${stage.intro}</p>
+                        <h4>${layer.title}</h4>
+                        <strong class="route-stage-address">${formatRouteAddress(layer.address, 'Pendiente', 68)}</strong>
                     </div>
                 </div>
 
-                <div class="route-stage-form-grid">
-                    <div class="input-group mt-2 mb-3">
+                <div class="access-form-grid">
+                    <!-- Property Type (Full width) -->
+                    <div class="input-group" style="grid-column: span 2;">
                         <label>Tipo de inmueble</label>
-                        <select onchange="state.accesses.${stage.propertySetter} = this.value; renderAccesosStep(); renderRouteSummary(); recalculate();">
-                            <option value="Piso/Apartamento" ${stage.propType === 'Piso/Apartamento' ? 'selected' : ''}>Piso / Apartamento</option>
-                            <option value="Casa/Chalet" ${stage.propType === 'Casa/Chalet' ? 'selected' : ''}>Casa / Chalet / Adosado</option>
-                            <option value="Oficina/Local" ${stage.propType === 'Oficina/Local' ? 'selected' : ''}>Oficina / Local Comercial</option>
-                            <option value="Trastero/Guardamuebles" ${stage.propType === 'Trastero/Guardamuebles' ? 'selected' : ''}>Trastero / Guardamuebles</option>
+                        <select onchange="updatePropertyState('${layer.propertySetter}', this.value)">
+                            <option value="" disabled ${!propType ? 'selected' : ''}>Selecciona tipo...</option>
+                            
+                            <optgroup label="Casas">
+                                <option value="Casa 1 hab" ${propType === 'Casa 1 hab' ? 'selected' : ''}>Casa 1 hab</option>
+                                <option value="Casa 2 hab" ${propType === 'Casa 2 hab' ? 'selected' : ''}>Casa 2 hab</option>
+                                <option value="Casa 3 hab" ${propType === 'Casa 3 hab' ? 'selected' : ''}>Casa 3 hab</option>
+                                <option value="Casa 4 hab" ${propType === 'Casa 4 hab' ? 'selected' : ''}>Casa 4 hab</option>
+                                <option value="Casa 5+ hab" ${propType === 'Casa 5+ hab' ? 'selected' : ''}>Casa 5+ hab</option>
+                            </optgroup>
+
+                            <optgroup label="Pisos">
+                                <option value="Piso 1 hab" ${propType === 'Piso 1 hab' ? 'selected' : ''}>Piso 1 hab</option>
+                                <option value="Piso 2 hab" ${propType === 'Piso 2 hab' ? 'selected' : ''}>Piso 2 hab</option>
+                                <option value="Piso 3 hab" ${propType === 'Piso 3 hab' ? 'selected' : ''}>Piso 3 hab</option>
+                                <option value="Piso 4+ hab" ${propType === 'Piso 4+ hab' ? 'selected' : ''}>Piso 4+ hab</option>
+                                <option value="Estudio" ${propType === 'Estudio' ? 'selected' : ''}>Estudio</option>
+                                <option value="Piso compartido" ${propType === 'Piso compartido' ? 'selected' : ''}>Piso compartido</option>
+                            </optgroup>
+
+                            <optgroup label="Otros">
+                                <option value="Guardamuebles" ${propType === 'Guardamuebles' ? 'selected' : ''}>Trastero / Guardamuebles</option>
+                                <option value="Otro" ${propType === 'Otro' ? 'selected' : ''}>Otro / Local</option>
+                            </optgroup>
                         </select>
                     </div>
 
-                    <div class="input-group mt-2">
-                        <label>${stage.floorQuestion}</label>
-                        <select onchange="state.accesses.${stage.floorSetter} = parseInt(this.value, 10); renderAccesosStep(); renderRouteSummary(); recalculate();">
-                            <option value="0" ${stage.floor === 0 ? 'selected' : ''}>Bajo / Planta calle</option>
-                            <option value="1" ${stage.floor === 1 ? 'selected' : ''}>1a planta</option>
-                            <option value="2" ${stage.floor === 2 ? 'selected' : ''}>2a planta</option>
-                            <option value="3" ${stage.floor === 3 ? 'selected' : ''}>3a planta</option>
-                            <option value="4" ${stage.floor === 4 ? 'selected' : ''}>4a planta</option>
-                            <option value="5" ${stage.floor === 5 ? 'selected' : ''}>5a planta o mas</option>
+                    <!-- Floor Selection (Always visible) -->
+                    <div class="input-group">
+                        <label>${layer.floorQuestion}</label>
+                        <select onchange="state.accesses.${layer.floorSetter} = parseInt(this.value, 10); renderAccesosStep(); renderRouteSummary(); recalculate();">
+                            <option value="0" ${layer.floor === 0 ? 'selected' : ''}>Bajo / Planta calle</option>
+                            <option value="1" ${layer.floor === 1 ? 'selected' : ''}>1ª planta</option>
+                            <option value="2" ${layer.floor === 2 ? 'selected' : ''}>2ª planta</option>
+                            <option value="3" ${layer.floor === 3 ? 'selected' : ''}>3ª planta</option>
+                            <option value="4" ${layer.floor === 4 ? 'selected' : ''}>4ª planta</option>
+                            <option value="5" ${layer.floor === 5 ? 'selected' : ''}>5ª planta o más</option>
                         </select>
                     </div>
 
-                    <div class="input-group mt-2 route-stage-elevator">
-                        <label>Hay ascensor</label>
-                        <div class="toggle-group">
-                            <button class="toggle-btn ${stage.elevator ? 'active' : ''}" onclick="setElevator('${stage.elevatorSetter}', true)">Si</button>
-                            <button class="toggle-btn ${!stage.elevator ? 'active' : ''}" onclick="setElevator('${stage.elevatorSetter}', false)">No</button>
+                    <!-- Elevator Toggle (Always visible) -->
+                    <div class="input-group">
+                        <label>¿Tiene ascensor?</label>
+                        <div class="toggle-group" style="min-height: 52px;">
+                            <button class="toggle-btn ${layer.elevator ? 'active' : ''}" onclick="setElevator('${layer.elevatorSetter}', true)">Si</button>
+                            <button class="toggle-btn ${!layer.elevator ? 'active' : ''}" onclick="setElevator('${layer.elevatorSetter}', false)">No</button>
                         </div>
                     </div>
                 </div>
@@ -2452,20 +2613,56 @@ function renderAccesosStep() {
     renderMobileRouteSheet();
 }
 
+function updatePropertyState(setter, value) {
+    state.accesses[setter] = value;
+    
+    // Intelligent defaults for different property types
+    const lowerVal = value.toLowerCase();
+    const floorSetter = setter.replace('PropType', 'Floor');
+    const elevSetter = setter.replace('PropType', '') + 'Elevator'; // originElevator or destElevator
+    
+    if (lowerVal.includes('casa')) {
+        // Houses are usually ground floor & no elevator
+        state.accesses[floorSetter] = 0;
+        state.accesses[elevSetter] = false;
+    } else if (lowerVal.includes('piso') || lowerVal.includes('estudio')) {
+        // Apartments & Studios usually have an elevator
+        state.accesses[elevSetter] = true;
+        
+        // If it was 0 (Bajo), set to 1 for pisos by default as a helper
+        if (state.accesses[floorSetter] === 0) {
+            state.accesses[floorSetter] = 1;
+        }
+    }
+    
+    renderAccesosStep();
+    renderRouteSummary();
+    recalculate();
+}
+
 // ===========================
 // STAIRS / VOLUMINOUS LOGIC
 // ===========================
 
 function showInventoryStairsView() {
     let hasAnyItems = false;
-
     furnitureConfig.sections.forEach(s => {
         s.items.forEach(i => {
             if ((state.inventory[i.id] || 0) > 0) hasAnyItems = true;
         });
     });
 
-    if (!hasAnyItems) return;
+    if (!hasAnyItems) {
+        goToWizardStep(4);
+        return;
+    }
+
+    // Skip popup if no elevator is selected on either side
+    const hasElevator = state.accesses.originElevator || state.accesses.destElevator;
+    if (!hasElevator) {
+        goToWizardStep(4);
+        return;
+    }
 
     document.getElementById('btn-to-step4').disabled = false;
 
@@ -2504,7 +2701,6 @@ function renderInventoryStairs() {
     if (!container) return;
 
     let itemsForStairsHtml = '';
-    const showAll = state.accessShowAllItems;
     const selectedItems = [];
 
     furnitureConfig.sections.forEach(section => {
@@ -2538,89 +2734,42 @@ function renderInventoryStairs() {
         });
     });
 
-    const hasAnyItems = selectedItems.length > 0;
-    const voluminousItems = selectedItems.filter(i => i.isVoluminous);
-    const hasVoluminous = voluminousItems.length > 0;
-
-    if (hasAnyItems) {
+    if (selectedItems.length > 0) {
         const descEl = document.getElementById('stairs-popup-desc');
-        if (!showAll) {
-            // Initial View: Show only Voluminous (flat list) or a message if none
-            if (hasVoluminous) {
-                if (descEl) descEl.textContent = 'Marca los que creas que no cabrán en el ascensor:';
-                itemsForStairsHtml += `<div class="stair-items-grid">`;
-                voluminousItems.forEach(item => {
-                    const key = `${item.id}_${item.dimIdx}`;
-                    const isSelected = state.accesses.stairItems[key] ? 'selected' : '';
-                    itemsForStairsHtml += `
-                        <button class="stair-item-check ${isSelected}" onclick="toggleStairItem('${key}', this)">
-                            <div class="stair-item-content">
-                                <span class="stair-item-name">${item.name}</span>
-                                <span class="stair-item-dim">${item.label}</span>
-                            </div>
-                            <span class="stair-item-arrow">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </span>
-                        </button>
-                    `;
-                });
-                itemsForStairsHtml += `</div>`;
-            } else {
-                if (descEl) descEl.textContent = 'No hemos detectado objetos voluminosos. Sin embargo, si algún artículo no te cabe en el ascensor, puedes indicarlo aquí.';
-            }
+        if (descEl) descEl.textContent = 'Marca los artículos que NO cabrán en el ascensor (tendrán que bajar o subir por las escaleras):';
 
-            // Link to show all
-            if (selectedItems.length > voluminousItems.length) {
+        // Group by room
+        const groupedBySection = {};
+        selectedItems.forEach(item => {
+            if (!groupedBySection[item.section]) groupedBySection[item.section] = [];
+            groupedBySection[item.section].push(item);
+        });
+
+        for (const [sectionName, items] of Object.entries(groupedBySection)) {
+            itemsForStairsHtml += `<div class="stair-section-block">`;
+            itemsForStairsHtml += `<h5 class="stair-section-title">${sectionName}</h5>`;
+            itemsForStairsHtml += `<div class="stair-items-grid">`;
+            items.forEach(item => {
+                const key = `${item.id}_${item.dimIdx}`;
+                const isSelected = state.accesses.stairItems[key] ? 'selected' : '';
+                const cleanName = getCleanItemName(item.name);
+                
                 itemsForStairsHtml += `
-                    <div class="stair-missing-item mt-4">
-                        <button class="stair-show-all-btn" onclick="showAllAccessItems()">Ver todo el inventario →</button>
-                    </div>
+                    <button class="stair-item-check ${isSelected}" onclick="toggleStairItem('${key}', this)">
+                        <div class="stair-item-content">
+                            <span class="stair-item-name">${cleanName}</span>
+                            <span class="stair-item-dim">${item.label} ${item.isVoluminous ? '<span class="vol-badge">Voluminoso</span>' : ''}</span>
+                        </div>
+                        <span class="stair-item-arrow">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </span>
+                    </button>
                 `;
-            }
-
-        } else {
-            // Show All View: Grouped by room
-            if (descEl) descEl.textContent = 'Marca los artículos que no cabrán en el ascensor:';
-
-            // Group the selected items by their section name
-            const groupedBySection = {};
-            selectedItems.forEach(item => {
-                if (!groupedBySection[item.section]) groupedBySection[item.section] = [];
-                groupedBySection[item.section].push(item);
             });
-
-            for (const [sectionName, items] of Object.entries(groupedBySection)) {
-                itemsForStairsHtml += `<div class="stair-section-block">`;
-                itemsForStairsHtml += `<h5 class="stair-section-title">${sectionName}</h5>`;
-                itemsForStairsHtml += `<div class="stair-items-grid mb-4">`;
-                items.forEach(item => {
-                    const key = `${item.id}_${item.dimIdx}`;
-                    const isSelected = state.accesses.stairItems[key] ? 'selected' : '';
-                    itemsForStairsHtml += `
-                        <button class="stair-item-check ${isSelected}" onclick="toggleStairItem('${key}', this)">
-                            <div class="stair-item-content">
-                                <span class="stair-item-name">${item.name}</span>
-                                <span class="stair-item-dim">${item.label}</span>
-                            </div>
-                            <span class="stair-item-arrow">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </span>
-                        </button>
-                    `;
-                });
-                itemsForStairsHtml += `</div>`;
-                itemsForStairsHtml += `</div>`;
-            }
-
-            itemsForStairsHtml += `
-                <div class="text-center mt-4">
-                    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.8rem;" onclick="hideAllAccessItems()">Ocultar lista completa</button>
-                </div>
-            `;
+            itemsForStairsHtml += `</div>`;
+            itemsForStairsHtml += `</div>`;
         }
     } else {
         itemsForStairsHtml += `<p class="stair-info-msg" style="color:var(--text-secondary)">No tienes muebles en tu inventario. Puedes continuar.</p>`;
@@ -3533,18 +3682,17 @@ function ensureInventoryLayout() {
 
     const tabsHeader = step3Main.querySelector('.tabs-header');
     if (tabsHeader) {
-        tabsHeader.insertAdjacentElement('afterend', controlsHost);
-    } else if (!controlsHost.parentElement) {
+        if (tabsHeader.nextElementSibling !== controlsHost) {
+            tabsHeader.insertAdjacentElement('afterend', controlsHost);
+        }
+    } else if (step3Main.firstElementChild !== controlsHost) {
         step3Main.prepend(controlsHost);
     }
 
-    if (!listShell.parentElement || listShell.parentElement !== step3Main) {
+    if (listShell.parentElement !== step3Main) {
         step3Main.appendChild(listShell);
     }
 
-    if (controlsHost.parentElement !== step3Main) {
-        step3Main.prepend(controlsHost);
-    }
 
     return { step3Main, controlsHost, listShell, listViewport };
 }
@@ -3628,8 +3776,17 @@ function renderInventoryControls() {
         const toggleBtn = document.getElementById('search-toggle-btn');
 
         if (controlsRow) controlsRow.classList.toggle('search-active', state.isSearchActive);
-        if (roomGrid) roomGrid.classList.toggle('hidden', !showRooms);
-        if (searchInner) searchInner.classList.toggle('active', showSearchInline);
+        
+        // On mobile we still toggle visibility strictly for layout
+        if (isMobileInventory) {
+            if (roomGrid) roomGrid.classList.toggle('hidden', !showRooms);
+            if (searchInner) searchInner.classList.toggle('active', showSearchInline);
+        } else {
+            // On desktop we keep both but let CSS handle transitions (width/opacity)
+            if (roomGrid) roomGrid.classList.remove('hidden');
+            if (searchInner) searchInner.classList.add('active'); // Always present, but CSS will hide via width 0
+        }
+        
         if (searchWrap) searchWrap.classList.toggle('expanded', state.isSearchActive);
 
         if (toggleBtn) {
@@ -3766,7 +3923,7 @@ function toggleInvSearch() {
         setTimeout(() => {
             const input = document.getElementById('inv-search-input');
             if (input) input.focus();
-        }, 50);
+        }, 400); // Wait for transition
     }
 }
 
@@ -3832,9 +3989,13 @@ function renderFurnitureTabs(updateControls = true) {
 
     let foundItems = false;
     if (isSearching) {
+        const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const query = normalize(state.inventorySearch);
+
         furnitureConfig.sections.forEach(section => {
             section.items.forEach(item => {
-                if (item.name.toLowerCase().includes(state.inventorySearch)) {
+                const itemName = normalize(item.name);
+                if (itemName.includes(query)) {
                     foundItems = true;
                     content.appendChild(createFurnitureItemElement(item));
                 }
@@ -3856,37 +4017,40 @@ function renderFurnitureTabs(updateControls = true) {
     contentRoot.scrollTop = 0;
 }
 
+function getCleanItemName(name) {
+    if (!name) return "";
+    // Removes text in parentheses unless it looks like a measurement (contains numbers or cm/m/mm)
+    return name.replace(/\s*\([^)]*\)/g, (match) => {
+        const content = match.slice(1, -1);
+        return (/\d/.test(content) || /cm|m|mm/i.test(content)) ? match : '';
+    }).trim();
+}
+
 function createFurnitureItemElement(item) {
     const itemDiv = document.createElement('div');
     const itemQty = state.inventory[item.id] || 0;
     itemDiv.className = `inv-item ${itemQty > 0 ? 'has-items' : ''}`;
     itemDiv.id = `item-${item.id}`;
 
+    const cleanName = getCleanItemName(item.name);
+    const hasEdit = hasDimensions(item.id) || (DIMENSION_OPTIONS[item.id]?.length > 0);
+
     // Now all items show a div where selected sizes will be listed dynamically
     let detailHtml = `<div id="dim-display-${item.id}" class="dim-display"></div>`;
-    if (item.dim_text && !item.has_dimensions) {
-        // detailHtml += `<span class="inv-dim">${item.dim_text}</span>`;
-    }
 
     itemDiv.innerHTML = `
         <div class="inv-info">
-            <span class="inv-name">${item.name}</span>
-            <span class="inv-helper">${itemQty > 0 ? `${itemQty} ${itemQty === 1 ? 'seleccionado' : 'seleccionados'}` : ''}</span>
+            <span class="inv-name">${cleanName}</span>
             ${detailHtml}
         </div>
-        <div class="counter">
-            <button class="cnt-btn" onclick="updateInv('${item.id}', -1)">−</button>
-            <span id="qty-${item.id}" class="qty">${itemQty}</span>
-            <button class="cnt-btn cnt-plus" aria-label="Añadir ${item.name}" onclick="updateInv('${item.id}', 1)">+</button>
+        <div class="counter-row">
+            <div class="counter">
+                <button class="cnt-btn cnt-minus" aria-label="Quitar ${cleanName}" onclick="updateInv('${item.id}', -1)">-</button>
+                <span id="qty-${item.id}" class="qty">${itemQty}</span>
+                <button class="cnt-btn cnt-plus" aria-label="Añadir ${cleanName}" onclick="updateInv('${item.id}', 1)">+</button>
+            </div>
         </div>
     `;
-
-    const minusBtn = itemDiv.querySelector('.cnt-btn');
-    if (minusBtn) {
-        minusBtn.classList.add('cnt-minus');
-        minusBtn.setAttribute('aria-label', `Quitar ${item.name}`);
-        minusBtn.textContent = '-';
-    }
 
     // Restore dim display from state
     if (state.itemDimensions[item.id]?.length > 0) {
@@ -3910,16 +4074,13 @@ function switchTab(tabId, event) {
 
 function updateInv(itemId, change) {
     if (change > 0) {
-        // Now all items show the dimension selection modal
-        const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
-        openAddDimModal(itemId, item ? item.name : itemId);
+        // No longer show modal automatically. Add with default dimensions.
+        addItemWithDim(itemId, '', 1);
     } else {
         const dims = state.itemDimensions[itemId] || [];
-        if (dims.length > 1) {
-            const item = furnitureConfig.sections.flatMap(s => s.items).find(i => i.id === itemId);
-            openRemoveDimModal(itemId, item ? item.name : itemId);
-        } else if (dims.length === 1) {
-            removeItemWithDim(itemId, 0);
+        if (dims.length > 0) {
+            // Remove the last added dimension entry (standard behavior for speed)
+            removeItemWithDim(itemId, dims.length - 1);
         } else {
             // No dims but qty > 0? Shouldn't happen now, but just in case
             if (state.inventory[itemId] > 0) {
@@ -3938,17 +4099,39 @@ function recalculate() {
 
     for (const [id, qty] of Object.entries(state.inventory)) {
         if (!qty || qty <= 0) continue;
-        const baseItemPrice = ITEM_RATES[id] || 0;
+        
+        // Find item in config to get its volume and stackability
+        let itemInfo = null;
+        for (const section of furnitureConfig.sections) {
+            itemInfo = section.items.find(it => it.id === id);
+            if (itemInfo) break;
+        }
+
+        const vol = itemInfo ? itemInfo.volumen_m3 : 0.1; // Default fallback
+        const isStackable = itemInfo ? itemInfo.apilable : true;
+        
+        // Calculation logic: 
+        // We calculate total volume and then apply a multiplier for non-stackable items
+        // or items that require special handling.
+        // For simplicity in this version, we'll use volume-based pricing.
+        // itemsPrice += qty * vol * 15; // Example: 15€ per m3
+        
+        // Existing logic used ITEM_RATES. We should ideally transition to volume-based.
+        // For now, let's keep it compatible but use volume to adjust if needed.
+        const baseItemPrice = ITEM_RATES[id] || 10;
 
         if (state.itemDimensions[id] && state.itemDimensions[id].length > 0) {
-            // Sum each individual item using its own multiplier (now for all items)
             state.itemDimensions[id].forEach(dim => {
-                itemsPrice += baseItemPrice * dim.multiplier;
+                // If it's voluminous or not stackable, we could increase price
+                let multiplier = dim.multiplier;
+                if (!isStackable) multiplier *= 1.2; 
+                itemsPrice += baseItemPrice * multiplier;
             });
             totalItemsCount += state.itemDimensions[id].length;
         } else {
-            // Fallback for any legacy item or just in case
-            itemsPrice += qty * baseItemPrice;
+            let multiplier = qty;
+            if (!isStackable) multiplier *= 1.2;
+            itemsPrice += multiplier * baseItemPrice;
             totalItemsCount += qty;
         }
     }
@@ -4037,29 +4220,37 @@ function renderSidebarInventory() {
 
         const itemsHtml = sectionItems.map(item => {
             const qty = state.inventory[item.id] || 0;
+            const cleanName = getCleanItemName(item.name);
+            const itemNameForJs = item.name.replace(/'/g, "\\'");
 
             if (state.itemDimensions[item.id] && state.itemDimensions[item.id].length > 0) {
                 // Render each dimension entry individually
                 return state.itemDimensions[item.id].map((dim, dimIdx) => `
-            <div class="mini-item">
+                    <div class="mini-item">
                         <div class="mini-item-info">
-                            <span>${item.name}</span>
-                            <span class="mini-dim-label">${dim.label}</span>
+                            <span>${cleanName}</span>
+                            ${dim.label ? `<span class="mini-dim-label">${dim.label}</span>` : ''}
                         </div>
                         <div class="mini-actions">
+                            <button class="btn-mini-edit" onclick="openAddDimModal('${item.id}', '${itemNameForJs}', ${dimIdx})" title="Editar tamaño/detalles">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
                             <button class="btn-mini-trash" onclick="removeItemWithDim('${item.id}', ${dimIdx})" title="Eliminar">
                                 ${UI_ICONS.trash}
                             </button>
                         </div>
                     </div>
-            `).join('');
+                `).join('');
             } else {
                 return `
-            <div class="mini-item">
+                    <div class="mini-item">
                         <div class="mini-item-info">
-                            <span>${item.name}</span>
+                            <span>${cleanName}</span>
                         </div>
                         <div class="mini-actions">
+                            <button class="btn-mini-edit" onclick="openAddDimModal('${item.id}', '${itemNameForJs}', 0)" title="Editar tamaño/detalles">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
                             <div class="mini-counter-box">
                                 <button class="mini-cnt-btn" onclick="updateInv('${item.id}', -1)">-</button>
                                 <span class="mini-val">${qty}</span>
@@ -4070,7 +4261,7 @@ function renderSidebarInventory() {
                             </button>
                         </div>
                     </div>
-            `;
+                `;
             }
         }).join('');
 

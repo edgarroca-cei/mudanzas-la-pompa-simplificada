@@ -1,4 +1,4 @@
-﻿let currentFurnitureConfig = { sections: [] };
+let currentFurnitureConfig = { sections: [] };
 
 const adminCalendarState = {
     month: new Date().getMonth(),
@@ -46,91 +46,173 @@ const SECTION_ICONS = {
 
 // Pricing and Furniture Management
 const DEFAULT_FURNITURE_CONFIG = {
-    sections: [
+    "sections": [
         {
-            id: 'dormitorio',
-            name: 'Dormitorio',
-            icon: 'bed',
-            items: [
-                { id: 'cama', name: 'Cama', price: 30, has_dimensions: true, dim_id: 'dim-cama' },
-                { id: 'armario', name: 'Armario', price: 45, has_dimensions: true, dim_id: 'dim-armario' },
-                { id: 'zapatero', name: 'Zapatero', price: 12 },
-                { id: 'mesita_noche', name: 'Mesita de noche', price: 10 },
-                { id: 'comoda', name: 'Cómoda / Sinfonier', price: 25 }
+            "id": "dormitorio",
+            "name": "Dormitorio",
+            "icon": "bed",
+            "items": [
+                { "id": "cama_individual_y_colchon", "name": "Cama Individual y Colchón", "price": 10, "volumen_m3": 1.2, "apilable": false },
+                { "id": "cama_doble_y_colchon", "name": "Cama Doble y Colchón", "price": 10, "volumen_m3": 1.8, "apilable": false },
+                { "id": "cama_king_size_y_colchon", "name": "Cama King Size y Colchón", "price": 10, "volumen_m3": 2.2, "apilable": false },
+                { "id": "cama_nido___litera", "name": "Cama Nido / Litera", "price": 10, "volumen_m3": 2.5, "apilable": false },
+                { "id": "cuna", "name": "Cuna", "price": 10, "volumen_m3": 0.6, "apilable": false },
+                { "id": "armario_individual", "name": "Armario Individual", "price": 10, "volumen_m3": 1.0, "apilable": false },
+                { "id": "armario_doble", "name": "Armario Doble", "price": 10, "volumen_m3": 2.0, "apilable": false },
+                { "id": "armario_grande", "name": "Armario Grande", "price": 10, "volumen_m3": 3.0, "apilable": false },
+                { "id": "comoda___sinfonier", "name": "Cómoda / Sinfonier", "price": 10, "volumen_m3": 0.6, "apilable": true },
+                { "id": "cajonera_de_armario", "name": "Cajonera de Armario", "price": 10, "volumen_m3": 0.3, "apilable": true },
+                { "id": "mesilla_de_noche", "name": "Mesilla de Noche", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "tocador", "name": "Tocador", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "zapatero", "name": "Zapatero", "price": 10, "volumen_m3": 0.4, "apilable": true },
+                { "id": "cabecero_suelto", "name": "Cabecero Suelto", "price": 10, "volumen_m3": 0.3, "apilable": true },
+                { "id": "baul___arca", "name": "Baúl / Arca", "price": 10, "volumen_m3": 0.5, "apilable": true },
+                { "id": "espejo_vestidor", "name": "Espejo Vestidor", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "galan_de_noche___perchero", "name": "Galán de Noche / Perchero", "price": 10, "volumen_m3": 0.15, "apilable": false },
+                { "id": "perchero_burro", "name": "Perchero Burro", "price": 10, "volumen_m3": 0.4, "apilable": true },
+                { "id": "televisor_pequeño", "name": "Televisor Pequeño", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "lampara_de_pie", "name": "Lámpara de pie", "price": 10, "volumen_m3": 0.15, "apilable": false },
+                { "id": "alfombra", "name": "Alfombra", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "cesto_de_ropa_sucia", "name": "Cesto de Ropa Sucia", "price": 10, "volumen_m3": 0.15, "apilable": true }
             ]
         },
         {
-            id: 'salon_comedor',
-            name: 'Salón',
-            icon: 'sofa',
-            items: [
-                { id: 'sofa', name: 'Sofá', price: 45, has_dimensions: true, dim_id: 'dim-sofa' },
-                { id: 'mesa_comedor', name: 'Mesa de comedor', price: 30, has_dimensions: true, dim_id: 'dim-mesa-comedor' },
-                { id: 'mueble_comedor', name: 'Mueble de comedor', price: 35, has_dimensions: true, dim_id: 'dim-mueble-comedor' },
-                { id: 'estanteria', name: 'Estantería / Librería', price: 25, has_dimensions: true, dim_id: 'dim-estanteria' },
-                { id: 'complementos_salon', name: 'Complementos', price: 15, has_dimensions: true, dim_id: 'dim-complementos' }
+            "id": "salon_comedor",
+            "name": "Salón",
+            "icon": "sofa",
+            "items": [
+                { "id": "sofa_de_2_plazas", "name": "Sofá de 2 plazas", "price": 10, "volumen_m3": 1.5, "apilable": false },
+                { "id": "sofa_de_3_plazas", "name": "Sofá de 3 plazas", "price": 10, "volumen_m3": 2.0, "apilable": false },
+                { "id": "sofa_con_chaise_longue", "name": "Sofá con Chaise Longue", "price": 10, "volumen_m3": 3.0, "apilable": false },
+                { "id": "sofa_cama", "name": "Sofá Cama", "price": 10, "volumen_m3": 2.2, "apilable": false },
+                { "id": "sillon___butaca", "name": "Sillón / Butaca", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "puff___reposapies", "name": "Puff / Reposapiés", "price": 10, "volumen_m3": 0.2, "apilable": true },
+                { "id": "puf_gigante", "name": "Puf Gigante", "price": 10, "volumen_m3": 0.6, "apilable": false },
+                { "id": "mesa_de_centro", "name": "Mesa de Centro", "price": 10, "volumen_m3": 0.4, "apilable": true },
+                { "id": "mesa_auxiliar", "name": "Mesa Auxiliar", "price": 10, "volumen_m3": 0.2, "apilable": true },
+                { "id": "mesa_de_television___mueble", "name": "Mesa de Televisión / Mueble", "price": 10, "volumen_m3": 0.8, "apilable": true },
+                { "id": "mesa_de_comedor_pequeña", "name": "Mesa de Comedor Pequeña", "price": 10, "volumen_m3": 1.0, "apilable": true },
+                { "id": "mesa_de_comedor_grande", "name": "Mesa de Comedor Grande", "price": 10, "volumen_m3": 1.5, "apilable": true },
+                { "id": "silla_de_comedor", "name": "Silla de Comedor", "price": 10, "volumen_m3": 0.25, "apilable": true },
+                { "id": "vitrina___aparador", "name": "Vitrina / Aparador", "price": 10, "volumen_m3": 1.5, "apilable": false },
+                { "id": "estanteria", "name": "Estantería", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "televisor_pequeño", "name": "Televisor Pequeño", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "televisor_grande", "name": "Televisor Grande", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "barra_de_sonido___home_cinema", "name": "Barra de Sonido / Home Cinema", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "piano_de_pared", "name": "Piano de Pared", "price": 10, "volumen_m3": 1.5, "apilable": false },
+                { "id": "piano_de_cola", "name": "Piano de Cola", "price": 10, "volumen_m3": 3.5, "apilable": false },
+                { "id": "reloj_de_pie", "name": "Reloj de Pie", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "estufa", "name": "Estufa", "price": 10, "volumen_m3": 0.4, "apilable": false },
+                { "id": "ventilador_de_techo_o_pie", "name": "Ventilador de Techo o Pie", "price": 10, "volumen_m3": 0.2, "apilable": false },
+                { "id": "lampara_de_pie", "name": "Lámpara de pie", "price": 10, "volumen_m3": 0.15, "apilable": false },
+                { "id": "alfombra", "name": "Alfombra", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "obra_de_arte___cuadro_grande", "name": "Obra de arte / Cuadro Grande", "price": 10, "volumen_m3": 0.1, "apilable": true }
             ]
         },
         {
-            id: 'recibidor',
-            name: 'Recibidor',
-            icon: 'lamp',
-            items: [
-                { id: 'espejo', name: 'Espejo', price: 12, has_dimensions: true, dim_id: 'dim-espejo' },
-                { id: 'mueble_entrada', name: 'Mueble de entrada', price: 30, has_dimensions: true, dim_id: 'dim-mueble-entrada' }
+            "id": "bano",
+            "name": "Baño",
+            "icon": "bath",
+            "items": [
+                { "id": "mueble_de_baño", "name": "Mueble de baño", "price": 10, "volumen_m3": 0.4, "apilable": true },
+                { "id": "espejo_grande", "name": "Espejo Grande", "price": 10, "volumen_m3": 0.1, "apilable": false },
+                { "id": "espejo_pequeño", "name": "Espejo Pequeño", "price": 10, "volumen_m3": 0.05, "apilable": true },
+                { "id": "mampara_de_ducha", "name": "Mampara de Ducha", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "columna_de_hidromasaje", "name": "Columna de Hidromasaje", "price": 10, "volumen_m3": 0.2, "apilable": false },
+                { "id": "cesto_de_ropa_sucia", "name": "Cesto de Ropa Sucia", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "cubo_de_basura", "name": "Cubo de Basura", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "estanteria_auxiliar_pequeña", "name": "Estantería auxiliar pequeña", "price": 10, "volumen_m3": 0.2, "apilable": true }
             ]
         },
         {
-            id: 'electrodomesticos',
-            name: 'Cocina',
-            icon: 'fridge',
-            items: [
-                { id: 'frigorifico', name: 'Frigorífico', price: 40, has_dimensions: true, dim_id: 'dim-frigorifico' },
-                { id: 'lavado', name: 'Lavado', price: 35, has_dimensions: true, dim_id: 'dim-lavado' },
-                { id: 'otros_cocina', name: 'Otros', price: 10, has_dimensions: true, dim_id: 'dim-otros-cocina' }
+            "id": "electrodomesticos",
+            "name": "Cocina",
+            "icon": "fridge",
+            "items": [
+                { "id": "mesa_de_cocina", "name": "Mesa de Cocina", "price": 10, "volumen_m3": 0.6, "apilable": true },
+                { "id": "mesa_de_comedor_pequeña", "name": "Mesa de Comedor Pequeña", "price": 10, "volumen_m3": 1.0, "apilable": true },
+                { "id": "silla_de_cocina___comedor", "name": "Silla de Cocina / Comedor", "price": 10, "volumen_m3": 0.25, "apilable": true },
+                { "id": "carrito_verdulero___auxiliar", "name": "Carrito Verdulero / Auxiliar", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "frigorifico_combi", "name": "Frigorífico Combi", "price": 10, "volumen_m3": 1.0, "apilable": false },
+                { "id": "frigorifico_americano", "name": "Frigorífico Americano", "price": 10, "volumen_m3": 2.0, "apilable": false },
+                { "id": "congelador_tipo_arcon", "name": "Congelador tipo Arcón", "price": 10, "volumen_m3": 1.2, "apilable": false },
+                { "id": "lavadora", "name": "Lavadora", "price": 10, "volumen_m3": 0.4, "apilable": false },
+                { "id": "lavavajillas", "name": "Lavavajillas", "price": 10, "volumen_m3": 0.4, "apilable": false },
+                { "id": "secadora", "name": "Secadora", "price": 10, "volumen_m3": 0.4, "apilable": false },
+                { "id": "horno", "name": "Horno", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "microondas", "name": "Microondas", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "vinoteca", "name": "Vinoteca", "price": 10, "volumen_m3": 0.4, "apilable": false },
+                { "id": "cafetera_espresso", "name": "Cafetera Espresso", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "arrocera___pequeño_electrodomestico", "name": "Arrocera / Pequeño electrodoméstico", "price": 10, "volumen_m3": 0.05, "apilable": true },
+                { "id": "cubo_de_basura", "name": "Cubo de Basura", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "tabla_de_planchar", "name": "Tabla de Planchar", "price": 10, "volumen_m3": 0.1, "apilable": true }
             ]
         },
         {
-            id: 'despacho',
-            name: 'Despacho',
-            icon: 'lamp',
-            items: [
-                { id: 'escritorio', name: 'Escritorio', price: 25, has_dimensions: true, dim_id: 'dim-escritorio' },
-                { id: 'silla_oficina', name: 'Silla', price: 15, has_dimensions: true, dim_id: 'dim-silla' },
-                { id: 'television', name: 'Televisión', price: 18, has_dimensions: true, dim_id: 'dim-tv' }
+            "id": "despacho",
+            "name": "Despacho",
+            "icon": "briefcase",
+            "items": [
+                { "id": "escritorio_de_oficina___estudio", "name": "Escritorio de Oficina / Estudio", "price": 10, "volumen_m3": 0.7, "apilable": false },
+                { "id": "mesa_de_dibujo", "name": "Mesa de Dibujo", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "silla_de_oficina", "name": "Silla de Oficina", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "estanteria", "name": "Estantería", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "ordenador", "name": "Ordenador", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "monitor", "name": "Monitor", "price": 10, "volumen_m3": 0.05, "apilable": true },
+                { "id": "impresora_multifuncion", "name": "Impresora Multifunción", "price": 10, "volumen_m3": 0.2, "apilable": true },
+                { "id": "televisor_pequeño", "name": "Televisor Pequeño", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "archivador_metalico", "name": "Archivador Metálico", "price": 10, "volumen_m3": 0.6, "apilable": false },
+                { "id": "pizarra", "name": "Pizarra", "price": 10, "volumen_m3": 0.2, "apilable": true },
+                { "id": "lampara_de_pie", "name": "Lámpara de pie", "price": 10, "volumen_m3": 0.15, "apilable": false },
+                { "id": "cubo_de_basura___papelera", "name": "Cubo de Basura / Papelera", "price": 10, "volumen_m3": 0.1, "apilable": true }
             ]
         },
         {
-            id: 'terraza_jardin',
-            name: 'Terraza',
-            icon: 'lamp',
-            items: [
-                { id: 'conjunto_jardin', name: 'Conjunto de jardín', price: 50, has_dimensions: true, dim_id: 'dim-conj-jardin' },
-                { id: 'mesa_jardin', name: 'Mesa de jardín', price: 20, has_dimensions: true, dim_id: 'dim-mesa-jardin' },
-                { id: 'sillas_exterior', name: 'Sillas de exterior', price: 8, has_dimensions: true, dim_id: 'dim-sillas-ext' },
-                { id: 'sombrilla', name: 'Sombrilla', price: 8 },
-                { id: 'maceta', name: 'Maceta / Jardinera', price: 10, has_dimensions: true, dim_id: 'dim-maceta' }
+            "id": "terraza_jardin",
+            "name": "Terraza",
+            "icon": "sun",
+            "items": [
+                { "id": "mesa_de_jardin", "name": "Mesa de Jardín", "price": 10, "volumen_m3": 0.8, "apilable": true },
+                { "id": "silla_de_jardin", "name": "Silla de Jardín", "price": 10, "volumen_m3": 0.2, "apilable": true },
+                { "id": "conjunto_sofas_exterior", "name": "Conjunto Sofás Exterior", "price": 10, "volumen_m3": 3.0, "apilable": false },
+                { "id": "tumbona", "name": "Tumbona", "price": 10, "volumen_m3": 0.4, "apilable": true },
+                { "id": "sombrilla_con_base", "name": "Sombrilla con Base", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "barbacoa", "name": "Barbacoa", "price": 10, "volumen_m3": 0.6, "apilable": false },
+                { "id": "armario_de_exterior", "name": "Armario de Exterior", "price": 10, "volumen_m3": 1.0, "apilable": false },
+                { "id": "maceta_grande___jardinera", "name": "Maceta Grande / Jardinera", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "cortacesped", "name": "Cortacésped", "price": 10, "volumen_m3": 0.5, "apilable": false },
+                { "id": "bicicleta", "name": "Bicicleta", "price": 10, "volumen_m3": 0.4, "apilable": false }
             ]
         },
         {
-            id: 'cajas_bultos',
-            name: 'Cajas',
-            icon: 'box',
-            items: [
-                { id: 'bolsas', name: 'Bolsas', price: 3, has_dimensions: true, dim_id: 'dim-bolsas' },
-                { id: 'equipaje', name: 'Equipaje', price: 8, has_dimensions: true, dim_id: 'dim-equipaje' },
-                { id: 'cajas', name: 'Cajas', price: 5, has_dimensions: true, dim_id: 'dim-cajas' }
-            ]
-        },
-        {
-            id: 'varios',
-            name: 'Varios',
-            icon: 'box',
-            items: [
-                { id: 'infantil', name: 'Infantil', price: 20, has_dimensions: true, dim_id: 'dim-infantil' },
-                { id: 'deporte_vehiculos', name: 'Deporte / Vehículos', price: 20, has_dimensions: true, dim_id: 'dim-deporte' },
-                { id: 'iluminacion', name: 'Iluminación', price: 12, has_dimensions: true, dim_id: 'dim-iluminacion' },
-                { id: 'especiales', name: 'Especiales', price: 80, has_dimensions: true, dim_id: 'dim-especiales' }
+            "id": "varios",
+            "name": "Cajas y varios",
+            "icon": "box",
+            "items": [
+                { "id": "caja_grande", "name": "Caja Grande", "price": 10, "volumen_m3": 0.15, "apilable": true },
+                { "id": "caja_mediana", "name": "Caja Mediana", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "caja_pequeña", "name": "Caja Pequeña", "price": 10, "volumen_m3": 0.05, "apilable": true },
+                { "id": "maleta_grande", "name": "Maleta Grande", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "bolsa_de_viaje___deporte", "name": "Bolsa de Viaje / Deporte", "price": 10, "volumen_m3": 0.05, "apilable": true },
+                { "id": "trona_de_bebe", "name": "Trona de Bebé", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "cambiador", "name": "Cambiador", "price": 10, "volumen_m3": 0.5, "apilable": false },
+                { "id": "cochecito___carrito_de_bebe", "name": "Cochecito / Carrito de Bebé", "price": 10, "volumen_m3": 0.3, "apilable": true },
+                { "id": "parque_infantil___cuna_parque", "name": "Parque Infantil / Cuna parque", "price": 10, "volumen_m3": 0.2, "apilable": true },
+                { "id": "caja_de_juguetes_grande", "name": "Caja de Juguetes Grande", "price": 10, "volumen_m3": 0.25, "apilable": true },
+                { "id": "cinta_de_correr", "name": "Cinta de Correr", "price": 10, "volumen_m3": 1.5, "apilable": false },
+                { "id": "bicicleta_estatica___eliptica", "name": "Bicicleta Estática / Elíptica", "price": 10, "volumen_m3": 1.0, "apilable": false },
+                { "id": "banco_de_pesas", "name": "Banco de Pesas", "price": 10, "volumen_m3": 0.5, "apilable": true },
+                { "id": "saco_de_boxeo", "name": "Saco de Boxeo", "price": 10, "volumen_m3": 0.3, "apilable": false },
+                { "id": "mesa_de_ping_pong", "name": "Mesa de Ping-Pong", "price": 10, "volumen_m3": 1.2, "apilable": true },
+                { "id": "futbolin", "name": "Futbolín", "price": 10, "volumen_m3": 1.5, "apilable": false },
+                { "id": "guitarra", "name": "Guitarra", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "escalera_de_mano", "name": "Escalera de Mano", "price": 10, "volumen_m3": 0.3, "apilable": true },
+                { "id": "caseta_de_perro", "name": "Caseta de Perro", "price": 10, "volumen_m3": 0.8, "apilable": false },
+                { "id": "tabla_de_surf___paddle_surf", "name": "Tabla de Surf / Paddle Surf", "price": 10, "volumen_m3": 0.3, "apilable": true },
+                { "id": "esquis___snowboard", "name": "Esquís / Snowboard", "price": 10, "volumen_m3": 0.1, "apilable": true },
+                { "id": "juego_de_4_neumaticos", "name": "Juego de 4 Neumáticos", "price": 10, "volumen_m3": 0.8, "apilable": true },
+                { "id": "caja_de_herramientas_grande", "name": "Caja de Herramientas Grande", "price": 10, "volumen_m3": 0.15, "apilable": false },
+                { "id": "carretilla", "name": "Carretilla", "price": 10, "volumen_m3": 0.4, "apilable": false }
             ]
         }
     ]
@@ -279,154 +361,253 @@ function markUnsaved() {
    INVENTORY MANAGEMENT SYSTEM (Relacional: Padre → Variantes)
    ═══════════════════════════════════════════════════════════ */
 
-const INVENTORY_CATEGORIES = ['Dormitorio', 'Salón', 'Recibidor', 'Cocina', 'Despacho', 'Terraza', 'Cajas', 'Varios'];
+const INVENTORY_CATEGORIES = ['Dormitorio', 'Salón', 'Baño', 'Cocina', 'Despacho', 'Terraza', 'Cajas y varios'];
 
 // ── Tabla A: Muebles_Categorias (Elementos padre) ──
 const DEFAULT_MUEBLES = [
-    // ── 1. Dormitorio ──
-    { id: 1, nombre: 'Cama', categoria: 'Dormitorio', permite_medida_libre: false, estado: true },
-    { id: 2, nombre: 'Armario', categoria: 'Dormitorio', permite_medida_libre: true, estado: true },
-    { id: 3, nombre: 'Zapatero', categoria: 'Dormitorio', permite_medida_libre: false, estado: true },
-    { id: 4, nombre: 'Mesita de noche', categoria: 'Dormitorio', permite_medida_libre: false, estado: true },
-    { id: 5, nombre: 'Cómoda / Sinfonier', categoria: 'Dormitorio', permite_medida_libre: false, estado: true },
-    // ── 2. Salón ──
-    { id: 6, nombre: 'Sofá', categoria: 'Salón', permite_medida_libre: false, estado: true },
-    { id: 7, nombre: 'Mesa de comedor', categoria: 'Salón', permite_medida_libre: false, estado: true },
-    { id: 8, nombre: 'Mueble de comedor', categoria: 'Salón', permite_medida_libre: true, estado: true },
-    { id: 9, nombre: 'Estantería / Librería', categoria: 'Salón', permite_medida_libre: true, estado: true },
-    { id: 10, nombre: 'Complementos', categoria: 'Salón', permite_medida_libre: false, estado: true },
-    // ── 3. Recibidor ──
-    { id: 11, nombre: 'Espejo', categoria: 'Recibidor', permite_medida_libre: false, estado: true },
-    { id: 12, nombre: 'Mueble de entrada', categoria: 'Recibidor', permite_medida_libre: false, estado: true },
-    // ── 4. Cocina ──
-    { id: 13, nombre: 'Frigorífico', categoria: 'Cocina', permite_medida_libre: false, estado: true },
-    { id: 14, nombre: 'Lavado', categoria: 'Cocina', permite_medida_libre: false, estado: true },
-    { id: 15, nombre: 'Otros (Cocina)', categoria: 'Cocina', permite_medida_libre: false, estado: true },
-    // ── 5. Despacho ──
-    { id: 16, nombre: 'Escritorio', categoria: 'Despacho', permite_medida_libre: false, estado: true },
-    { id: 17, nombre: 'Silla', categoria: 'Despacho', permite_medida_libre: false, estado: true },
-    { id: 18, nombre: 'Televisión', categoria: 'Despacho', permite_medida_libre: false, estado: true },
-    // ── 6. Terraza ──
-    { id: 19, nombre: 'Conjunto de jardín', categoria: 'Terraza', permite_medida_libre: false, estado: true },
-    { id: 20, nombre: 'Mesa de jardín', categoria: 'Terraza', permite_medida_libre: false, estado: true },
-    { id: 21, nombre: 'Sillas de exterior', categoria: 'Terraza', permite_medida_libre: false, estado: true },
-    { id: 22, nombre: 'Sombrilla', categoria: 'Terraza', permite_medida_libre: false, estado: true },
-    { id: 23, nombre: 'Maceta / Jardinera', categoria: 'Terraza', permite_medida_libre: true, estado: true },
-    // ── 7. Cajas ──
-    { id: 24, nombre: 'Bolsas', categoria: 'Cajas', permite_medida_libre: false, estado: true },
-    { id: 25, nombre: 'Equipaje', categoria: 'Cajas', permite_medida_libre: false, estado: true },
-    { id: 26, nombre: 'Cajas', categoria: 'Cajas', permite_medida_libre: false, estado: true },
-    // ── 8. Varios ──
-    { id: 27, nombre: 'Infantil', categoria: 'Varios', permite_medida_libre: false, estado: true },
-    { id: 28, nombre: 'Deporte / Vehículos', categoria: 'Varios', permite_medida_libre: false, estado: true },
-    { id: 29, nombre: 'Iluminación', categoria: 'Varios', permite_medida_libre: false, estado: true },
-    { id: 30, nombre: 'Especiales', categoria: 'Varios', permite_medida_libre: false, estado: true },
+    { id: 1, nombre: "Cama Individual y Colchón", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 2, nombre: "Cama Doble y Colchón", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 3, nombre: "Cama King Size y Colchón", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 4, nombre: "Cama Nido / Litera", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 5, nombre: "Cuna", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 6, nombre: "Armario Individual", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 7, nombre: "Armario Doble", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 8, nombre: "Armario Grande", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 9, nombre: "Cómoda / Sinfonier", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 10, nombre: "Cajonera de Armario", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 11, nombre: "Mesilla de Noche", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 12, nombre: "Tocador", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 13, nombre: "Zapatero", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 14, nombre: "Cabecero Suelto", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 15, nombre: "Baúl / Arca", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 16, nombre: "Espejo Vestidor", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 17, nombre: "Galán de Noche / Perchero", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 18, nombre: "Perchero Burro", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 19, nombre: "Televisor Pequeño", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 20, nombre: "Lámpara de pie", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 21, nombre: "Alfombra", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 22, nombre: "Cesto de Ropa Sucia", categoria: "Dormitorio", permite_medida_libre: false, estado: true },
+    { id: 23, nombre: "Sofá de 2 plazas", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 24, nombre: "Sofá de 3 plazas", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 25, nombre: "Sofá con Chaise Longue", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 26, nombre: "Sofá Cama", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 27, nombre: "Sillón / Butaca", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 28, nombre: "Puff / Reposapiés", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 29, nombre: "Puf Gigante", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 30, nombre: "Mesa de Centro", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 31, nombre: "Mesa Auxiliar", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 32, nombre: "Mesa de Televisión / Mueble", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 33, nombre: "Mesa de Comedor Pequeña", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 34, nombre: "Mesa de Comedor Grande", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 35, nombre: "Silla de Comedor", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 36, nombre: "Vitrina / Aparador", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 37, nombre: "Estantería", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 38, nombre: "Televisor Pequeño", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 39, nombre: "Televisor Grande", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 40, nombre: "Barra de Sonido / Home Cinema", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 41, nombre: "Piano de Pared", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 42, nombre: "Piano de Cola", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 43, nombre: "Reloj de Pie", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 44, nombre: "Estufa", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 45, nombre: "Ventilador de Techo o Pie", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 46, nombre: "Lámpara de pie", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 47, nombre: "Alfombra", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 48, nombre: "Obra de arte / Cuadro Grande", categoria: "Salón", permite_medida_libre: false, estado: true },
+    { id: 49, nombre: "Mueble de baño", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 50, nombre: "Espejo Grande", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 51, nombre: "Espejo Pequeño", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 52, nombre: "Mampara de Ducha", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 53, nombre: "Columna de Hidromasaje", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 54, nombre: "Cesto de Ropa Sucia", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 55, nombre: "Cubo de Basura", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 56, nombre: "Estantería auxiliar pequeña", categoria: "Baño", permite_medida_libre: false, estado: true },
+    { id: 57, nombre: "Mesa de Cocina", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 58, nombre: "Mesa de Comedor Pequeña", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 59, nombre: "Silla de Cocina / Comedor", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 60, nombre: "Carrito Verdulero / Auxiliar", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 61, nombre: "Frigorífico Combi", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 62, nombre: "Frigorífico Americano", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 63, nombre: "Congelador tipo Arcón", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 64, nombre: "Lavadora", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 65, nombre: "Lavavajillas", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 66, nombre: "Secadora", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 67, nombre: "Horno", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 68, nombre: "Microondas", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 69, nombre: "Vinoteca", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 70, nombre: "Cafetera Espresso", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 71, nombre: "Arrocera / Pequeño electrodoméstico", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 72, nombre: "Cubo de Basura", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 73, nombre: "Tabla de Planchar", categoria: "Cocina", permite_medida_libre: false, estado: true },
+    { id: 74, nombre: "Escritorio de Oficina / Estudio", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 75, nombre: "Mesa de Dibujo", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 76, nombre: "Silla de Oficina", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 77, nombre: "Estantería", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 78, nombre: "Ordenador", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 79, nombre: "Monitor", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 80, nombre: "Impresora Multifunción", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 81, nombre: "Televisor Pequeño", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 82, nombre: "Archivador Metálico", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 83, nombre: "Pizarra", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 84, nombre: "Lámpara de pie", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 85, nombre: "Cubo de Basura / Papelera", categoria: "Despacho", permite_medida_libre: false, estado: true },
+    { id: 86, nombre: "Mesa de Jardín", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 87, nombre: "Silla de Jardín", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 88, nombre: "Conjunto Sofás Exterior", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 89, nombre: "Tumbona", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 90, nombre: "Sombrilla con Base", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 91, nombre: "Barbacoa", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 92, nombre: "Armario de Exterior", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 93, nombre: "Maceta Grande / Jardinera", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 94, nombre: "Cortacésped", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 95, nombre: "Bicicleta", categoria: "Terraza", permite_medida_libre: false, estado: true },
+    { id: 96, nombre: "Caja Grande", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 97, nombre: "Caja Mediana", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 98, nombre: "Caja Pequeña", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 99, nombre: "Maleta Grande", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 100, nombre: "Bolsa de Viaje / Deporte", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 101, nombre: "Trona de Bebé", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 102, nombre: "Cambiador", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 103, nombre: "Cochecito / Carrito de Bebé", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 104, nombre: "Parque Infantil / Cuna parque", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 105, nombre: "Caja de Juguetes Grande", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 106, nombre: "Cinta de Correr", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 107, nombre: "Bicicleta Estática / Elíptica", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 108, nombre: "Banco de Pesas", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 109, nombre: "Saco de Boxeo", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 110, nombre: "Mesa de Ping-Pong", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 111, nombre: "Futbolín", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 112, nombre: "Guitarra", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 113, nombre: "Escalera de Mano", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 114, nombre: "Caseta de Perro", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 115, nombre: "Tabla de Surf / Paddle Surf", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 116, nombre: "Esquís / Snowboard", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 117, nombre: "Juego de 4 Neumáticos", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 118, nombre: "Caja de Herramientas Grande", categoria: "Cajas y varios", permite_medida_libre: false, estado: true },
+    { id: 119, nombre: "Carretilla", categoria: "Cajas y varios", permite_medida_libre: false, estado: true }
 ];
 
 // ── Tabla B: Muebles_Variantes ──
 // Campos: id, mueble_id, etiqueta, volumen_m3, suplemento_montaje_eur, coste_embalaje_eur, requiere_grua
 const DEFAULT_VARIANTES = [
-    // ── 1. Cama (id:1) ──
-    { id: 1, mueble_id: 1, etiqueta: '90 cm', volumen_m3: 1.00, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 2, mueble_id: 1, etiqueta: 'Cama Nido', volumen_m3: 1.20, suplemento_montaje_eur: 10, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 3, mueble_id: 1, etiqueta: 'Litera', volumen_m3: 1.80, suplemento_montaje_eur: 30, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 4, mueble_id: 1, etiqueta: '135 cm', volumen_m3: 1.50, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 5, mueble_id: 1, etiqueta: '150 cm', volumen_m3: 1.70, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 6, mueble_id: 1, etiqueta: '180 cm', volumen_m3: 2.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 2. Armario (id:2) ──
-    { id: 7, mueble_id: 2, etiqueta: 'Individual (hasta 1m)', volumen_m3: 1.00, suplemento_montaje_eur: 15, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 8, mueble_id: 2, etiqueta: 'Doble (más de 1m)', volumen_m3: 1.80, suplemento_montaje_eur: 25, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 9, mueble_id: 2, etiqueta: 'Triple', volumen_m3: 2.70, suplemento_montaje_eur: 40, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 10, mueble_id: 2, etiqueta: 'Esquinero', volumen_m3: 2.50, suplemento_montaje_eur: 60, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 11, mueble_id: 2, etiqueta: 'Hecho a medida / L gigante', volumen_m3: 4.00, suplemento_montaje_eur: 90, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 3. Zapatero (id:3) ──
-    { id: 12, mueble_id: 3, etiqueta: 'Estándar', volumen_m3: 0.25, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 4. Mesita de noche (id:4) ──
-    { id: 13, mueble_id: 4, etiqueta: 'Estándar', volumen_m3: 0.12, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 5. Cómoda / Sinfonier (id:5) ──
-    { id: 14, mueble_id: 5, etiqueta: 'Estándar', volumen_m3: 0.55, suplemento_montaje_eur: 10, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 6. Sofá (id:6) ──
-    { id: 15, mueble_id: 6, etiqueta: 'Sillón (1 plaza)', volumen_m3: 0.80, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 16, mueble_id: 6, etiqueta: '2 plazas estándar', volumen_m3: 1.50, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 17, mueble_id: 6, etiqueta: '3 plazas', volumen_m3: 2.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 18, mueble_id: 6, etiqueta: 'Chaise Longue', volumen_m3: 3.00, suplemento_montaje_eur: 20, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 19, mueble_id: 6, etiqueta: '4 plazas', volumen_m3: 2.80, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 7. Mesa de comedor (id:7) ──
-    { id: 20, mueble_id: 7, etiqueta: '4 comensales', volumen_m3: 0.60, suplemento_montaje_eur: 10, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 21, mueble_id: 7, etiqueta: '6 comensales', volumen_m3: 0.90, suplemento_montaje_eur: 15, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 22, mueble_id: 7, etiqueta: '8 comensales', volumen_m3: 1.30, suplemento_montaje_eur: 20, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 8. Mueble de comedor (id:8) ──
-    { id: 23, mueble_id: 8, etiqueta: 'Estándar', volumen_m3: 1.20, suplemento_montaje_eur: 15, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 24, mueble_id: 8, etiqueta: 'Gigante (más de 3 metros)', volumen_m3: 3.00, suplemento_montaje_eur: 50, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 9. Estantería / Librería (id:9) ──
-    { id: 25, mueble_id: 9, etiqueta: 'Fina o pequeña', volumen_m3: 0.40, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 26, mueble_id: 9, etiqueta: 'Grande (tipo Kallax 2×1.50m)', volumen_m3: 1.00, suplemento_montaje_eur: 15, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 27, mueble_id: 9, etiqueta: 'Atornillada a la pared', volumen_m3: 0.80, suplemento_montaje_eur: 25, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 10. Complementos (id:10) ──
-    { id: 28, mueble_id: 10, etiqueta: 'Mesa de centro', volumen_m3: 0.35, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 29, mueble_id: 10, etiqueta: 'Alfombra grande', volumen_m3: 0.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 30, mueble_id: 10, etiqueta: 'Cuadro grande / Espejo delicado', volumen_m3: 0.15, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 11. Espejo (id:11) ──
-    { id: 31, mueble_id: 11, etiqueta: 'Pequeño', volumen_m3: 0.04, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 32, mueble_id: 11, etiqueta: 'Mediano', volumen_m3: 0.10, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 33, mueble_id: 11, etiqueta: 'De pie (cuerpo entero)', volumen_m3: 0.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 12. Mueble de entrada (id:12) ──
-    { id: 34, mueble_id: 12, etiqueta: 'Estándar', volumen_m3: 0.30, suplemento_montaje_eur: 5, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 35, mueble_id: 12, etiqueta: 'Antiguo/Clásico con espejo grande (1.50m–2m)', volumen_m3: 1.20, suplemento_montaje_eur: 20, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 13. Frigorífico (id:13) ──
-    { id: 36, mueble_id: 13, etiqueta: 'Estándar', volumen_m3: 0.80, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 37, mueble_id: 13, etiqueta: 'Americano (Doble puerta)', volumen_m3: 1.30, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 14. Lavado (id:14) ──
-    { id: 38, mueble_id: 14, etiqueta: 'Lavadora', volumen_m3: 0.45, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 39, mueble_id: 14, etiqueta: 'Secadora', volumen_m3: 0.45, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 40, mueble_id: 14, etiqueta: 'Lavavajillas', volumen_m3: 0.40, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 15. Otros cocina (id:15) ──
-    { id: 41, mueble_id: 15, etiqueta: 'Microondas', volumen_m3: 0.06, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 42, mueble_id: 15, etiqueta: 'Horno portátil', volumen_m3: 0.10, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 16. Escritorio (id:16) ──
-    { id: 43, mueble_id: 16, etiqueta: 'Estándar', volumen_m3: 0.50, suplemento_montaje_eur: 10, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 44, mueble_id: 16, etiqueta: 'Grande / Esquinero', volumen_m3: 0.90, suplemento_montaje_eur: 20, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 17. Silla (id:17) ──
-    { id: 45, mueble_id: 17, etiqueta: 'Silla de oficina / Estudio', volumen_m3: 0.30, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 18. Televisión (id:18) ──
-    { id: 46, mueble_id: 18, etiqueta: 'Pequeña/Mediana', volumen_m3: 0.15, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 47, mueble_id: 18, etiqueta: 'Grande (Más de 50 pulgadas)', volumen_m3: 0.35, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 19. Conjunto de jardín (id:19) ──
-    { id: 48, mueble_id: 19, etiqueta: 'Completo (Mesa + Sillones + Sillas)', volumen_m3: 2.50, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 20. Mesa de jardín (id:20) ──
-    { id: 49, mueble_id: 20, etiqueta: 'Suelta', volumen_m3: 0.60, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 21. Sillas de exterior (id:21) ──
-    { id: 50, mueble_id: 21, etiqueta: 'De jardín', volumen_m3: 0.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 51, mueble_id: 21, etiqueta: 'De playa', volumen_m3: 0.10, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 52, mueble_id: 21, etiqueta: 'Plegables', volumen_m3: 0.08, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 22. Sombrilla (id:22) ──
-    { id: 53, mueble_id: 22, etiqueta: 'Estándar', volumen_m3: 0.15, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 23. Maceta / Jardinera (id:23) ──
-    { id: 54, mueble_id: 23, etiqueta: 'Pequeña', volumen_m3: 0.05, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 55, mueble_id: 23, etiqueta: 'Mediana', volumen_m3: 0.25, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 56, mueble_id: 23, etiqueta: 'Gigante (⚠ Presupuesto especial)', volumen_m3: 1.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: true },
-    // ── 24. Bolsas (id:24) ──
-    { id: 57, mueble_id: 24, etiqueta: 'De vacío (para ropa)', volumen_m3: 0.02, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 58, mueble_id: 24, etiqueta: 'De plástico (supermercado)', volumen_m3: 0.04, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 59, mueble_id: 24, etiqueta: 'De rafia (grandes de cuadritos)', volumen_m3: 0.08, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 25. Equipaje (id:25) ──
-    { id: 60, mueble_id: 25, etiqueta: 'Maletas', volumen_m3: 0.10, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 61, mueble_id: 25, etiqueta: 'Mochilas', volumen_m3: 0.04, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 26. Cajas (id:26) ──
-    { id: 62, mueble_id: 26, etiqueta: 'De plástico', volumen_m3: 0.06, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 63, mueble_id: 26, etiqueta: 'Caja de cartón premium mudanza', volumen_m3: 0.08, suplemento_montaje_eur: 0, coste_embalaje_eur: 4.00, requiere_grua: false },
-    // ── 27. Infantil (id:27) ──
-    { id: 64, mueble_id: 27, etiqueta: 'Cuna', volumen_m3: 0.80, suplemento_montaje_eur: 15, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 65, mueble_id: 27, etiqueta: 'Cambiador', volumen_m3: 0.40, suplemento_montaje_eur: 10, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 28. Deporte / Vehículos (id:28) ──
-    { id: 66, mueble_id: 28, etiqueta: 'Bicicleta', volumen_m3: 0.50, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 67, mueble_id: 28, etiqueta: 'Patinete eléctrico', volumen_m3: 0.20, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    { id: 68, mueble_id: 28, etiqueta: 'Máquina de gimnasio (Cinta/Elíptica)', volumen_m3: 1.50, suplemento_montaje_eur: 30, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 29. Iluminación (id:29) ──
-    { id: 69, mueble_id: 29, etiqueta: 'Lámpara de pie', volumen_m3: 0.15, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
-    // ── 30. Especiales (id:30) ──
-    { id: 70, mueble_id: 30, etiqueta: 'Piano (⚠ Presupuesto especial)', volumen_m3: 2.00, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: true },
-    { id: 71, mueble_id: 30, etiqueta: 'Caja fuerte', volumen_m3: 0.40, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: true },
+    { id: 1, mueble_id: 1, etiqueta: "Estándar", volumen_m3: 1.2, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 2, mueble_id: 2, etiqueta: "Estándar", volumen_m3: 1.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 3, mueble_id: 3, etiqueta: "Estándar", volumen_m3: 2.2, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 4, mueble_id: 4, etiqueta: "Estándar", volumen_m3: 2.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 5, mueble_id: 5, etiqueta: "Estándar", volumen_m3: 0.6, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 6, mueble_id: 6, etiqueta: "Estándar", volumen_m3: 1.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 7, mueble_id: 7, etiqueta: "Estándar", volumen_m3: 2.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 8, mueble_id: 8, etiqueta: "Estándar", volumen_m3: 3.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 9, mueble_id: 9, etiqueta: "Estándar", volumen_m3: 0.6, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 10, mueble_id: 10, etiqueta: "Estándar", volumen_m3: 0.3, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 11, mueble_id: 11, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 12, mueble_id: 12, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 13, mueble_id: 13, etiqueta: "Estándar", volumen_m3: 0.4, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 14, mueble_id: 14, etiqueta: "Estándar", volumen_m3: 0.3, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 15, mueble_id: 15, etiqueta: "Estándar", volumen_m3: 0.5, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 16, mueble_id: 16, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 17, mueble_id: 17, etiqueta: "Estándar", volumen_m3: 0.15, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 18, mueble_id: 18, etiqueta: "Estándar", volumen_m3: 0.4, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 19, mueble_id: 19, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 20, mueble_id: 20, etiqueta: "Estándar", volumen_m3: 0.15, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 21, mueble_id: 21, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 22, mueble_id: 22, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 23, mueble_id: 23, etiqueta: "Estándar", volumen_m3: 1.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 24, mueble_id: 24, etiqueta: "Estándar", volumen_m3: 2.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 25, mueble_id: 25, etiqueta: "Estándar", volumen_m3: 3.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 26, mueble_id: 26, etiqueta: "Estándar", volumen_m3: 2.2, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 27, mueble_id: 27, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 28, mueble_id: 28, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 29, mueble_id: 29, etiqueta: "Estándar", volumen_m3: 0.6, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 30, mueble_id: 30, etiqueta: "Estándar", volumen_m3: 0.4, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 31, mueble_id: 31, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 32, mueble_id: 32, etiqueta: "Estándar", volumen_m3: 0.8, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 33, mueble_id: 33, etiqueta: "Estándar", volumen_m3: 1.0, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 34, mueble_id: 34, etiqueta: "Estándar", volumen_m3: 1.5, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 35, mueble_id: 35, etiqueta: "Estándar", volumen_m3: 0.25, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 36, mueble_id: 36, etiqueta: "Estándar", volumen_m3: 1.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 37, mueble_id: 37, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 38, mueble_id: 38, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 39, mueble_id: 39, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 40, mueble_id: 40, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 41, mueble_id: 41, etiqueta: "Estándar", volumen_m3: 1.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 42, mueble_id: 42, etiqueta: "Estándar", volumen_m3: 3.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 43, mueble_id: 43, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 44, mueble_id: 44, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 45, mueble_id: 45, etiqueta: "Estándar", volumen_m3: 0.2, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 46, mueble_id: 46, etiqueta: "Estándar", volumen_m3: 0.15, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 47, mueble_id: 47, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 48, mueble_id: 48, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 49, mueble_id: 49, etiqueta: "Estándar", volumen_m3: 0.4, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 50, mueble_id: 50, etiqueta: "Estándar", volumen_m3: 0.1, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 51, mueble_id: 51, etiqueta: "Estándar", volumen_m3: 0.05, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 52, mueble_id: 52, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 53, mueble_id: 53, etiqueta: "Estándar", volumen_m3: 0.2, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 54, mueble_id: 54, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 55, mueble_id: 55, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 56, mueble_id: 56, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 57, mueble_id: 57, etiqueta: "Estándar", volumen_m3: 0.6, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 58, mueble_id: 58, etiqueta: "Estándar", volumen_m3: 1.0, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 59, mueble_id: 59, etiqueta: "Estándar", volumen_m3: 0.25, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 60, mueble_id: 60, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 61, mueble_id: 61, etiqueta: "Estándar", volumen_m3: 1.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 62, mueble_id: 62, etiqueta: "Estándar", volumen_m3: 2.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 63, mueble_id: 63, etiqueta: "Estándar", volumen_m3: 1.2, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 64, mueble_id: 64, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 65, mueble_id: 65, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 66, mueble_id: 66, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 67, mueble_id: 67, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 68, mueble_id: 68, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 69, mueble_id: 69, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 70, mueble_id: 70, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 71, mueble_id: 71, etiqueta: "Estándar", volumen_m3: 0.05, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 72, mueble_id: 72, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 73, mueble_id: 73, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 74, mueble_id: 74, etiqueta: "Estándar", volumen_m3: 0.7, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 75, mueble_id: 75, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 76, mueble_id: 76, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 77, mueble_id: 77, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 78, mueble_id: 78, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 79, mueble_id: 79, etiqueta: "Estándar", volumen_m3: 0.05, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 80, mueble_id: 80, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 81, mueble_id: 81, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 82, mueble_id: 82, etiqueta: "Estándar", volumen_m3: 0.6, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 83, mueble_id: 83, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 84, mueble_id: 84, etiqueta: "Estándar", volumen_m3: 0.15, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 85, mueble_id: 85, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 86, mueble_id: 86, etiqueta: "Estándar", volumen_m3: 0.8, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 87, mueble_id: 87, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 88, mueble_id: 88, etiqueta: "Estándar", volumen_m3: 3.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 89, mueble_id: 89, etiqueta: "Estándar", volumen_m3: 0.4, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 90, mueble_id: 90, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 91, mueble_id: 91, etiqueta: "Estándar", volumen_m3: 0.6, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 92, mueble_id: 92, etiqueta: "Estándar", volumen_m3: 1.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 93, mueble_id: 93, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 94, mueble_id: 94, etiqueta: "Estándar", volumen_m3: 0.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 95, mueble_id: 95, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 96, mueble_id: 96, etiqueta: "Estándar", volumen_m3: 0.15, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 97, mueble_id: 97, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 98, mueble_id: 98, etiqueta: "Estándar", volumen_m3: 0.05, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 99, mueble_id: 99, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 100, mueble_id: 100, etiqueta: "Estándar", volumen_m3: 0.05, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 101, mueble_id: 101, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 102, mueble_id: 102, etiqueta: "Estándar", volumen_m3: 0.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 103, mueble_id: 103, etiqueta: "Estándar", volumen_m3: 0.3, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 104, mueble_id: 104, etiqueta: "Estándar", volumen_m3: 0.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 105, mueble_id: 105, etiqueta: "Estándar", volumen_m3: 0.25, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 106, mueble_id: 106, etiqueta: "Estándar", volumen_m3: 1.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 107, mueble_id: 107, etiqueta: "Estándar", volumen_m3: 1.0, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 108, mueble_id: 108, etiqueta: "Estándar", volumen_m3: 0.5, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 109, mueble_id: 109, etiqueta: "Estándar", volumen_m3: 0.3, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 110, mueble_id: 110, etiqueta: "Estándar", volumen_m3: 1.2, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 111, mueble_id: 111, etiqueta: "Estándar", volumen_m3: 1.5, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 112, mueble_id: 112, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 113, mueble_id: 113, etiqueta: "Estándar", volumen_m3: 0.3, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 114, mueble_id: 114, etiqueta: "Estándar", volumen_m3: 0.8, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 115, mueble_id: 115, etiqueta: "Estándar", volumen_m3: 0.3, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 116, mueble_id: 116, etiqueta: "Estándar", volumen_m3: 0.1, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 117, mueble_id: 117, etiqueta: "Estándar", volumen_m3: 0.8, apilable: true, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 118, mueble_id: 118, etiqueta: "Estándar", volumen_m3: 0.15, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false },
+    { id: 119, mueble_id: 119, etiqueta: "Estándar", volumen_m3: 0.4, apilable: false, suplemento_montaje_eur: 0, coste_embalaje_eur: 0, requiere_grua: false }
 ];
 
 // ── Estado ──
@@ -437,7 +618,7 @@ let currentInvTab = 'list';
 let modalVariantes = [];
 
 // Versión del catálogo → al cambiarla, se fuerza la recarga de los datos por defecto
-const CATALOG_VERSION = '2.2.0';
+const CATALOG_VERSION = '2.3.0';
 
 // ── Carga y persistencia ──
 function loadInventory() {
@@ -562,29 +743,15 @@ function renderInventoryTable(items) {
                     ${hasGrua ? '<span class="inv-bool-yes" title="Alguna variante requiere grúa" style="margin-left:8px;font-size:.7rem">⚠</span>' : ''}
                 </div>
             </td>
-            <td><span class="inv-cat-tag ${catClass}">${mueble.categoria}</span></td>
             <td><span class="inv-variant-count">${variants.length} variante${variants.length !== 1 ? 's' : ''}</span></td>
-            <td>
-                ${mueble.permite_medida_libre
-                ? '<span class="inv-badge-medida">📐 Sí</span>'
-                : '<span class="inv-bool-no">—</span>'
-            }
-            </td>
-            <td onclick="event.stopPropagation()">
-                <label class="inv-toggle" title="${mueble.estado ? 'Activo' : 'Inactivo'}">
-                    <input type="checkbox" ${mueble.estado ? 'checked' : ''} onchange="toggleMuebleEstado(${mueble.id}, this.checked)">
-                    <span class="inv-toggle-slider"></span>
-                </label>
-            </td>
-            <td onclick="event.stopPropagation()">
-                <div class="inv-row-actions">
-                    <button class="inv-btn-edit" onclick="openInventoryModal(${mueble.id})" title="Editar ficha">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                    </button>
-                    <button class="inv-btn-del" onclick="deleteMueble(${mueble.id})" title="Eliminar">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    </button>
-                </div>
+            <td><div class="inv-badge inv-badge-${mueble.estado ? 'active' : 'inactive'}">${mueble.estado ? 'Activo' : 'Oculto'}</div></td>
+            <td class="inv-td-actions" onclick="event.stopPropagation()">
+                <button class="inv-btn-edit" onclick="openInventoryModal(${mueble.id})" title="Editar mueble">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="inv-btn-del" onclick="deleteMueble(${mueble.id})" title="Eliminar mueble">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
             </td>
         </tr>`;
     }).join('');
@@ -753,6 +920,13 @@ function renderModalVariantes() {
                 </div>
                 <div class="inv-variant-field inv-variant-check">
                     <label class="inv-checkbox-label">
+                        <input type="checkbox" ${v.apilable ? 'checked' : ''} onchange="updateModalVariante(${idx}, 'apilable', this.checked)">
+                        <span class="inv-check-box"></span>
+                        <span>Apilable</span>
+                    </label>
+                </div>
+                <div class="inv-variant-field inv-variant-check">
+                    <label class="inv-checkbox-label">
                         <input type="checkbox" ${v.requiere_grua ? 'checked' : ''} onchange="updateModalVariante(${idx}, 'requiere_grua', this.checked)">
                         <span class="inv-check-box"></span>
                         <span>Grúa</span>
@@ -771,6 +945,7 @@ function addModalVariante() {
         id: 0, mueble_id: 0,
         etiqueta: '',
         volumen_m3: 0,
+        apilable: false,
         suplemento_montaje_eur: 0,
         requiere_grua: false
     });
@@ -834,6 +1009,7 @@ function saveInventoryItem() {
             mueble_id: muebleId,
             etiqueta: (v.etiqueta || '').trim(),
             volumen_m3: parseFloat(v.volumen_m3) || 0,
+            apilable: !!v.apilable,
             suplemento_montaje_eur: parseFloat(v.suplemento_montaje_eur) || 0,
             requiere_grua: !!v.requiere_grua
         });
