@@ -12,8 +12,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <!-- Leaflet removed for static version -->
     <link rel='stylesheet'
         href='https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
     <link rel='stylesheet'
@@ -33,10 +32,9 @@
             <li><a href="#home">Home</a></li>
             <li><a href="#about">Nosotros</a></li>
             <li><a href="#services">Servicios</a></li>
-            <li><a href="blog.html">Blog</a></li>
             <li><a href="contacto.html">Contacto</a></li>
         </ul>
-        <button class="nav-btn nav-btn--hidden" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
+        <button class="nav-btn" onclick="window.location.href='contacto.html'">Contactar ahora</button>
         <button class="hamburger" id="hamburger-menu" aria-label="Abrir menú" aria-expanded="false">
             <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line class="line-top" x1="3" y1="6" x2="21" y2="6"></line>
@@ -64,9 +62,8 @@
             <a href="#home" class="mobile-menu-link">Home</a>
             <a href="#about" class="mobile-menu-link">Nosotros</a>
             <a href="#services" class="mobile-menu-link">Servicios</a>
-            <a href="blog.html" class="mobile-menu-link">Blog</a>
             <a href="contacto.html" class="mobile-menu-link">Contacto</a>
-            <button class="mobile-menu-link mobile-menu-cta" onclick="highlightQuoteWidget()">Calcular Presupuesto</button>
+            <a href="contacto.html" class="mobile-menu-link mobile-menu-cta">Contactar ahora</a>
         </nav>
         <div class="mobile-menu-footer">
         </div>
@@ -82,593 +79,56 @@
                             class="hero-title-line">empieza aquí.</span></h1>
                 </div>
 
-                <!-- HERO WIDGET (STEP 1 OF BOOKING) -->
-                <div class="quote-widget-wrapper">
-                    <div class="quote-widget quote-widget--bar">
-                        <div class="bar-row">
-                            <div class="bar-field">
-                                <label class="bar-label" for="route-origin">Origen</label>
-                                <input type="text" id="route-origin" placeholder="Ciudad de recogida"
-                                    value="La Vall d'Uixó">
-                            </div>
-                            <span class="bar-arrow">→</span>
-                            <div class="bar-field">
-                                <label class="bar-label" for="route-dest">Destino</label>
-                                <input type="text" id="route-dest" placeholder="Ciudad de entrega"
-                                    value="Valencia">
-                            </div>
-                            <button class="bar-cta" onclick="goToWizardStep(2)">
-                                Calcular presupuesto
-                            </button>
-                        </div>
-                    </div>
+                <div class="hero-contact-links" aria-label="Canales de contacto">
+                    <a href="https://wa.me/34643377418" class="hero-contact-link" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12.04 2C6.55 2 2.1 6.45 2.1 11.94c0 1.76.46 3.49 1.33 5.01L2 22l5.21-1.37a9.9 9.9 0 0 0 4.83 1.24H12c5.49 0 9.94-4.45 9.94-9.93C21.94 6.45 17.49 2 12.04 2zm0 18.2h-.03a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.09.81.83-3.01-.2-.31a8.21 8.21 0 0 1-1.27-4.42c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.85 5.83 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.55-3.69 8.25-8.24 8.25zm4.52-6.14c-.25-.12-1.49-.74-1.72-.82-.23-.09-.4-.12-.57.12-.17.25-.65.82-.8.99-.15.17-.29.19-.54.06-.25-.13-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.36-1.7-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.5-.43-.43-.57-.44h-.49c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.02 2.61.12.17 1.76 2.7 4.28 3.79.6.26 1.07.41 1.43.52.6.19 1.15.16 1.58.1.48-.07 1.49-.61 1.7-1.2.21-.6.21-1.11.15-1.21-.05-.1-.22-.16-.47-.28z"></path>
+                        </svg>
+                        <span>WhatsApp</span>
+                    </a>
+                    <a href="mailto:mudanzaslapompa@gmail.com" class="hero-contact-link" aria-label="Contactar por correo electrónico">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <polyline points="3 7 12 13 21 7"></polyline>
+                        </svg>
+                        <span>Email</span>
+                    </a>
+                    <a href="tel:+34643377418" class="hero-contact-link" aria-label="Llamar por teléfono">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        <span>Teléfono</span>
+                    </a>
                 </div>
             </div>
         </header>
 
-        <!-- WIZARD OVERLAY (EMBEDDED) -->
-        <!-- loader sits above everything else, independent of overlay visibility -->
-        <div id="wizard-loading" class="wizard-loading hidden">
-            <div class="spinner"></div>
-            <div class="loader-text">Cargando…</div>
-        </div>
-        <div id="wizard-overlay" class="wizard-overlay">
-            <div class="wizard-container">
-                <div class="wizard-top-bar">
-                    <div class="wizard-header">
-                        <div>
-                            <h2 class="wizard-title" id="wiz-title">Cuéntanos, ¿qué vamos a mudar hoy?</h2>
-                            <p class="wizard-subtitle" id="wiz-subtitle">Selecciona los muebles que quieres que cuidemos de tu
-                                <span id="lbl-prop-type">vivienda</span>.
-                            </p>
-                        </div>
-                    </div>
-
-                    <button class="wizard-close-btn" onclick="closeWizard()" title="Cerrar">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="wizard-body">
-                    <!-- MAIN CONTENT AREA -->
-                    <div class="wizard-main">
-
-                        <!-- ONBOARDING OVERLAY (MAP FOCUS) -->
-                        <div id="map-onboarding" class="map-onboarding-overlay hidden">
-                            <div class="onboarding-card glass-panel" id="onboarding-card">
-                                <!-- Dynamically filled by script.js -->
-                            </div>
-                        </div>
-
-                        <!-- STEP 2: ACCESOS (Standard, will be skipped or refactored) -->
-                        <div id="step-2" class="step-content hidden">
-                            <div class="access-grid-container" id="access-container">
-                                <!-- Contenido generado por JS (Plantas y Ascensor) -->
-                            </div>
-
-                        </div>
-
-                        <!-- STEP 3: INVENTORY -->
-                        <div id="step-3" class="step-content hidden">
-                            <!-- Principal: Selección de muebles -->
-                            <div id="step-3-main">
-                                <div class="tabs-header">
-                                    <!-- Rendered dynamically by script.js -->
-                                </div>
-
-
-                            </div>
-                        </div>
-
-                        <!-- STEP 4: CALENDAR -->
-                        <div id="step-4" class="step-content hidden">
-                            <div class="calendar-wrapper">
-                                <div class="cal-header">
-                                    <button class="cal-nav">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                                    </button>
-                                    <h3>Octubre 2026</h3>
-                                    <button class="cal-nav">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                                    </button>
-                                </div>
-                                <div class="cal-weekdays">
-                                    <div>Lun</div>
-                                    <div>Mar</div>
-                                    <div>Mié</div>
-                                    <div>Jue</div>
-                                    <div>Vie</div>
-                                    <div>Sáb</div>
-                                    <div>Dom</div>
-                                </div>
-                                <div class="cal-grid" id="cal-grid">
-                                    <!-- Generated via JS -->
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <!-- STEP 5: PLAN SELECTION -->
-                        <div id="step-5" class="step-content hidden">
-                            <div class="plan-cards-container" id="plan-cards-container">
-                                <!-- Card 1: Esencial -->
-                                <div class="plan-card" id="plan-esencial" onclick="selectPlan('esencial')">
-                                    <div class="plan-card-inner">
-                                        <div class="plan-card-front">
-                                            <div class="plan-head">
-                                                <span class="plan-card-icon" aria-hidden="true">
-                                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                                                </span>
-                                                <div class="plan-head-copy">
-                                                    <h3 class="plan-title">Plan Esencial</h3>
-                                                    <p class="plan-subtitle">Solo transporte</p>
-                                                </div>
-                                            </div>
-                                            <p class="plan-description">La opción más directa para mudanzas ya preparadas, con recogida y entrega sin extras innecesarios.</p>
-                                            <ul class="plan-features">
-                                                <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Transporte puerta a puerta</span></li>
-                                                <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Seguro de mercancías</span></li>
-                                                <li class="pf-no"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg><span>Desmontaje y montaje</span></li>
-                                                <li class="pf-no"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg><span>Embalaje y protección</span></li>
-                                                <li class="pf-no"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg><span>Cajas y material</span></li>
-                                            </ul>
-                                            <p class="plan-fit"><strong>Ideal si:</strong> ya tienes todo listo y solo necesitas un traslado seguro.</p>
-                                        </div>
-                                        <div class="plan-card-back hidden" onclick="event.stopPropagation()">
-                                            <div class="plan-head">
-                                                <span class="plan-card-icon" aria-hidden="true">
-                                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                                                </span>
-                                                <div class="plan-head-copy">
-                                                    <h3 class="plan-title">Plan Esencial</h3>
-                                                </div>
-                                            </div>
-                                            <p class="plan-variant-question">Elige si la mudanza es a pie de calle o si entramos directamente en ambos domicilios.</p>
-                                            <div class="plan-variant-buttons">
-                                                <button type="button" class="plan-variant-btn" onclick="selectEsencialVariant('pie_calle')">
-                                                    <span class="plan-variant-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M13 21V3l6 4v14"/><path d="M9 9h1M9 13h1M9 17h1"/></svg></span>
-                                                    <span>De pie de calle a pie de calle</span>
-                                                </button>
-                                                <button type="button" class="plan-variant-btn" onclick="selectEsencialVariant('domicilio')">
-                                                    <span class="plan-variant-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-                                                    <span>De domicilio a domicilio</span>
-                                                </button>
-                                            </div>
-                                            <button type="button" class="plan-variant-back" onclick="resetEsencialCard()">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                                                Cambiar plan
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Card 2: Estándar -->
-                                <div class="plan-card plan-card--hero" id="plan-estandar" onclick="selectPlan('estandar')">
-                                    <div class="plan-badge">El más elegido</div>
-                                    <div class="plan-card-inner">
-                                        <div class="plan-head">
-                                            <span class="plan-card-icon" aria-hidden="true">
-                                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                                            </span>
-                                            <div class="plan-head-copy">
-                                                <h3 class="plan-title">Plan Estándar</h3>
-                                                <p class="plan-subtitle">Mudanza integral</p>
-                                            </div>
-                                        </div>
-                                        <p class="plan-description">La opción más equilibrada: nos ocupamos del esfuerzo técnico para que tú solo te centres en el cambio.</p>
-                                        <ul class="plan-features">
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Transporte puerta a puerta</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Seguro de mercancías</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Desmontaje y montaje</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Protección de muebles</span></li>
-                                            <li class="pf-no"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg><span>Embalaje en cajas</span></li>
-                                        </ul>
-                                        <p class="plan-fit"><strong>Ideal si:</strong> quieres una mudanza cómoda y bien resuelta sin delegar el embalaje fino.</p>
-                                    </div>
-                                </div>
-
-                                <!-- Card 3: Premium -->
-                                <div class="plan-card" id="plan-premium" onclick="selectPlan('premium')">
-                                    <div class="plan-card-inner">
-                                        <div class="plan-head">
-                                            <span class="plan-card-icon" aria-hidden="true">
-                                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                                            </span>
-                                            <div class="plan-head-copy">
-                                                <h3 class="plan-title">Plan Premium</h3>
-                                                <p class="plan-subtitle">Llaves en mano</p>
-                                            </div>
-                                        </div>
-                                        <p class="plan-description">La experiencia más completa para delegar embalaje, protección y montaje con un trato mucho más despreocupado.</p>
-                                        <ul class="plan-features">
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Transporte puerta a puerta</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Seguro de mercancías</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Desmontaje y montaje</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Protección de muebles</span></li>
-                                            <li class="pf-yes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Embalaje completo en cajas</span></li>
-                                        </ul>
-                                        <p class="plan-fit"><strong>Ideal si:</strong> buscas dejar la mudanza en manos del equipo de principio a fin.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- STEP 6: TUS DATOS (Contact form) -->
-                        <div id="step-6" class="step-content step-content--datos hidden">
-                            <div class="datos-step-wrapper">
-                                <div class="datos-card">
-                                    <div class="datos-form">
-                                        <div class="datos-form-grid">
-                                        <div class="input-group datos-input-group">
-                                            <label for="lead-name">
-                                                <i class="fi fi-rr-user" aria-hidden="true"></i>
-                                                Nombre completo <span class="required">*</span>
-                                            </label>
-                                            <input type="text" id="lead-name" placeholder="Ej. María García" required
-                                                autocomplete="name">
-                                        </div>
-                                        <div class="input-group datos-input-group">
-                                            <label for="lead-email">
-                                                <i class="fi fi-rr-envelope" aria-hidden="true"></i>
-                                                Correo electrónico <span class="required">*</span>
-                                            </label>
-                                            <input type="email" id="lead-email" placeholder="Ej. maria@correo.com" required
-                                                autocomplete="email">
-                                        </div>
-                                        <div class="input-group datos-input-group datos-input-group--full">
-                                            <label for="lead-phone">
-                                                <i class="fi fi-rr-phone-call" aria-hidden="true"></i>
-                                                Teléfono <span class="required">*</span>
-                                            </label>
-                                            <input type="tel" id="lead-phone" placeholder="+34 600 123 456" required
-                                                autocomplete="tel">
-                                        </div>
-                                        <div class="input-group datos-input-group datos-input-group--full">
-                                            <label for="lead-notes">
-                                                <i class="fi fi-rr-document" aria-hidden="true"></i>
-                                                Observaciones <span class="datos-optional">(opcional)</span>
-                                            </label>
-                                            <textarea id="lead-notes" class="special-textarea" rows="3"
-                                                placeholder="Ej. escaleras estrechas, muebles delicados, horario preferido…"></textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- STEP 7: BUDGET REVEAL -->
-                        <div id="step-7" class="step-content hidden">
-                            <div class="budget-layout">
-
-                                <!-- BOTTOM: Two-column layout -->
-                                <div class="budget-bottom">
-
-                                    <!-- Left column: Price banner + Details card -->
-                                    <div class="budget-left-column">
-                                        <!-- TOP: Price banner -->
-                                        <div class="budget-hero">
-                                            <div class="budget-hero-inner">
-                                                <span class="budget-eyebrow">Presupuesto estimado</span>
-                                                <div class="budget-amount" id="final-price-range">-- € – -- €<span class="budget-asterisk">*</span></div>
-                                                <div class="budget-hero-meta">
-                                                    <div class="budget-meta-pill">
-                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-                                                        <span id="final-sum-plan">--</span>
-                                                    </div>
-                                                    <span class="budget-meta-sep">·</span>
-                                                    <div class="budget-meta-pill budget-meta-pill--shield">
-                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                                        <span>Seguro incluido</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <p class="budget-footnote">
-                                                * Estimación orientativa. El precio definitivo se acordará cuando nuestro equipo le contacte.
-                                            </p>
-                                        </div>
-
-                                        <!-- Details card -->
-                                        <div class="budget-card budget-card--details">
-                                            <h5 class="budget-card-title">Detalles de tu mudanza</h5>
-                                            <div class="budget-detail-grid">
-                                                <div class="budget-detail-item">
-                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                                    <div class="budget-detail-text">
-                                                        <span class="budget-detail-label">Recorrido</span>
-                                                        <span class="budget-detail-value" id="final-sum-route">Pendiente</span>
-                                                    </div>
-                                                </div>
-                                                <div class="budget-detail-item">
-                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                                                    <div class="budget-detail-text">
-                                                        <span class="budget-detail-label">Fecha</span>
-                                                        <span class="budget-detail-value" id="final-sum-date">Sin decidir</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Right column: Inventory card -->
-                                    <div class="budget-right-column">
-                                        <div class="budget-card budget-card--inventory">
-                                            <h5 class="budget-card-title">
-                                                Inventario
-                                                <span class="budget-inv-badge" id="budget-inv-count">0</span>
-                                            </h5>
-                                            <div class="budget-inv-list" id="budget-inv-list">
-                                                <!-- populated by renderBudgetInventory() -->
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- PANTALLA DE AGRADECIMIENTO -->
-                        <div id="step-thanks" class="step-content hidden text-center"
-                            style="max-width: 600px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1;">
-                            <div class="thanks-check-wrap">
-                                <svg class="thanks-check-svg" viewBox="0 0 60 60" fill="none">
-                                    <circle class="thanks-check-circle" cx="30" cy="30" r="27" stroke="currentColor" stroke-width="2.5"/>
-                                    <polyline class="thanks-check-tick" points="19,31 27,39 41,23" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                                </svg>
-                            </div>
-                            <h2 id="thanks-title" style="margin-bottom: 12px;">¡Gracias!</h2>
-                            <p id="thanks-desc" class="subtitle mt-2">Hemos recibido tu solicitud. Nuestro equipo
-                                revisará
-                                la ruta y te llamaremos en menos de 24 horas para darte el precio final.</p>
-                            <button class="btn btn-secondary mt-4" onclick="closeWizard()">Cerrar y volver a la
-                                web</button>
-                        </div>
-
-                    </div>
-
-                    <!-- SIDEBAR: SUMMARY & MAP -->
-                    <div class="wizard-sidebar">
-                        <!-- SIDEBAR TABS HEADER -->
-                        <div class="sidebar-tabs">
-                            <button class="sidebar-tab-btn active" onclick="switchSidebarTab('tab-map')"
-                                id="btn-tab-map">
-                                <i class="fi fi-rr-home-location"></i>
-                                Ruta
-                            </button>
-                            <button class="sidebar-tab-btn" onclick="switchSidebarTab('tab-summary')"
-                                id="btn-tab-summary">
-                                <i class="fi fi-rr-box"></i><span class="sidebar-tab-badge" id="tab-inv-count"></span>
-                                Inventario
-                            </button>
-                        </div>
-
-                        <div class="sidebar-frame">
-
-                            <!-- TAB: MAP -->
-                            <div id="tab-map" class="sidebar-tab-content active">
-                                <div class="route-tab-header">
-                                    <div class="route-tab-header-copy">
-                                        <span class="route-tab-kicker">Nuestra ruta</span>
-                                        <h4 class="route-tab-title">Resumen del trayecto</h4>
-                                    </div>
-                                    <div class="route-tab-metrics" aria-live="polite">
-                                        <span class="route-tab-pill" id="route-distance-pill">Ruta pendiente</span>
-                                        <span class="route-tab-pill route-tab-pill--soft" id="route-time-pill">Sin calcular</span>
-                                    </div>
-                                </div>
-                                <div class="map-wrapper">
-                                    <div id="map">
-                                        <!-- Leaflet real map container -->
-                                    </div>
-
-
-
-                                    <div id="map-stats" class="map-stats-capsule hidden">
-                                        <!-- Filled by JS: 70 km • 1h 40min -->
-                                    </div>
-                                </div>
-
-                                <!-- Visual Route Flow (Horizontal) -->
-                                <div class="route-visual-flow mt-4">
-                                    <div class="route-point">
-                                        <div class="point-info">
-                                            <div class="point-label">Recogida</div>
-                                            <div class="point-addr" id="sum-origin-lbl">Pendiente</div>
-                                            <div class="point-details">
-                                                <span class="sum-prop-icon" id="sum-type-box">
-                                                    <i id="sum-type-icon" class="fi fi-rr-home"></i>
-                                                </span>
-                                                <span class="point-floor-badge" id="sum-origin-floor-box">
-                                                    <i class="fi fi-rr-stairs"></i>
-                                                    <span id="sum-origin-floor">0</span>
-                                                </span>
-                                                <span class="point-elevator-badge" id="sum-origin-elev-box">
-                                                    <i id="sum-origin-elev-icon" class="fi fi-rr-elevator"></i>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="route-connector">
-                                        <i class="fi fi-rr-arrow-small-right"></i>
-                                    </div>
-
-                                    <div class="route-point">
-                                        <div class="point-info">
-                                            <div class="point-label">Entrega</div>
-                                            <div class="point-addr" id="sum-dest-lbl">Pendiente</div>
-                                            <div class="point-details">
-                                                <span class="sum-prop-icon" id="sum-type-dest-box">
-                                                    <i id="sum-type-dest-icon" class="fi fi-rr-home"></i>
-                                                </span>
-                                                <span class="point-floor-badge" id="sum-dest-floor-box">
-                                                    <i class="fi fi-rr-stairs"></i>
-                                                    <span id="sum-dest-floor">0</span>
-                                                </span>
-                                                <span class="point-elevator-badge" id="sum-dest-elev-box">
-                                                    <i id="sum-dest-elev-icon" class="fi fi-rr-elevator"></i>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- TAB: INVENTARIO -->
-                            <div id="tab-summary" class="sidebar-tab-content hidden">
-                                <div class="inv-panel">
-                                    <!-- Inventory Header -->
-                                    <div class="inv-panel-header">
-                                        <div class="inv-panel-title-row">
-                                            <h4 class="inv-panel-title">Mi inventario</h4>
-                                            <span class="inv-panel-badge" id="sum-items-count">0</span>
-                                        </div>
-                                        <p class="inv-panel-subtitle">Artículos seleccionados para tu mudanza</p>
-                                    </div>
-
-                                    <!-- Inventory List (scrollable) -->
-                                    <div class="inv-panel-body" id="sidebar-inventory-list">
-                                        <!-- Dynamic room list with items -->
-                                        <div class="empty-inv">
-                                            <div class="empty-inv-icon">
-                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
-                                                    stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path
-                                                        d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-                                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                                                    <line x1="12" y1="22.08" x2="12" y2="12" />
-                                                </svg>
-                                            </div>
-                                            <p>Tu inventario está vacío</p>
-                                            <span class="empty-inv-hint">Añade muebles para calcular tu
-                                                presupuesto</span>
-                                        </div>
-                                    </div>
-
-
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- WIZARD FOOTER (único para todos los pasos)
-                     Placed here as DIRECT CHILDREN of .wizard-container so they
-                     are never inside an element that receives a CSS transform. -->
-                <div class="wizard-footer-actions" id="wizard-footer">
-                    <button type="button" class="btn btn-secondary" id="btn-footer-back">Atrás</button>
-                    <button type="button" class="btn btn-primary" id="btn-footer-next">Siguiente</button>
-                </div>
-
-                <!-- BUDGET LOADING OVERLAY -->
-                <div id="budget-loading-overlay" class="budget-loading-overlay hidden">
-                    <div class="blo-card">
-
-                        <!-- Ring + icon -->
-                        <div class="blo-ring-wrap">
-                            <svg class="blo-ring" viewBox="0 0 80 80">
-                                <circle class="blo-ring-track" cx="40" cy="40" r="34"/>
-                                <circle class="blo-ring-fill"  cx="40" cy="40" r="34"/>
-                            </svg>
-                            <div class="blo-ring-icon">
-                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                                    <polyline points="9 22 9 12 15 12 15 22"/>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <!-- Title -->
-                        <div class="blo-title">Calculando tu presupuesto</div>
-                        <div class="blo-subtitle">Analizamos todos los detalles de tu mudanza&hellip;</div>
-
-                        <!-- Step list -->
-                        <div class="blo-steps">
-                            <div class="blo-step blo-step--1">
-                                <span class="blo-step-check">
-                                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
-                                </span>
-                                <span class="blo-step-label">Analizando la ruta y distancia</span>
-                            </div>
-                            <div class="blo-step blo-step--2">
-                                <span class="blo-step-check">
-                                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
-                                </span>
-                                <span class="blo-step-label">Calculando volumen del inventario</span>
-                            </div>
-                            <div class="blo-step blo-step--3">
-                                <span class="blo-step-check">
-                                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
-                                </span>
-                                <span class="blo-step-label">Aplicando tu plan de servicio</span>
-                            </div>
-                            <div class="blo-step blo-step--4">
-                                <span class="blo-step-check blo-step-check--spin">
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                                </span>
-                                <span class="blo-step-label">Preparando el resultado final</span>
-                            </div>
-                        </div>
-
-                        <!-- Shimmer price preview -->
-
-                    </div>
-                </div>
-
-                <!-- STAIRS POPUP -->
-                <div id="stairs-popup" class="stairs-popup-overlay hidden">
-                    <div class="stairs-popup-box">
-                        <div class="stairs-popup-header">
-                            <div>
-                                <h3 class="stairs-popup-title">Logística del Ascensor</h3>
-                                <p class="stairs-popup-desc" id="stairs-popup-desc"></p>
-                            </div>
-                            <button class="stairs-popup-close" onclick="hideInventoryStairsView()" title="Cerrar">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="stairs-popup-body" id="inventory-stairs-container">
-                            <!-- Rendered dynamically by script.js -->
-                        </div>
-                        <div class="stairs-popup-footer">
-                            <button class="btn btn-secondary" onclick="hideInventoryStairsView()"><span class="stairs-popup-btn-label-desktop">Volver al inventario</span><span class="stairs-popup-btn-label-mobile">Volver</span></button>
-                            <button class="btn btn-primary" id="btn-to-step4" disabled onclick="hideInventoryStairsView(); goToWizardStep(4)"><span class="stairs-popup-btn-label-desktop">Siguiente paso</span><span class="stairs-popup-btn-label-mobile">Siguiente</span></button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
         <section id="about" class="about-section">
             <div class="about-grid">
                 <div class="about-img-1">
-                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&q=70"
-                        alt="Cajas de mudanza ordenadas" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1524813686514-a57563d77965?w=800&q=70';">
+                    <img src="about-1.jpg"
+                        alt="Equipo de Mudanzas La Pompa trabajando" loading="lazy">
                 </div>
                 <div class="about-content">
                     <div class="section-tag">SOBRE NOSOTROS</div>
                     <h2>Mudanzas en la Comunidad Valenciana: Traslados a tu medida</h2>
-                    <p>Desde nuestra sede en La Vall d'Uixó, prestamos un servicio impecable tanto para particulares
-                        como
-                        para empresas. Nuestro equipo coordina y ejecuta mudanzas y traslados en
-                        Castellón, Valencia y Alicante, así como en el ámbito nacional e internacional.</p>
-                    <p>Te asesoramos para planificar tu traslado de la forma más ágil y profesional, configurando
-                        presupuestos flexibles y a medida que garantizan el máximo cuidado de tus pertenencias en cada
-                        etapa del camino.</p>
+                    <div class="about-copy">
+                        <p>En Mudanzas La Pompa entendemos que una mudanza no es solo mover cajas de un lugar a otro. Es trasladar recuerdos, rutinas y la ilusión por lo que está por venir.</p>
+                        <p>Tras años de experiencia en el sector del transporte, decidimos crear una empresa de mudanzas diferente. Ofrecemos una forma más humana de acompañar a las personas en uno de los momentos más importantes de su vida.</p>
+                        <div class="about-copy-more" id="about-copy-more" hidden>
+                            <p>Hoy ayudamos a particulares y empresas a realizar sus mudanzas con calma, seguridad y confianza. Nuestro equipo coordina y ejecuta mudanzas locales en Castellón, Valencia y Alicante, además de ofrecer un servicio de mudanzas nacionales totalmente personalizado.</p>
+                            <p>Nos adaptamos a cada traslado con una planificación detallada, flexibilidad y un cuidado absoluto de cada pertenencia. Somos tu alivio en medio del caos logístico. Somos las manos expertas que se ocupan de todo el proceso para que tú puedas empezar a imaginar tu nuevo hogar.</p>
+                            <p>Cuidamos cada mueble y cada objeto como si fuera nuestro. Y a las personas, aún más. Porque para nosotros, una mudanza profesional no empieza cuando cargamos el camión, empieza cuando tú necesitas sentir que todo va a salir bien.</p>
+                        </div>
+                        <button type="button" class="about-read-more-btn" id="about-read-more-btn" aria-expanded="false" aria-controls="about-copy-more">
+                            <span class="about-read-more-text">Seguir leyendo</span>
+                            <span class="about-read-more-icon" aria-hidden="true">→</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="about-img-2">
-                    <img src="https://images.unsplash.com/photo-1524813686514-a57563d77965?w=800&q=70"
-                        alt="Muebles protegidos" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&q=70';">
+                    <img src="about-2.jpg"
+                        alt="Servicio de mudanza de Mudanzas La Pompa" loading="lazy">
                 </div>
             </div>
         </section>
@@ -681,7 +141,7 @@
                     <p class="services-accordion-intro">Soluciones integrales de mudanza adaptadas a cada necesidad, con
                         la
                         calidad y el cuidado que nos caracterizan.</p>
-                    <a href="contacto.html" class="services-cta-btn">CALCULAR PRESUPUESTO <span>→</span></a>
+                    <a href="contacto.html" class="services-cta-btn">CONTACTAR AHORA <span>→</span></a>
                 </div>
                 <div class="services-accordion-right">
                     <div class="srv-accordion">
@@ -818,7 +278,7 @@
                                             península con rutas directas.</p>
                                         <ul class="srv-acc-features">
                                             <li>Toda España</li>
-                                            <li>Europa y más</li>
+                                            <li>Rutas peninsulares</li>
                                             <li>Coordinación integral</li>
                                         </ul>
                                     </div>
@@ -1166,9 +626,9 @@
                             <span class="faq-acc-icon">▼</span>
                         </div>
                         <div class="faq-acc-body">
-                            <p>Sí, en nuestro Plan Premium el embalaje y las cajas están incluidos. Si eliges otro plan,
-                                podemos suministrarte todo el material profesional necesario (cajas reforzadas, plástico
-                                de burbujas, fundas para colchones) por un coste adicional.</p>
+                            <p>Sí, disponemos de cajas y material de embalaje profesional para proteger correctamente
+                                tus pertenencias durante la mudanza. Según el plan que elijas, este servicio puede
+                                venir incluido o añadirse de forma personalizada en función de lo que necesites.</p>
                         </div>
                     </div>
                     <div class="faq-acc-item" onclick="toggleFaqAccordion(this)">
@@ -1199,9 +659,10 @@
                             <span class="faq-acc-icon">▼</span>
                         </div>
                         <div class="faq-acc-body">
-                            <p>¡Por supuesto! Tanto en el Plan Estándar como en el Premium, nuestro equipo de operarios
-                                desmontará y volverá a montar tus muebles (camas, armarios, mesas) dejándolos tal como
-                                estaban.</p>
+                            <p>Sí, realizamos desmontaje y montaje de muebles cuando el servicio lo requiere. En función
+                                del plan contratado, este trabajo puede estar incluido o presupuestarse de forma
+                                adicional, siempre adaptándonos al tipo de mobiliario y a las necesidades de la
+                                mudanza.</p>
                         </div>
                     </div>
                     <div class="faq-acc-item" onclick="toggleFaqAccordion(this)">
@@ -1219,35 +680,15 @@
             </div>
         </section>
 
-        <!-- BLOG SECTION (EDITORIAL) -->
-        <section id="blog" class="blog-section">
-            <div class="blog-v2-inner">
-                <div class="section-header text-center" style="margin-bottom: 60px;">
-                    <span class="section-center-tag">CONSEJOS Y GUÍAS</span>
-                    <h2 class="blog-main-title">Blog de Mudanzas</h2>
-                    <p class="blog-subtitle-main">Expertos en logística compartiendo su experiencia para tu próximo traslado.</p>
-                </div>
-                <div id="blog-grid" class="blog-grid">
-                    <!-- Dynamic rendering by JS -->
-                </div>
-                <div class="blog-actions text-center" style="margin-top: 60px;">
-                    <a href="blog.html" class="btn-editorial">
-                        <span>Ver todos los artículos</span>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </section>
+        <!-- Blog section removed for static version -->
 
     </main>
 
 
 
 
+
+    </main>
 
     <footer id="contact" class="premium-footer">
         <div class="footer-grid">
@@ -1258,11 +699,8 @@
                     <img src="texto-logo.png" alt="La Pompa" class="logo-text-img" style="filter: brightness(0) invert(1);">
                 </div>
                 <div class="footer-social-links">
-                    <a href="#" class="social-link" aria-label="Instagram">
+                    <a href="https://www.instagram.com/mudanzaslapompa.es/" class="social-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    </a>
-                    <a href="#" class="social-link" aria-label="Facebook">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                     </a>
                 </div>
             </div>
@@ -1275,7 +713,7 @@
                     <li><a href="#about">Sobre Nosotros</a></li>
                     <li><a href="#services">Servicios</a></li>
                     <li><a href="#reviews">Testimonios</a></li>
-                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
                 </ul>
             </div>
 
@@ -1303,11 +741,11 @@
 
         <div class="footer-bottom-v2">
             <div class="footer-bottom-inner">
-                <p class="copyright">&copy; 2026 Mudanzas La Pompa. Excelencia en traslados.</p>
+                <p class="copyright">&copy; 2026 Mudanzas La Pompa. Tu nuevo inicio, sin esfuerzo.</p>
                 <div class="footer-legal-links">
-                    <a href="#">Aviso Legal</a>
-                    <a href="#">Privacidad</a>
-                    <a href="#">Cookies</a>
+                    <a href="aviso-legal.html">Aviso Legal</a>
+                    <a href="privacidad.html">Privacidad</a>
+                    <a href="cookies.html">Cookies</a>
                 </div>
             </div>
         </div>
@@ -1317,8 +755,7 @@
 
 
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    <!-- Leaflet scripts removed for static version -->
     <script src="script.js"></script>
 
     <!-- SURGICAL DUAL-TONE FILTER -->
@@ -1336,4 +773,3 @@
 </body>
 
 </html>
-
